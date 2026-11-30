@@ -12,6 +12,7 @@ def render_context_check(rows, at, axis):
         catalog,
         ident,
         node_descriptions,
+        node_occurrences,
         node_profiles,
         resolve,
         summary,
@@ -22,15 +23,20 @@ def render_context_check(rows, at, axis):
     current = summary(rows, at)["current"].get(axis) or {}
     candidate = current.get("candidate_id") or current.get("id")
     candidate = resolve(aliases[axis], candidate)
+    occurrences = node_occurrences(rows, at)[axis]
     ordered = sorted(
-        nodes[axis].values(),
-        key=lambda n: (n["id"] != candidate, not n["confirmed"], n["id"]),
-    )[:4]
+        (key for key in nodes[axis] if occurrences[key]["occurrence_days"] >= 2),
+        key=lambda key: (
+            -occurrences[key]["occurrence_days"],
+            -occurrences[key]["record_count"],
+            key,
+        ),
+    )[:5]
     descriptions = node_descriptions(axis, nodes[axis], node_profiles(rows, at)[axis])
     options = [
-        dict(label=descriptions[n["id"]]["label"], value=n["id"]) for n in ordered
+        dict(label=descriptions[key]["label"], value=key) for key in ordered
     ]
-    label_sources = {n["id"]: descriptions[n["id"]]["source"] for n in ordered}
+    label_sources = {key: descriptions[key]["source"] for key in ordered}
     noun = "拠点" if axis == "place" else "タスク"
     special = [
         dict(label="新しい" + noun, value=ident(axis, at.isoformat())),
