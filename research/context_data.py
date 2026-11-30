@@ -116,6 +116,28 @@ def label_at(labels, axis, at):
     )
 
 
+def _label_endpoints(labels, axis):
+    """One last surviving endpoint per annotation, with label_at() precedence."""
+    intervals = [l for l in labels if l["axis"] == axis]
+    starts = defaultdict(list)
+    bounds = set()
+    for index, interval in enumerate(intervals):
+        starts[interval["start"]].append(index)
+        bounds.update((interval["start"], interval["end"]))
+    bounds = sorted(bounds)
+    active = []
+    surviving = {}
+    # A sweep selects the latest annotation on every (start, end] segment.
+    for start, end in zip(bounds, bounds[1:]):
+        for index in starts[start]:
+            heappush(active, (-index, intervals[index]["end"]))
+        while active and active[0][1] <= start:
+            heappop(active)
+        if active:
+            surviving[-active[0][0]] = end
+    return [(intervals[index]["class_id"], end) for index, end in surviving.items()]
+
+
 def node_profiles(rows, at):
     """Self-confirmed intervals only, with the same precedence as label_at().
 
@@ -139,27 +161,9 @@ def node_profiles(rows, at):
         for axis in AXES
     }
     for axis in AXES:
-        intervals = [l for l in labels if l["axis"] == axis]
-        starts = defaultdict(list)
-        bounds = set()
-        for index, interval in enumerate(intervals):
-            starts[interval["start"]].append(index)
-            bounds.update((interval["start"], interval["end"]))
-        bounds = sorted(bounds)
-        active = []
-        surviving = {}
-        # A sweep selects the latest annotation on every (start, end] segment.
-        for start, end in zip(bounds, bounds[1:]):
-            for index in starts[start]:
-                heappush(active, (-index, intervals[index]["end"]))
-            while active and active[0][1] <= start:
-                heappop(active)
-            if active:
-                surviving[-active[0][0]] = end
         days = defaultdict(set)
         bands = defaultdict(Counter)
-        for index, end in surviving.items():
-            key = intervals[index]["class_id"]
+        for key, end in _label_endpoints(labels, axis):
             if key in ("unknown", "moving"):
                 continue
             profile = profiles[axis][key]
@@ -176,6 +180,47 @@ def node_profiles(rows, at):
                 if votes * 5 >= count * 3:
                     profile["dominant_band"] = band
     return profiles
+
+
+def node_occurrences(rows, at):
+    """Question-only support from records that actually identify a place/task.
+
+    Candidate rows are timestamped at their source anchor by both trainers;
+    inference rows identify later observations via candidate_id (or accepted id).
+    Effective label endpoints also count, as in node_profiles(): receipt times,
+    names, merges and superseded labels are not additional observations.
+    """
+    at = dt(at)
+    nodes, aliases = catalog(rows, at)
+    days = {axis: {key: set() for key in nodes[axis]} for axis in AXES}
+    counts = {axis: Counter() for axis in AXES}
+
+    def add(axis, key, when):
+        key = resolve(aliases[axis], key)
+        if key in nodes[axis]:
+            days[axis][key].add(dt(when).date())
+            counts[axis][key] += 1
+
+    for row in available_rows(rows, at):
+        payload = row["payload"]
+        if row["kind"] == "context_candidate":
+            add(payload["axis"], payload["class_id"], row["at"])
+        elif row["kind"] == "context_inference":
+            for axis in AXES:
+                prediction = payload.get(axis) or {}
+                key = prediction.get("candidate_id") or prediction.get("id")
+                add(axis, key, row["at"])
+    labels = annotations(rows, at)
+    for axis in AXES:
+        for key, end in _label_endpoints(labels, axis):
+            add(axis, key, end)
+    return {
+        axis: {
+            key: dict(occurrence_days=len(dates), record_count=counts[axis][key])
+            for key, dates in days[axis].items()
+        }
+        for axis in AXES
+    }
 
 
 def node_descriptions(axis, nodes, profiles):

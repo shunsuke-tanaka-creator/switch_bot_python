@@ -119,6 +119,10 @@ class AuditRegressionTests(unittest.TestCase):
             "context_candidate", key, "p001", at - timedelta(days=1),
             dict(axis="place", class_id=key, anchor=(at - timedelta(days=1)).isoformat()),
         )
+        store.save(
+            "context_inference", "earlier-observation", "p001", at - timedelta(minutes=5),
+            dict(place=dict(candidate_id=key)),
+        )
         store.save("session", "s", "p001", at, dict(events=[]))
         rows = store.rows("p001")
         preview = queue.preview("p001", at, rows, Insights().snapshot(), rows)["question"]
@@ -158,7 +162,7 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertEqual(question_presentation(rows, issued["id"], later), metadata)
         self.assertEqual(len([r for r in rows if r["kind"] == "question_presentation"]), 1)
 
-    def test_context_order_limit_and_task_special_values_are_unchanged(self):
+    def test_context_frequency_order_limit_and_task_special_values(self):
         at = dt("2026-11-01T10:00:00+09:00")
         keys = ["task_" + suffix for suffix in ("aaaaa", "bbbbb", "ccccc", "ddddd", "eeeee", "zzzzz")]
         rows = [
@@ -166,6 +170,11 @@ class AuditRegressionTests(unittest.TestCase):
                 "context_candidate", key, at - timedelta(days=1),
                 dict(axis="task", class_id=key, anchor=(at - timedelta(days=1)).isoformat()),
             )
+            for key in keys
+        ]
+        rows += [
+            row("context_inference", "earlier:" + key, at - timedelta(minutes=2),
+                dict(task=dict(candidate_id=key)))
             for key in keys
         ]
         for key in keys[1:3]:
@@ -180,8 +189,10 @@ class AuditRegressionTests(unittest.TestCase):
         rows.append(row("context_inference", "latest", at, dict(task=dict(candidate_id=keys[-1]))))
         rendered = render_context_check(rows, at, "task")
         options = rendered["options"]
-        self.assertEqual([o["value"] for o in options[:4]], [keys[-1], keys[1], keys[2], keys[0]])
-        self.assertEqual(options[4:], [
+        # The identical confirmation interval leaves only keys[2]'s label in effect.
+        # It ties the latest candidate on record count; the remaining ties use ID.
+        self.assertEqual([o["value"] for o in options[:5]], [keys[2], keys[-1], keys[0], keys[1], keys[3]])
+        self.assertEqual(options[5:], [
             dict(label="新しいタスク", value=ident("task", at.isoformat())),
             dict(label="わからない", value="unknown"),
         ])

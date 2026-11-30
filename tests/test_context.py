@@ -389,6 +389,11 @@ def test_context_labels_use_name_then_confirmation_then_anchor(axis, noun, tmp_p
         label(axis, key, confirmed - timedelta(minutes=5), confirmed)
         for key in ids[:2]
     ]
+    # The shared interval above leaves only ids[1]'s confirmation in effect.
+    # Give the named node a surviving confirmation on the second JST day too.
+    rows.append(label(
+        axis, ids[0], confirmed - timedelta(minutes=10), confirmed - timedelta(minutes=5),
+    ))
     rows += [
         record(
             "research_event",
@@ -404,12 +409,15 @@ def test_context_labels_use_name_then_confirmation_then_anchor(axis, noun, tmp_p
         ),
     ]
     original = json.dumps(rows)
+    assert node_profiles(rows, at)[axis][ids[0]]["last_confirmed_at"] == (
+        confirmed - timedelta(minutes=5)
+    )
     rendered = render_context_check(rows, at, axis)
     options = {o["value"]: o["label"] for o in rendered["options"]}
     assert options[ids[0]] == "名前付き"
     assert options[ids[1]] == f"前回9月6日の15時に確認した{noun}"
     assert options[ids[2]] == f"9月5日の15時ごろの記録に似た{noun}候補（未確認）"
-    assert [o["value"] for o in rendered["options"][:3]] == [ids[2], ids[0], ids[1]]
+    assert [o["value"] for o in rendered["options"][:3]] == ids
     assert "説明から判断できなければ『わからない』を選んでください。" in rendered["prompt"]
     for option in rendered["options"]:
         assert all(key not in option["label"] and key[-5:] not in option["label"] for key in ids)
