@@ -149,6 +149,8 @@ class QuestionQueue:
                 "exercise_proposals_enabled",
                 "exercise_data",
                 "exercise_cooldown",
+                "exercise_pending_evidence",
+                "exercise_hours",
                 "fatigue_high",
                 "fatigue_acute",
                 "typing_reason_chain",
@@ -169,6 +171,14 @@ class QuestionQueue:
 
         def result(question):
             return dict(question=question, gates=gates)
+
+        def canonical_state(identity, snapshot):
+            aliases = (snapshot.get("patterns") or {}).get("aliases") or {}
+            seen = set()
+            while identity in aliases and identity not in seen:
+                seen.add(identity)
+                identity = aliases[identity]
+            return identity
 
         # GET is an atomic reservation. Different surfaces reuse the same pending ID.
         with self.store.lock:
@@ -196,19 +206,39 @@ class QuestionQueue:
                 f"hour={at.hour}; active range is 08:00-24:00",
             ):
                 return result(None)
-            session = next((r for r in rows if r["kind"] == "session"), None)
-            context = (session["payload"].get("context") or {}) if session else {}
-            calendar_at = (context.get("measurement_updated_at") or {}).get(
-                "calendar_events"
+            def session_end(row):
+                try:
+                    return dt(row["payload"].get("ended_at") or row["at"])
+                except (TypeError, ValueError, AttributeError, OverflowError):
+                    return dt(row["at"])
+
+            session = max(
+                (r for r in rows if r["kind"] == "session"),
+                key=lambda r: (session_end(r), dt(r["at"]), r.get("seq", 0)),
+                default=None,
             )
+            context = session["payload"].get("context") if session else None
+            context = context if isinstance(context, dict) else {}
+            updated = context.get("measurement_updated_at")
+            updated = updated if isinstance(updated, dict) else {}
+            try:
+                calendar_at = dt(updated.get("calendar_events"))
+            except (TypeError, ValueError, AttributeError, OverflowError):
+                calendar_at = None
             calendar_busy = False
-            if calendar_at and timedelta(0) <= at - dt(calendar_at) <= timedelta(
+            if calendar_at and timedelta(0) <= at - calendar_at <= timedelta(
                 hours=2
             ):
-                calendar_busy = any(
-                    dt(e["start"]) <= at < dt(e["end"])
-                    for e in context.get("calendar_events") or []
-                )
+                events = context.get("calendar_events")
+                for event in events if isinstance(events, (list, tuple)) else []:
+                    if not isinstance(event, dict):
+                        continue
+                    try:
+                        if dt(event.get("start")) <= at < dt(event.get("end")):
+                            calendar_busy = True
+                            break
+                    except (TypeError, ValueError, AttributeError, OverflowError):
+                        continue
             if not gate(
                 "calendar_suppressed",
                 not calendar_busy,
@@ -264,6 +294,44 @@ class QuestionQueue:
                     and not pref["exercise_proposals_enabled"]
                 ):
                     continue
+                if r["payload"]["kind"] == "exerciseProposal":
+                    # A reservation is an immutable evidence snapshot. Recheck
+                    # before any surface shows it: later steps can remove the
+                    # shortage, and a new state must not inherit an old prompt.
+                    if insight is None:
+                        insight = self.insights.snapshot(p, at)
+                    # Preview triggers may come from a sample mode; an existing
+                    # real reservation must still be checked against real data.
+                    pending_insight = (
+                        insight if persist else self.insights.snapshot(p, at)
+                    )
+                    current_exercise = pending_insight.get("exercise") or {}
+                    previous_exercise = r["payload"].get("pmtt") or {}
+                    same_evidence = (
+                        current_exercise.get("status") == "available"
+                        and current_exercise.get("low")
+                        and canonical_state(
+                            (current_exercise.get("context") or {}).get("state_id"),
+                            pending_insight,
+                        ) == canonical_state(
+                            (previous_exercise.get("state") or {}).get("state_id"),
+                            pending_insight,
+                        )
+                        and current_exercise.get("evidence_id")
+                        == previous_exercise.get("evidence_id")
+                        and current_exercise.get("state_evidence_id")
+                        == previous_exercise.get("state_evidence_id")
+                        and current_exercise.get("measurement_basis")
+                        == previous_exercise.get("measurement_basis")
+                    )
+                    if not gate(
+                        "exercise_pending_evidence",
+                        same_evidence,
+                        "same shortage evidence"
+                        if same_evidence
+                        else "reserved exercise evidence changed or shortage no longer available",
+                    ):
+                        continue
                 if states.get(r["id"], ("",))[0] == "deferred":
                     if at - states[r["id"]][1] < timedelta(minutes=30):
                         gate("already_pending", False, "pending question is deferred")
@@ -423,7 +491,8 @@ class QuestionQueue:
 
             # Outcome is asked only after explicit acceptance, and never inferred from clicking alone.
             for r in issued:
-                if (r["payload"]["kind"] != "breakCheck"
+                if (pref["daily_limit"] <= 4
+                    or r["payload"]["kind"] != "breakCheck"
                     or r["payload"].get("eventType","").startswith(BREAK)) or not timedelta(
                     minutes=15
                 ) <= at - dt(r["at"]) <= timedelta(hours=3):
@@ -462,6 +531,7 @@ class QuestionQueue:
             )
             if (
                 kind is None
+                and pref["daily_limit"] > 4
                 and pref["interventions_enabled"]
                 and len(offered) < pref["intervention_limit"]
                 and support_mode != "live"
@@ -498,15 +568,26 @@ class QuestionQueue:
                 "low"
             )
             exercise_context = exercise.get("context") or {}
+            exercise_state = canonical_state(exercise_context.get("state_id"), insight)
             exercise_token = (
                 "exercise:"
                 + at.date().isoformat()
                 + ":"
-                + (exercise_context.get("state_id") or "unknown")
+                + (exercise_state or "unknown")
             )
             exercise_duplicate = any(
                 r["payload"]["kind"] == "exerciseProposal"
-                and r["payload"].get("eventType") == exercise_token
+                and dt(r["at"]).date() == at.date()
+                and (
+                    (
+                        bool(exercise_state)
+                        and canonical_state(
+                            ((r["payload"].get("pmtt") or {}).get("state") or {}).get("state_id"),
+                            insight,
+                        ) == exercise_state
+                    )
+                    or r["payload"].get("eventType") == exercise_token
+                )
                 for r in issued
             )
             gate(
@@ -529,6 +610,13 @@ class QuestionQueue:
                 not exercise_duplicate,
                 "same-day state already offered" if exercise_duplicate else "clear",
             )
+            gate(
+                "exercise_hours",
+                at.hour < 22,
+                "08:00-22:00; night assessment has priority after 22:00"
+                if at.hour < 22
+                else "night assessment has priority after 22:00",
+            )
             if (
                 kind is None
                 and pref["interventions_enabled"]
@@ -536,6 +624,7 @@ class QuestionQueue:
                 and len(offered) < pref["intervention_limit"]
                 and exercise_ready
                 and not exercise_duplicate
+                and at.hour < 22
             ):
                 event = exercise_token
                 kind = "exerciseProposal"
@@ -546,9 +635,27 @@ class QuestionQueue:
                     "action_id"
                 )
                 condition = f"「{place or 'この場所'}・{action or 'この行動'}」"
-                prompt = (
-                    f"{condition}では普段より歩数が"
-                    f"{exercise['shortage_steps']}歩少なめです。"
+                if exercise.get("measurement_basis") == "state_conditioned_daily_cumulative":
+                    measured_at = dt(exercise["measurement_at"])
+                    state_at = exercise_context.get("observed_at")
+                    state_reference = (
+                        f"{dt(state_at).strftime('%H:%M')}に観測された{condition}"
+                        if state_at else f"観測された{condition}"
+                    )
+                    prompt = (
+                        f"{measured_at.strftime('%H:%M')}計測の日累積歩数は"
+                        f"{exercise['today_steps']}歩です。{state_reference}を基準にした"
+                        f"過去の同時刻以前の日累積歩数より"
+                        f"{exercise['shortage_steps']}歩少なめです。"
+                    )
+                    if exercise.get("provisional"):
+                        prompt += f"基準は{exercise['baseline_days']}日分の暫定値です。"
+                else:
+                    prompt = (
+                        f"{condition}では普段より歩数が"
+                        f"{exercise['shortage_steps']}歩少なめです。"
+                    )
+                prompt += (
                     f"100歩/分の歩行相当で約{exercise['walking_equivalent_minutes']:g}分です。"
                     "運動候補を選びますか？"
                 )
@@ -585,6 +692,19 @@ class QuestionQueue:
                     evidence_id=exercise["evidence_id"],
                     carry_evidence_id=exercise["carry_evidence_id"],
                 )
+                for field in (
+                    "measurement_basis",
+                    "measurement_at",
+                    "measurement_age_seconds",
+                    "measurement_freshness",
+                    "state_evidence_id",
+                    "baseline_observations",
+                    "carry_evidence_kind",
+                    "comparison_horizon",
+                    "device_id",
+                ):
+                    if field in exercise:
+                        pmtt[field] = exercise[field]
             if kind is None and typing.get("unusual") and recent_reason is None:
                 token = "typing:" + typing["evidence_id"]
                 if not any(r["payload"].get("eventType") == token for r in issued):
@@ -599,9 +719,10 @@ class QuestionQueue:
                             ("わからない", "unknown"),
                         ]
                     )
-            # Four default opportunities: context, weather, current, night.
-            # Event-triggered proposals remain available with an explicitly larger budget.
-            if pref['daily_limit'] <= 4 or at.hour >= 22:
+            # An explicit exercise opt-in can use the ordinary shared budget.
+            # Other event proposals retain their larger-budget requirement.
+            # The night assessment retains priority from 22:00 onward.
+            if (pref['daily_limit'] <= 4 and kind != "exerciseProposal") or at.hour >= 22:
                 kind = None
             # One shared budget/gap for all surfaces. Alternate axes across days.
             if kind is None and at.hour < 22:

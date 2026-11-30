@@ -371,9 +371,19 @@ class Engine:
             prefix=r['participant']+':' if data_mode_!='real' else ''
             key=prefix+'proposal:'+r['id'];evidence=r['payload']['pmtt']
             nodes[key]=dict(id=key,kind='ExerciseProposal',at=r['at'],evidence=evidence)
-            source=prefix+'state_step_snapshot:'+evidence['evidence_id']
-            if source not in nodes:source=prefix+'session:'+evidence['evidence_id']
-            if source in nodes:edges.append(dict(source=source,target=key,kind='supports'))
+            sources = [
+                (evidence['evidence_id'], 'measurement'),
+                (evidence.get('state_evidence_id', evidence['evidence_id']), 'state'),
+            ]
+            sources.extend((value['evidence_id'], 'baseline')
+                           for value in evidence.get('baseline_observations', []))
+            for source_id, role in sources:
+                kinds = ('state_step_snapshot', 'step_snapshot', 'session') if role != 'measurement' else (
+                    'step_snapshot', 'session', 'state_step_snapshot')
+                source = next((prefix+kind+':'+source_id for kind in kinds
+                               if prefix+kind+':'+source_id in nodes), None)
+                if source:
+                    edges.append(dict(source=source,target=key,kind='supports',evidence_role=role))
         from .context_data import catalog
         from .context_data import resolve
         groups={owner:[] for owner in owner_order or ()}

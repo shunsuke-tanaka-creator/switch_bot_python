@@ -224,6 +224,13 @@ def create_app(config=None, store=None):
         inserted = store.save("session", payload.session_id, payload.participant_id, payload.ended_at, p)
         # 追加: モデル特徴を変えず、歩数と利用可能なトポロジカル状態を蓄積する。
         from research.insights import persist_state_step_snapshots, persist_step_snapshot
+        if not inserted:
+            # Derivations on retry must use the immutable accepted session.
+            # A changed retry body must not create evidence absent from that row.
+            p = next(
+                row["payload"] for row in store.rows(payload.participant_id)
+                if row["kind"] == "session" and row["id"] == payload.session_id
+            )
         persist_step_snapshot(
             store, payload.participant_id, payload.session_id, p
         )
