@@ -32,14 +32,21 @@ def exercise_candidates(shortage_steps, limit=4):
             mets=mets,
             minutes=max(5, math.ceil(walking_minutes * (3.0 / mets) / 5) * 5),
         )
-        for action, label, mets in EXERCISE_METS[:limit]
+        for action, label, mets in EXERCISE_METS[:max(0, min(limit, 4))]
     ]
 
 
-# 追加: セッションContextから鮮度を確認できる日累積歩数だけを保存する。
+# 日累積値は計測日の値のまま保存し、欠測区間の歩数へ変換しない。
+def _step_context(payload):
+    context = payload.get("context")
+    context = context if isinstance(context, dict) else {}
+    updated = context.get("measurement_updated_at")
+    updated = updated if isinstance(updated, dict) else {}
+    return context, updated.get("step_count")
+
+
 def persist_step_snapshot(store, participant, session_id, payload, fresh_seconds=900):
-    context = payload.get("context") or {}
-    measured_at = (context.get("measurement_updated_at") or {}).get("step_count")
+    context, measured_at = _step_context(payload)
     steps = context.get("step_count")
     if measured_at is None or type(steps) not in (int, float) or not math.isfinite(steps):
         return False
@@ -47,9 +54,9 @@ def persist_step_snapshot(store, participant, session_id, payload, fresh_seconds
     try:
         measured_at = dt(measured_at)
         ended_at = dt(payload["ended_at"])
-    except (TypeError, ValueError, AttributeError):
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
         return False
-    if steps < 0 or not timedelta(0) <= ended_at - measured_at <= timedelta(
+    if steps < 0 or measured_at.date() != ended_at.date() or not timedelta(0) <= ended_at - measured_at <= timedelta(
         seconds=fresh_seconds
     ):
         return False
@@ -76,25 +83,30 @@ def persist_step_snapshot(store, participant, session_id, payload, fresh_seconds
     )
 
 
-# 追加: GrowingMapの状態割当てと鮮度付き歩数を、今後の状態別基準として結合保存する。
+# 保存済みの同時期・同端末の状態観測にだけ結合する。遅延同期でも
+# 計測とセッションの鮮度を検証し、サーバー受信からの経過時間では捨てない。
 def persist_state_step_snapshots(store, participant, at, fresh_seconds=900, *, windows=None):
     at = dt(at)
     rows = available_rows(store.rows(participant), at)
     saved = {
         r["id"] for r in rows if r["kind"] == "state_step_snapshot"
     }
-    snapshots = [
-        r
-        for r in rows
-        if r["kind"] == "step_snapshot"
-        and r["id"] not in saved
-        and timedelta(0) <= at - dt(r["payload"]["session_at"]) <= timedelta(
-            seconds=fresh_seconds
+    valid_sources = {
+        value["source_id"]
+        for value in step_observations(
+            (row for row in rows if row["kind"] == "step_snapshot"),
+            at,
+            fresh_seconds,
         )
-    ]
+    }
+    snapshots = [r for r in rows if r["kind"] == "step_snapshot"
+                 and r["id"] not in saved
+                 and r["payload"].get("source_session_id") in valid_sources]
     if not snapshots:
         return 0
-    patterns = behavior_map(typing_windows(rows, at) if windows is None else windows, at, rows=rows)
+    windows = typing_windows(rows, at) if windows is None else windows
+    patterns = behavior_map(windows, at, rows=rows)
+    devices = {window["id"]: window["device"] for window in windows}
     nodes = {node["id"]: node for node in patterns["nodes"]}
     assignments = [
         assignment
@@ -109,7 +121,9 @@ def persist_state_step_snapshots(store, participant, at, fresh_seconds=900, *, w
         nearby = [
             assignment
             for assignment in assignments
-            if abs((dt(assignment["end"]) - session_at).total_seconds())
+            if devices.get(assignment["source_id"]) == (payload.get("device_id") or "legacy")
+            and dt(assignment["end"]).date() == session_at.date()
+            and abs((dt(assignment["end"]) - session_at).total_seconds())
             <= fresh_seconds
         ]
         if not nearby:
@@ -158,14 +172,13 @@ def step_observations(rows, at, measurement_fresh_seconds=900):
             try:
                 measured_at = dt(payload["measurement_at"])
                 session_at = dt(payload["session_at"])
-            except (KeyError, TypeError, ValueError, AttributeError):
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
                 continue
-            source_id = payload["source_session_id"]
+            source_id = payload.get("source_session_id", r["id"])
             device_id = payload.get("device_id")
             explicit = True
         elif r["kind"] == "session":
-            context = payload.get("context") or {}
-            measured = (context.get("measurement_updated_at") or {}).get("step_count")
+            context, measured = _step_context(payload)
             steps = context.get("step_count")
             if (
                 measured is None
@@ -178,14 +191,14 @@ def step_observations(rows, at, measurement_fresh_seconds=900):
             try:
                 measured_at = dt(measured)
                 session_at = dt(payload["ended_at"])
-            except (KeyError, TypeError, ValueError, AttributeError):
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
                 continue
             source_id = payload.get("session_id", r["id"])
             device_id = payload.get("device_id")
             explicit = False
         else:
             continue
-        if measured_at > at or session_at > at:
+        if measured_at > at or session_at > at or measured_at.date() != session_at.date():
             continue
         if not timedelta(0) <= session_at - measured_at <= timedelta(
             seconds=measurement_fresh_seconds
@@ -205,7 +218,7 @@ def step_observations(rows, at, measurement_fresh_seconds=900):
     return sorted(observations.values(), key=lambda x: (x["at"], x["source_id"]))
 
 
-# 追加: 同じトポロジカル状態の日別歩数分布で運動不足を判定する。
+# 同じ状態で「観測した日累積値」を比較する。状態内で歩いた量ではない。
 def step_shortage(
     rows,
     at,
@@ -219,23 +232,61 @@ def step_shortage(
     minimum_shortage_fraction=0.25,
 ):
     at = dt(at)
-    visible = available_rows(rows, at)
+    visible = available_rows(
+        (row for row in rows if participant is None or row.get("participant") == participant),
+        at,
+    )
     observations = step_observations(
         visible, at, measurement_fresh_seconds=fresh_seconds
     )
     state_aliases = state_aliases or {}
 
     def canonical_state(identity):
-        while identity in state_aliases:
+        seen = set()
+        while identity in state_aliases and identity not in seen:
+            seen.add(identity)
             identity = state_aliases[identity]
         return identity
 
     today = at.date()
+    current = next((value for value in reversed(observations)
+                    if value["at"].date() == today), None)
+    measurement_basis = "state_conditioned_daily_cumulative"
+    if current is None:
+        return dict(
+            status="insufficient_data",
+            low=False,
+            reason="today_step_measurement_missing",
+            measurement_basis=measurement_basis,
+            latest_measurement_at=observations[-1]["at"].isoformat() if observations else None,
+        )
+
+    age_seconds = (at - current["at"]).total_seconds()
+    evidence = dict(
+        measurement_basis=measurement_basis,
+        measurement_at=current["at"].isoformat(),
+        measurement_age_seconds=age_seconds,
+        measurement_freshness="recent" if age_seconds <= fresh_seconds else "same_day",
+        evidence_id=current["source_id"],
+        today_steps=int(round(current["steps"])),
+        device_id=current.get("device_id"),
+        comparison_horizon=current["at"].time().isoformat(),
+    )
+    device_id = current.get("device_id")
+    if not isinstance(device_id, str) or not device_id.strip():
+        return dict(
+            status="insufficient_data",
+            low=False,
+            reason="step_device_identity_missing",
+            **evidence,
+        )
     bindings = {}
     for row in visible:
         if row["kind"] != "state_step_snapshot":
             continue
         payload = row["payload"]
+        if not isinstance(payload.get("place"), dict) or not isinstance(payload.get("action"), dict):
+            continue
         if (
             payload.get("state_version") != TOPOLOGY_VERSION
             or not payload.get("state_id")
@@ -248,27 +299,35 @@ def step_shortage(
             participant=row.get("participant"),
             **payload,
         )
-    current = next(
-        (
-            value
-            for value in reversed(observations)
-            if (value["participant"], value["source_id"]) in bindings
-            and (participant is None or value["participant"] == participant)
-            if value["at"].date() == today
-            and timedelta(0) <= at - value["at"] <= timedelta(seconds=fresh_seconds)
-            and timedelta(0)
-            <= at - value["session_at"]
-            <= timedelta(seconds=fresh_seconds)
-        ),
-        None,
-    )
-    if current is None:
+
+    def binding_for(value):
+        binding = bindings.get((value["participant"], value["source_id"]))
+        if binding is None or binding.get("device_id") != value.get("device_id"):
+            return None
+        # External/replicated bindings must still refer to the actual counter.
+        try:
+            if (dt(binding["measurement_at"]) != value["at"]
+                    or binding["step_count"] != value["steps"]):
+                return None
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            return None
+        return binding
+
+    device_observations = [
+        value for value in observations
+        if value["participant"] == current["participant"]
+        and value.get("device_id") == current.get("device_id")
+    ]
+    anchor = next((value for value in reversed(device_observations)
+                   if value["at"].date() == today and binding_for(value)), None)
+    if anchor is None:
         return dict(
             status="insufficient_data",
             low=False,
-            reason="current_state_step_measurement_missing_or_stale",
+            reason="today_state_assignment_missing",
+            **evidence,
         )
-    current_binding = bindings[(current["participant"], current["source_id"])]
+    current_binding = binding_for(anchor)
     state_id = canonical_state(current_binding["state_id"])
     context = dict(
         basis="topological_state",
@@ -278,97 +337,67 @@ def step_shortage(
         place_name=current_binding["place"].get("name"),
         action_id=current_binding["action"]["id"],
         action_name=current_binding["action"].get("name"),
+        observed_at=current_binding.get("state_observed_at", anchor["at"].isoformat()),
     )
-    # 追加: 日累積値の差分を、その観測時に永続化された状態へ帰属させる。
+    evidence.update(context=context, state_evidence_id=anchor["source_id"])
+    # Counter resets invalidate that day's observations; a lower counter is not
+    # an activity deficit. Unobserved days never enter this dictionary as zero.
     previous = {}
+    invalid_days = set()
+    for value in device_observations:
+        date = value["at"].date()
+        if date in previous and value["steps"] < previous[date]:
+            invalid_days.add(date)
+        previous[date] = value["steps"]
+    if today in invalid_days:
+        return dict(status="insufficient_data", low=False,
+                    reason="daily_step_counter_decreased", **evidence)
+    # A positive measured daily total proves steps were recorded by this device
+    # today. It does not assert continuous carriage or present physical activity.
+    if current["steps"] <= 0:
+        return dict(status="insufficient_data", low=False,
+                    reason="device_carry_not_observed", **evidence)
+    evidence.update(carry_evidence_id=current["source_id"],
+                    carry_evidence_kind="positive_daily_counter")
+
     daily = {}
-    progress = None
-    for value in observations:
-        key = (
-            value["participant"],
-            value.get("device_id"),
-            value["at"].date(),
-        )
-        prior = previous.get(key)
-        previous[key] = value
-        # 追加: 長い観測欠落中の歩数を、直近状態へまとめて誤帰属させない。
-        if (
-            prior is None
-            or value["steps"] < prior["steps"]
-            or value["at"] - prior["at"] > timedelta(seconds=fresh_seconds)
-        ):
+    for value in device_observations:
+        date = value["at"].date()
+        if date >= today or date in invalid_days:
             continue
-        delta = value["steps"] - prior["steps"]
-        if (
-            value["participant"] == current["participant"]
-            and value.get("device_id") == current.get("device_id")
-            and value["at"].date() == today
-            and delta > 0
-        ):
-            progress = value
-        binding = bindings.get((value["participant"], value["source_id"]))
-        if binding is None:
+        # Match the observed progress horizon, without weekday/hour buckets or
+        # treating a later historical reading as an earlier unobserved value.
+        if value["at"].time() > current["at"].time():
             continue
-        binding_state = canonical_state(binding["state_id"])
-        cell = daily.setdefault(
-            (
-                value["participant"],
-                value.get("device_id"),
-                value["at"].date(),
-                binding["state_version"],
-                binding_state,
-            ),
-            dict(steps=0.0, occurrences=0),
-        )
-        cell["steps"] += delta
-        cell["occurrences"] += 1
-    if progress is None:
-        return dict(
-            status="insufficient_data",
-            low=False,
-            reason="device_carry_not_observed",
-            context=context,
-        )
-    current_key = (
-        current["participant"],
-        current.get("device_id"),
-        today,
-        current_binding["state_version"],
-        state_id,
-    )
-    current_day = daily.get(current_key)
-    if current_day is None:
-        return dict(
-            status="insufficient_data",
-            low=False,
-            reason="current_state_steps_unavailable",
-            context=context,
-        )
-    past = [
-        (date, value)
-        for (owner, device, date, version, state), value in daily.items()
-        if owner == current["participant"]
-        and device == current.get("device_id")
-        and date < today
-        and version == current_binding["state_version"]
-        and state == state_id
-    ]
-    baseline = [value["steps"] for _, value in sorted(past)]
+        binding = binding_for(value)
+        if binding is None or canonical_state(binding["state_id"]) != state_id:
+            continue
+        cell = daily.setdefault(date, dict(latest=value, occurrences=set()))
+        cell["latest"] = value
+        cell["occurrences"].add(value["at"])
+    baseline = [value["latest"]["steps"] for _, value in sorted(daily.items())]
     baseline_days = len(baseline)
-    baseline_occurrences = sum(value["occurrences"] for _, value in past)
+    baseline_occurrences = sum(len(value["occurrences"]) for value in daily.values())
+    baseline_evidence = [
+        dict(date=date.isoformat(), steps=value["latest"]["steps"],
+             measurement_at=value["latest"]["at"].isoformat(),
+             evidence_id=value["latest"]["source_id"])
+        for date, value in sorted(daily.items())
+    ]
+    evidence.update(baseline_days=baseline_days,
+                    baseline_occurrences=baseline_occurrences,
+                    baseline_observations=baseline_evidence)
     if baseline_days < provisional_days:
         return dict(
             status="insufficient_data",
             low=False,
             reason="state_baseline_too_short",
-            baseline_days=baseline_days,
-            baseline_occurrences=baseline_occurrences,
             required_days=provisional_days,
-            context=context,
+            **evidence,
         )
     usual = float(np.median(baseline))
     lower_quartile = float(np.quantile(baseline, 0.25))
-    today_steps = current_day["steps"]
+    today_steps = current["steps"]
     shortage = max(0, int(round(usual - today_steps)))
     low = bool(
         today_steps < lower_quartile
@@ -380,21 +409,16 @@ def step_shortage(
         low=low,
         provisional=baseline_days < formal_days,
         baseline_stage="provisional" if baseline_days < formal_days else "formal",
-        baseline_days=baseline_days,
-        baseline_occurrences=baseline_occurrences,
-        context=context,
+        **evidence,
         usual_steps=int(round(usual)),
         lower_quartile_steps=int(round(lower_quartile)),
-        today_steps=int(round(today_steps)),
         shortage_steps=shortage,
         minimum_shortage_steps=minimum_shortage_steps,
         minimum_shortage_fraction=minimum_shortage_fraction,
         cadence_steps_per_minute=100,
         walking_equivalent_minutes=round(shortage / 100, 1),
         candidates=exercise_candidates(shortage) if low else [],
-        evidence_id=current["source_id"],
-        carry_evidence_id=progress["source_id"],
-        note="research threshold; daily step deltas within one persisted topological state",
+        note="research threshold; observed daily cumulative steps conditioned on a persisted state; no interval attribution or extrapolation",
     )
     return result
 

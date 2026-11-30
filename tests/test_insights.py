@@ -129,7 +129,7 @@ def step_session(
     return result
 
 
-# 追加: 状態内歩数の合成履歴を、元の累積値と状態結合レコードの組で作る。
+# 状態で観測した日累積値の合成履歴。短い間隔の観測も同じ尺度で扱う。
 def state_step_day(
     at,
     amount,
@@ -142,6 +142,7 @@ def state_step_day(
     participant="p001",
     device="synthetic-phone",
     identifier=None,
+    initial_steps=1000,
 ):
     identifier = identifier or at.isoformat()
     previous_id = identifier + "-previous"
@@ -174,7 +175,7 @@ def state_step_day(
             place=dict(id=place_id, name=place_name),
             action=dict(id=action_id, name=action_name),
             state_features=dict(input=0.5, corrections=0.1, pauses=0.2),
-            step_count=1000 + amount,
+            step_count=initial_steps + amount,
             measurement_at=at.isoformat(),
             session_at=at.isoformat(),
             source_session_id=current_id,
@@ -183,8 +184,8 @@ def state_step_day(
     )
     state["participant"] = participant
     return [
-        raw(previous_id, at - timedelta(minutes=5), 1000),
-        raw(current_id, at, 1000 + amount),
+        raw(previous_id, at - timedelta(minutes=5), initial_steps),
+        raw(current_id, at, initial_steps + amount),
         state,
     ]
 
@@ -473,7 +474,7 @@ def test_persist_state_step_snapshot_binds_growing_map_assignment():
     at = dt("2026-11-09T16:40:00+09:00")
     store = Store(":memory:")
     try:
-        typing = session(at - timedelta(minutes=10))
+        typing = session(at - timedelta(minutes=10), device="synthetic-phone")
         store.save(
             typing["kind"],
             typing["id"],
@@ -530,8 +531,8 @@ def test_step_shortage_uses_same_topological_state_baseline():
     assert result["status"] == "available" and result["low"]
     assert result["context"]["basis"] == "topological_state"
     assert result["context"]["state_id"] == "pattern:state-a"
-    assert result["usual_steps"] == 3000
-    assert result["today_steps"] == 1000
+    assert result["usual_steps"] == 4000
+    assert result["today_steps"] == 2000
     assert result["shortage_steps"] == 2000
     assert result["baseline_days"] == 5
     assert result["baseline_occurrences"] == 5
@@ -559,6 +560,7 @@ def test_step_shortage_does_not_mix_other_state_baseline():
                 place_id="place_home",
                 action_id="task_rest",
                 identifier=f"other-{index}",
+                initial_steps=4000,
             )
         )
     rows.extend(state_step_day(at, 1000, identifier="today"))
@@ -587,8 +589,8 @@ def test_step_shortage_gates_short_state_history():
     assert result["required_days"] == 3
 
 
-# 追加: 状態割当て済みでも現在の歩数が古ければ提案判定しない。
-def test_step_shortage_rejects_stale_state_step_measurement():
+# 同日の実測は時刻と鮮度を明示して使い、15分経過だけでは捨てない。
+def test_step_shortage_uses_same_day_state_step_measurement():
     observed = dt("2026-11-09T15:00:00+09:00")
     rows = state_step_day(observed, 1000, identifier="stale")
     result = step_shortage(
@@ -597,7 +599,10 @@ def test_step_shortage_rejects_stale_state_step_measurement():
         participant="p001",
     )
     assert result["status"] == "insufficient_data"
-    assert result["reason"] == "current_state_step_measurement_missing_or_stale"
+    assert result["reason"] == "state_baseline_too_short"
+    assert result["measurement_at"] == observed.isoformat()
+    assert result["measurement_freshness"] == "same_day"
+    assert result["today_steps"] == 2000
 
 
 # 追加: 状態割当てがない歩数履歴から基準を遡及生成しない。
@@ -613,7 +618,7 @@ def test_step_shortage_requires_persisted_state_assignment():
     ]
     result = step_shortage(rows, at, participant="p001")
     assert result["status"] == "insufficient_data"
-    assert result["reason"] == "current_state_step_measurement_missing_or_stale"
+    assert result["reason"] == "today_step_measurement_missing"
 
 
 def test_fatigue_persistence_requires_coverage_and_separate_five_minute_bins():

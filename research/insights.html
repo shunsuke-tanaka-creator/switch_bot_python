@@ -206,7 +206,7 @@
           </div>
           <!-- 追加: 運動提案を出さない段階も含め、歩数検出器の状態を表示する。 -->
           <div>
-            <h3 id="exerciseHeading">トポロジカル状態別の歩数</h3>
+            <h3 id="exerciseHeading">状態別の日累積歩数（観測値）</h3>
             <p id="exercise"></p>
           </div>
         </div>
@@ -385,12 +385,12 @@
           const exercise = d.exercise;
           // 追加: Discoveryでは状態別歩数と運動提案を停止中として表示する。
           $("exerciseLabel").textContent = discovery ? "歩数不足時の運動提案（従来方式のみ）" : "歩数不足時の運動提案";
-          $("exerciseHeading").textContent = discovery ? "状態別の歩数（従来方式のみ）" : "トポロジカル状態別の歩数";
+          $("exerciseHeading").textContent = discovery ? "状態別の歩数（従来方式のみ）" : "状態別の日累積歩数（観測値）";
           $("exercise").textContent =
             discovery
               ? "新方式では状態別歩数の計算・運動提案を停止しています。"
               : exercise.status === "available"
-              ? `状態 ${exercise.context.state_id}（${exercise.context.place_name || exercise.context.place_id}・${exercise.context.action_name || exercise.context.action_id}）、通常${exercise.usual_steps}歩 / 今日${exercise.today_steps}歩。基準${exercise.baseline_days}日・${exercise.baseline_occurrences}回（${exercise.baseline_stage === "formal" ? "正式" : "暫定"}）。${exercise.low ? `不足${exercise.shortage_steps}歩。` : "提案閾値未満です。"}`
+              ? `観測状態 ${exercise.context.state_id}（${exercise.context.place_name || exercise.context.place_id}・${exercise.context.action_name || exercise.context.action_id}、${exercise.context.observed_at || "時刻不明"}）。${exercise.measurement_at}計測の日累積${exercise.today_steps}歩 / 過去の同時刻以前の観測基準${exercise.usual_steps}歩。基準${exercise.baseline_days}日・${exercise.baseline_occurrences}回（${exercise.baseline_stage === "formal" ? "正式" : "暫定"}）。${exercise.low ? `観測値の不足${exercise.shortage_steps}歩。` : "提案閾値未満です。"}現在までの歩数や状態内の歩数を推定した値ではありません。`
               : `提案しません：${exercise.reason || "歩数データ不足"}。`;
           $("weatherHistory").textContent = d.weather
             .slice(-12)
