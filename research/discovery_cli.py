@@ -21,7 +21,13 @@ def main(argv=None):
     parser.add_argument('--text-model', help='Existing local sentence model directory')
     parser.add_argument('--evaluate-test', action='store_true')
     parser.add_argument('--force', action='store_true')
+    from .discovery_config import DEFAULT_MICRO_CHUNK, DEFAULT_MESO_CHUNK
+    parser.add_argument('--micro-chunk', type=int, default=DEFAULT_MICRO_CHUNK)
+    parser.add_argument('--meso-chunk', type=int, default=DEFAULT_MESO_CHUNK)
     args = parser.parse_args(argv)
+    if not ((args.micro_chunk == args.meso_chunk == 0) or
+            (1 <= args.micro_chunk <= 12 and 1 <= args.meso_chunk <= 48)):
+        parser.error('Specify valid Micro/Meso chunk lengths, or zero for both')
     if args.epochs < 1 or args.hidden < 1:
         parser.error('epochs and hidden must be positive')
     try:
@@ -51,6 +57,7 @@ def main(argv=None):
             parser.error('Refusing to reuse a non-discovery model directory')
     from .discovery_learning import train_discovery
     result = train_discovery(payload['records'],output,args.at or datetime.now(timezone.utc),
+                             micro_chunk=args.micro_chunk, meso_chunk=args.meso_chunk,
                              epochs=args.epochs,hidden=args.hidden,device=args.device,text_model=args.text_model,
                              evaluate_test=args.evaluate_test,force=args.force,
                              data_mode=args.data_mode,contains_sample=args.data_mode=='sample')
