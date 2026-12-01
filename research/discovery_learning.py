@@ -15,8 +15,10 @@ from torch.nn import functional as fn
 from .data import FEATURES, SCALES, ACTIVITIES, Timeline, LazySample, dt
 from .context_data import observations, cutoffs, annotations, label_at, catalog, fresh
 from .topology import available_rows
-from .discovery_model import (DiscoveryModel, VERSION, observation_mask, masked_input,
+from .discovery_model import (DiscoveryModel, VERSION,
+                              continuity_starts, observation_mask, masked_input,
                               masked_mse, identity_loss, variance_loss)
+from .discovery_config import DEFAULT_MICRO_CHUNK, DEFAULT_MESO_CHUNK
 from .discovery_map import DiscoveryMap
 from .train import normalization, batch
 from .io import atomic_json
@@ -220,7 +222,8 @@ def map_metrics(model, examples, maps, device, mean, std):
 
 def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
                     device="cpu", force=False, evaluate_test=False,
-                    data_mode="real", contains_sample=False, sample_manifest_hash=None):
+                    data_mode="real", contains_sample=False, sample_manifest_hash=None,
+                    micro_chunk=DEFAULT_MICRO_CHUNK, meso_chunk=DEFAULT_MESO_CHUNK):
     if epochs < 1:
         raise ValueError("epochs must be positive")
     from .context_learning import device_for
@@ -228,7 +231,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
     at, directory = dt(at), Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     sanitized = source_rows(rows,at)
-    signature = dict(version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
+    signature = dict(micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
                      text=encoder_identity(text_model) if text_model else "character-ngram-v1",
                      rolling_hour=at.replace(minute=0, second=0, microsecond=0).isoformat())
     run_id = hashlib.sha256(json.dumps(signature, sort_keys=True, default=str).encode()).hexdigest()
@@ -263,7 +266,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
         dev = device_for(device)
         mean_np, std_np = normalization([(None,e["sample"]) for e in tr])
         mean, std = (torch.tensor(x, device=dev) for x in (mean_np,std_np))
-        model = DiscoveryModel(hidden=hidden).to(dev)
+        model = DiscoveryModel(hidden=hidden, micro_chunk=micro_chunk, meso_chunk=meso_chunk).to(dev)
         optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.001)
         best, best_score = None, float("inf")
         for _ in range(epochs):
@@ -272,6 +275,9 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
             for offset in range(0,len(order),8):
                 chunk = order[offset:offset+8]
                 b = batch([e["sample"] for e in chunk],dev,mean,std)
+                if model.chunk_sizes:
+                    # Masking the reconstruction target must not move a sequence boundary.
+                    b["continuity_starts"] = continuity_starts(b)
                 out = model(b)
                 masked, target_now, selected = masked_input(b)
                 reconstruction = model(masked)["reconstruction"]

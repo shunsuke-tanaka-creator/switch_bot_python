@@ -13,13 +13,42 @@ from .model import HierarchicalLSTM
 
 VERSION = "life-discovery-v1"
 
+GAP_BINS = 12
+# Only fresh keyboard coverage or a fresh door observation establishes continuity.
+COVERAGE_BITS = tuple(len(BASE) + BASE.index(k) for k in ("key_count", "door_open", "room_open"))
+
+
+def continuity_starts(batch):
+    """Drop state through the last run of 12 unobserved five-minute bins in each day."""
+    x, lengths = batch["x"], batch["lengths"]
+    width = x.size(-2)
+    steps = torch.arange(width, device=x.device)
+    valid = steps < lengths.unsqueeze(-1)
+    observed = x[..., list(COVERAGE_BITS)].bool().any(dim=-1) & valid
+    elapsed = valid.flatten(-2).long().cumsum(dim=-1)
+    last = torch.where(observed.flatten(-2), elapsed, 0).cummax(dim=-1).values
+    reset = (valid.flatten(-2) & (elapsed - last >= GAP_BINS)).reshape_as(valid)
+    micro_start = torch.where(reset, steps + 1, 0).amax(dim=-1)
+    unit = torch.arange(lengths.size(-1), device=x.device)
+    # A partial unit after the last reset has a usable suffix; a finished one does not.
+    after_reset = unit + (micro_start == lengths).long()
+    meso_start = torch.where(micro_start > 0, after_reset, 0).amax(dim=-1)
+    return micro_start, meso_start
+
 
 class DiscoveryModel(nn.Module):
-    def __init__(self, hidden: int = 48, embedding_dim: int = 32):
+    def __init__(self, hidden: int = 48, embedding_dim: int = 32, micro_chunk=0, meso_chunk=0):
         super().__init__()
         if hidden < 1 or embedding_dim < 2:
             raise ValueError("Invalid model dimensions")
         self.settings = dict(hidden=hidden, embedding_dim=embedding_dim)
+        if (type(micro_chunk) is not int or type(meso_chunk) is not int
+                or not (0 <= micro_chunk <= 12 and 0 <= meso_chunk <= 48)
+                or bool(micro_chunk) != bool(meso_chunk)):
+            raise ValueError("Use two positive chunk lengths (Micro <= 12, Meso <= 48), or two zeros")
+        self.chunk_sizes = (micro_chunk, meso_chunk) if micro_chunk else None
+        if self.chunk_sizes:
+            self.settings.update(micro_chunk=micro_chunk, meso_chunk=meso_chunk)
         self.encoder = HierarchicalLSTM(hidden=hidden, adaptation=False)
         # representations() does not access these modules when adaptation=False.
         # Remove, rather than merely ignore, the fixed-class/personal modules.
@@ -31,7 +60,10 @@ class DiscoveryModel(nn.Module):
         self.reconstruction = nn.Linear(hidden, F)
 
     def forward(self, batch):
-        encoded = self.encoder.representations(batch)
+        starts = batch.get("continuity_starts")
+        if self.chunk_sizes and starts is None:
+            starts = continuity_starts(batch)
+        encoded = self.encoder.representations(batch, chunk_sizes=self.chunk_sizes, starts=starts)
         h, day = encoded["current"], encoded["daily"]
         place = fn.normalize(torch.tanh(self.place(h)), dim=-1)
         behavior = fn.normalize(torch.tanh(self.behavior(h)), dim=-1)

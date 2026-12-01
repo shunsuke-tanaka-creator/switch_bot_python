@@ -69,6 +69,7 @@ class DiscoveryRuntime:
 
     def train(self, participant, mode="real", force=False):
         from .discovery_learning import train_discovery
+        from .discovery_config import DEFAULT_MICRO_CHUNK, DEFAULT_MESO_CHUNK
         if self.config.get("research_require_cuda"):
             import torch
             if not torch.cuda.is_available():
@@ -78,6 +79,8 @@ class DiscoveryRuntime:
         result = train_discovery(
             rows, self.directory(participant,mode),
             self.engine.preview_at(participant,mode), epochs=self.config.get("discovery_epochs",12),
+            micro_chunk=self.config.get("discovery_micro_chunk", DEFAULT_MICRO_CHUNK),
+            meso_chunk=self.config.get("discovery_meso_chunk", DEFAULT_MESO_CHUNK),
             hidden=self.config.get("discovery_hidden",48), text_model=self.config.get("text_model"),
             device=self.config.get("context_device","auto"), force=force,
             data_mode=mode, contains_sample=mode!="real" or participant==self.engine.sample_participant,

@@ -233,3 +233,45 @@ def test_explicit_architecture_selection(tmp_path):
     assert new.infer('test')['status']=='untrained'
     with pytest.raises(RuntimeError):new.context.train('test',[],dt('2026-01-01T00:00:00+09:00'))
     with pytest.raises(ValueError):Engine(store,{'research_models':str(tmp_path/'bad'),'research_architecture':'typo'})
+
+
+def test_tbptt_preserves_values_and_truncates_gradients_for_ragged_sequences():
+    from research.model import encode_chunks
+    layer = torch.nn.LSTM(3, 5, batch_first=True)
+    x = torch.randn(1, 4, 8, 3, requires_grad=True)
+    lengths = torch.tensor([[8, 7, 2, 0]])
+    starts = torch.tensor([[0, 2, 0, 0]])
+    actual = encode_chunks(layer, x, lengths, starts, 3)
+    for row, (begin, end) in enumerate(zip(starts[0], lengths[0])):
+        if end > begin:
+            _, (h, _) = layer(x[0, row, begin:end])
+            torch.testing.assert_close(actual[0, row], h[-1], atol=1e-6, rtol=1e-5)
+    assert not actual[0, 3].any()
+    actual.sum().backward()
+    for row, (begin, end) in enumerate([(6, 8), (5, 7), (0, 2), (0, 0)]):
+        assert not x.grad[0, row, :begin].any()
+        assert not x.grad[0, row, end:].any()
+        if end > begin:
+            assert x.grad[0, row, begin:end].abs().sum() > 0
+
+
+def test_tbptt_gap_across_hour_and_checkpoint_compatibility():
+    from research.discovery_model import COVERAGE_BITS, continuity_starts
+    b = inputs()
+    # Silence covers the last 7 bins of one hour and the first 5 of the next.
+    b['x'][0, 0, 0, 5:, list(COVERAGE_BITS)] = 0
+    b['x'][0, 0, 1, :5, list(COVERAGE_BITS)] = 0
+    micro, meso = continuity_starts(b)
+    assert micro[0, 0].tolist() == [0, 5]
+    assert meso.tolist() == [[1, 0], [0, 0]]
+    model = DiscoveryModel(hidden=8, micro_chunk=3, meso_chunk=1)
+    before = model(b)
+    changed = dict(b, x=b['x'].clone())
+    changed['x'][0, 0, 0, :, 0] += 25
+    for key, output in model(changed).items():
+        torch.testing.assert_close(output, before[key])
+    old = DiscoveryModel(hidden=8)
+    assert old.chunk_sizes is None
+    restored = DiscoveryModel(**model.settings)
+    restored.load_state_dict(model.state_dict())
+    torch.testing.assert_close(restored(b)['current'], before['current'])
