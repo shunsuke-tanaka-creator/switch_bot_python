@@ -1,7 +1,7 @@
 # 運動提案パイプライン（Legacy）
 
 `research_architecture=legacy` の歩数比較と共有質問キューの実装仕様。
-Discoveryの運動提案は `discovery_state_baseline_not_validated` として停止する。
+Discoveryは同端末・同じ時計時刻までの日累積で比較する。既定有効で、換算と共有キューは共通。詳細は[Discoveryの提案と本人設定](life-pattern-discovery.md#提案と本人設定)を参照。
 参加者の入力原文・既存レコードの更新や、未観測区間への歩数配分は行わない。
 
 ## 取り込みと状態結合

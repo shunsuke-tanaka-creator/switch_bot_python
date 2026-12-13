@@ -79,6 +79,26 @@ def test_behavior_day_weighting_and_directional_flags():
     assert result["scales"]["concentration"]["value"] == 2.7
 
 
+# 追加: 絶対高値未満でも2区間の相対上昇が揃えば単発休憩。旧方式との混在は数えない。
+def test_discovery_sustained_fatigue_requires_matching_observed_buckets():
+    from research.insights import fatigue_change
+    from research.baseline import conditional
+    rows = records(5)
+    base = conditional(rows, AT)
+    now = rows[-1]["payload"]
+    def detect():
+        return fatigue_change(rows, AT, base, now, discovery_mode="real", allow_provisional=True)
+    assert not detect()["high"] and detect()["acute"]
+    rows[-3]["payload"]["architecture"] = "legacy"
+    assert not detect()["acute"]
+    rows[-3]["payload"]["architecture"] = "discovery"
+    rows[-3]["payload"]["current"]["fatigue"].update(source="baseline", provisional=True)
+    assert not detect()["acute"]
+    now["current"]["fatigue"].update(source="baseline", provisional=True)
+    assert detect()["acute"] and detect()["provisional"]
+    assert not evaluate(rows, AT)["scales"]["fatigue"]["flags"]
+
+
 def test_unknown_uses_personal_reference_and_sparse_history_suppresses():
     result = evaluate(records(5, identity=None), AT)
     assert result["eligible"]

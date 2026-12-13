@@ -95,7 +95,7 @@ def test_insights_omits_bulk_context_and_preserves_other_sections(context_client
     }
     expected = engine.insights.snapshot("p001", AT, None, rows, "real")
     expected.update(
-        preferences=settings(rows), data_mode="real", contains_sample=False,
+        preferences=settings(rows, discovery=engine.architecture=="discovery"), data_mode="real", contains_sample=False,
     )
     assert {key: value for key, value in insights.items() if key != "context"} == expected
 

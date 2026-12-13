@@ -37,7 +37,8 @@ def continuity_starts(batch):
 
 
 class DiscoveryModel(nn.Module):
-    def __init__(self, hidden: int = 48, embedding_dim: int = 32, micro_chunk=0, meso_chunk=0):
+    def __init__(self, hidden: int = 48, embedding_dim: int = 32, micro_chunk=0, meso_chunk=0,
+                 personal_history=False):
         super().__init__()
         if hidden < 1 or embedding_dim < 2:
             raise ValueError("Invalid model dimensions")
@@ -50,14 +51,24 @@ class DiscoveryModel(nn.Module):
         if self.chunk_sizes:
             self.settings.update(micro_chunk=micro_chunk, meso_chunk=meso_chunk)
         self.encoder = HierarchicalLSTM(hidden=hidden, adaptation=False)
-        # representations() does not access these modules when adaptation=False.
-        # Remove, rather than merely ignore, the fixed-class/personal modules.
+        # 追加: 旧分類器・旧個人化層を取り外し、尺度用の履歴は融合後に適用する。
         del self.encoder.activity
         del self.encoder.personal
         self.place = nn.Linear(hidden, embedding_dim)
         self.behavior = nn.Linear(hidden, embedding_dim)
         self.next_observation = nn.Linear(embedding_dim * 2, F)
         self.reconstruction = nn.Linear(hidden, F)
+        # 追加: 旧checkpointはこの設定・重みを持たず、従来の構成で厳密にロードする。
+        if personal_history:
+            self.settings["personal_history"] = True
+            self.scale_history = nn.Linear(40, hidden, bias=False)
+
+    def conditioned(self, representation, features):
+        # 追加: 各群の5平均を中立値3で中心化し、5マスクと対にする。全欠測なら加算はゼロ。
+        groups = features.reshape(-1, 4, 10)
+        mask = groups[:, :, 5:]
+        centered = torch.cat(((groups[:, :, :5] - 3) * mask, mask), dim=-1)
+        return representation + self.scale_history(centered.flatten(1))
 
     def forward(self, batch):
         starts = batch.get("continuity_starts")
@@ -67,9 +78,14 @@ class DiscoveryModel(nn.Module):
         h, day = encoded["current"], encoded["daily"]
         place = fn.normalize(torch.tanh(self.place(h)), dim=-1)
         behavior = fn.normalize(torch.tanh(self.behavior(h)), dim=-1)
+        # 追加: Place/Behavior・再構成は観測表現のまま、尺度ごとの融合表現へ加算する。
+        current = h
+        if self.settings.get("personal_history"):
+            current = self.conditioned(h, batch["personal"])
+            day = self.conditioned(day, batch["personal_daily"])
         return dict(
             place=place, behavior=behavior,
-            current=1 + 4 * torch.sigmoid(self.encoder.current(h)),
+            current=1 + 4 * torch.sigmoid(self.encoder.current(current)),
             daily=1 + 4 * torch.sigmoid(self.encoder.daily(day)),
             next=self.next_observation(torch.cat((place, behavior), dim=-1)),
             reconstruction=self.reconstruction(h),

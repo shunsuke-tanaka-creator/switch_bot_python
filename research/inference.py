@@ -73,7 +73,9 @@ def _infer_lstm(engine,p,at,data_mode_,rows):
 def _comparisons(response,timeline,at):
     """Comparisons describe the delivered value, including provisional values."""
     import numpy as np
-    past=[l for l in timeline.labels if l.scope=='current' and l.available<at]
+    # 追加: discoveryでは受信済みでも対象時刻が未来の訂正を比較から除く。
+    discovery = response.get('architecture') == 'discovery'
+    past=[l for l in timeline.labels if l.scope=='current' and l.available<at and (not discovery or l.at<at)]
     activity=timeline.activity_at(at)
     groups={'all':past,'time':[l for l in past if l.at.hour==at.hour],
             'weekday':[l for l in past if l.at.weekday()==at.weekday()],
@@ -82,11 +84,16 @@ def _comparisons(response,timeline,at):
         result={}
         for i,k in enumerate(SCALES):
             values=[float(l.values[i]) for l in group if np.isfinite(l.values[i])]
-            value=response['current'][k]['value']
-            enough=len(values)>=5 and value is not None
+            item=(response['current'] or {}).get(k, {})
+            value=item.get('value')
+            enough=len(values)>=(1 if discovery else 5) and value is not None
             result[k]=dict(n=len(values),mean=float(np.mean(values)) if values else None,
                            difference=value-float(np.mean(values)) if enough else None,
                            z=(value-float(np.mean(values)))/max(float(np.std(values)),.5) if enough else None,
                            status='available' if enough else 'insufficient_data')
+            if discovery:  # 追加: 比較に使った表示値の由来を保持する。
+                sparse = 0 < len(values) < 5
+                result[k].update(source=item.get('source'), estimate_provisional=item.get('provisional', False),
+                                 reference_provisional=sparse, provisional=enough and (sparse or item.get('provisional', False)))
         response['comparisons'][name]=result
 

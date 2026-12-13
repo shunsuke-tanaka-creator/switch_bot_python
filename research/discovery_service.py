@@ -4,7 +4,9 @@ from datetime import datetime, timezone, timedelta
 from uuid import uuid4
 import copy
 import json
-from .data import FEATURES, SCALES, Timeline, dt
+from .data import FEATURES, SCALES, dt
+from .discovery_data import DiscoveryTimeline, answer_history  # 追加: 回答履歴は観測と別に扱う。
+from .questions import settings as question_settings
 from .context_data import (observations, fresh, catalog, annotations, label_at,
                            resolve, cutoffs, transitions)
 from .context_service import ContextEngine
@@ -101,21 +103,52 @@ class DiscoveryRuntime:
             error.unlink()
         return result
 
-    def infer(self, participant, at=None, mode="real", rows=None, retrospective=False, available_at=None):
+    def infer(self, participant, at=None, mode="real", rows=None, retrospective=False, available_at=None,
+              *, include_comparisons=True):
         preview_at = getattr(self.engine, "preview_at", None)
         at = dt(preview_at(participant,mode,at) if preview_at is not None else at or datetime.now(timezone.utc))
         known_at = dt(available_at or at)
         rows = self.engine.rows(participant,mode) if rows is None else rows
         if mode=="combined":
             from .data import inference_rows
-            rows, sensor_source = inference_rows(rows,known_at,participant)
+            rows, sensor_source = inference_rows(rows,at,participant)
+        # 追加: 学習済み重みがなくても、予測時刻以前の本人回答で各尺度を配信できる。
+        answers = answer_history(rows)
+        result = self._model_result(participant, at, mode, rows, retrospective, known_at, answers)
+        if mode == "combined":
+            result["sensor_source"] = sensor_source
+        pref_rows = rows if mode == "real" else self.engine.rows(participant, "real")
+        preferences = available_rows((r for r in pref_rows if r["kind"] == "research_event"
+                                      and r["payload"]["kind"] == "preferences"), at)
+        if question_settings(preferences, discovery=True)["baseline_estimates_enabled"]:
+            from .experiment_metrics import sequential_baselines
+            for scope in ("current", "daily"):
+                prior = sequential_baselines(answers.labels, at, scope)
+                if not any(v["n"] for v in prior.values()):
+                    continue
+                items = result[scope] = result[scope] or {}
+                for name, reference in prior.items():
+                    item = items.setdefault(name, dict(value=None, status="insufficient_labels",
+                                                       source=None, provisional=False, baseline_method=None))
+                    if item["value"] is None and reference["n"]:
+                        item.update(value=reference["last"], status="estimated", source="baseline",
+                                    provisional=True, baseline_method="last", prior_answers=reference["n"])
+        # 追加: モデル単体の状態を残し、回答のみの配信も既存のready契約で扱う。
+        items = [v for scope in ("current", "daily") for v in (result[scope] or {}).values()
+                 if v["value"] is not None]
+        if items and all(item["provisional"] for item in items):
+            result.update(model_status=result["status"], status="ready", source="baseline")
+        if include_comparisons:  # 追加: overview用の比較をContext履歴・適応的支援用に重複保存しない。
+            from .inference import _comparisons
+            _comparisons(result, answers, at)
+        return result
+
+    def _model_result(self, participant, at, mode, rows, retrospective, known_at, answers):
         result = dict(at=at.isoformat(),available_at=known_at.isoformat(),architecture="discovery",version=VERSION,
                       source="model",status="untrained",current=None,daily=None,comparisons={},activity=None,
-                      activity_role="posthoc_only",place=None,behavior=None,task=None,gps_used=False,
+                      activity_role="history_group_and_annotation",place=None,behavior=None,task=None,gps_used=False,
                       data_mode=mode,contains_sample=mode!="real" or participant==self.engine.sample_participant,
                       mode="review" if retrospective else "live")
-        if mode=="combined":
-            result["sensor_source"]=sensor_source
         loaded = self.load(participant,mode)
         if not loaded:
             if (self.directory(participant,mode)/"active.pt").exists():
@@ -128,18 +161,18 @@ class DiscoveryRuntime:
             result["status"]="checkpoint_from_future"; return result
         if not fresh(observations(rows),at):
             result["status"]="observation_unknown"; return result
-        timeline = Timeline(observations(rows),text_model=self.config.get("text_model") or report.get("text_model"))
+        timeline = DiscoveryTimeline(rows, answers, text_model=self.config.get("text_model") or report.get("text_model"))
         identity = timeline.encoder.identity if timeline.encoder else "character-ngram-v1"
         if identity != report["text_identity"]:
             result["status"]="text_encoder_changed"; return result
         import torch
         from .train import batch
-        from .discovery_learning import annotation_digest, source_rows
+        from .discovery_learning import annotation_digest
         with torch.no_grad():
             out = model(batch([timeline.sample(at)],"cpu",torch.tensor(state["mean"]),torch.tensor(state["std"])))
         result["status"]="ready"
         nodes,aliases = catalog(rows,known_at)
-        unchanged = report["annotation_digest"]==annotation_digest(source_rows(rows,known_at))
+        unchanged = report["annotation_digest"]==annotation_digest(available_rows(rows,known_at))
         for a,wire in (("place","place"),("behavior","task")):
             prediction = maps[a].predict(out[a][0].numpy())
             key = prediction["candidate_id"]
@@ -184,7 +217,7 @@ class DiscoveryContext(ContextEngine):
     def infer(self,p,at,rows=None,mode="real",retrospective=False,available_at=None):
         rows=self.store.rows(p) if rows is None else rows
         known_at=dt(available_at or at)
-        result=self.runtime.infer(p,at,mode,rows,retrospective,available_at)
+        result=self.runtime.infer(p,at,mode,rows,retrospective,available_at,include_comparisons=False)
         nodes,_=catalog(rows,known_at)
         labels=annotations(rows,known_at)
         for wire in ("place","task"):
@@ -204,7 +237,7 @@ class DiscoveryContext(ContextEngine):
         result=super().snapshot(p,at,compatible,include_details=include_details)
         loaded=self.runtime.load(p)
         result.update(version=VERSION,architecture="discovery",task_role="behavior_wire_alias",
-                      activity_role="posthoc_only",discovery_maps={})
+                      activity_role="history_group_and_annotation",discovery_maps={})
         if loaded and dt(loaded[0]["report"]["trained_through"])<=dt(at):
             result["discovery_maps"]={a:m.to_dict() for a,m in loaded[2].items()}
             result["map_model_id"]=loaded[0]["report"]["experiment_id"]
@@ -251,7 +284,7 @@ class DiscoveryInsights:
         rows=store.rows(p)
         if any(r["kind"]=="support_decision" and r["id"]==key for r in rows):
             return
-        active=prediction.get("model_id") if prediction.get("status")=="ready" else None
+        active=prediction.get("model_id") if prediction.get("model_status", prediction.get("status"))=="ready" else None
         decision=decision_with_actions(rows, at, "real", self.runtime.config, active)
         store.save("support_decision", key, p, at, dict(decision, evaluated_at=at.isoformat()))
         for offer, effect in effects(rows, at):
@@ -260,12 +293,12 @@ class DiscoveryInsights:
     def snapshot(self,p,at,prediction=None,rows=None,data_mode="real",*,fingerprints=None):
         from .baseline import conditional, weekday_trends
         from .topology import typing_windows
-        from .insights import typing_change
+        from .insights import configured_step_shortage, fatigue_change, typing_change
         at=dt(at)
         rows=self.runtime.engine.rows(p,data_mode) if rows is None else rows
         source=available_rows(rows,at)
         # 追加: combinedの比較は参加者別に計算し、Legacyと同じ観測鮮度で表示元を選ぶ。
-        groups={p:rows}
+        groups={p:source}
         selected=p
         if data_mode=="combined":
             from .data import inference_rows
@@ -310,6 +343,23 @@ class DiscoveryInsights:
             active=None
         support=decision_with_actions(support_rows,at,data_mode,self.runtime.config,active)
         support["retrospective_preview"] = data_mode=="sample"
+        # 追加: 比較・判定も同じ参加者のスナップショットで行う。実配信はworkerの最新推定を使う。
+        selected_rows = groups[selected]
+        if prediction is None and data_mode == "real":
+            latest = next((r["payload"] for r in reversed(selected_rows) if r["kind"] == "inference"
+                           and r["payload"].get("architecture") == "discovery"
+                           and r["payload"].get("data_mode") == "real"
+                           and r["payload"].get("mode") == "live"
+                           and not r["payload"].get("contains_sample", True)), None)
+            if latest and timedelta(0) <= at - dt(latest["at"]) <= timedelta(seconds=180):
+                prediction = latest
+        pref_rows = (r for r in source if r["kind"] == "research_event" and r["payload"]["kind"] == "preferences")
+        allow_baseline = question_settings(pref_rows, discovery=True)["baseline_estimates_enabled"] if data_mode == "real" else True
+        fatigue = fatigue_change(selected_rows, at, comparisons[selected]["baseline"], prediction,
+                                 self.runtime.config.get("fatigue_delta", 1.0), self.runtime.config.get("fatigue_z", 2.0),
+                                 discovery_mode=data_mode, allow_provisional=allow_baseline)
+        step_rows = (r for r in selected_rows if r["kind"] in ("step_snapshot", "session"))
+        exercise = configured_step_shortage(step_rows, at, self.runtime.config, condition_on_state=False)
         result=dict(version=VERSION,architecture="discovery",at=at.isoformat(),patterns=patterns,
                     support=support,
                     **comparisons[selected],  # 追加: 選択された参加者の比較だけを表示する。
@@ -317,9 +367,7 @@ class DiscoveryInsights:
                                 destination=dict(status="gps_disabled",places=[]),anomaly=None,time_anomaly=None),
                     weather=[dict(at=r["at"],weather=r["payload"]["payload"]["weather"],source="self_report")
                              for r in source if r["kind"]=="research_event" and r["payload"].get("kind")=="weather_mood"][-200:],
-                    exercise=dict(status="disabled",low=False,reason="discovery_state_baseline_not_validated"),
-                    fatigue=dict(status="insufficient_data",acute=False,high=False,
-                                 reason="discovery_delivery_not_validated"))
+                    exercise=exercise, fatigue=fatigue)
         # 追加: combined表示の算出元を示し、支援判断の既存combined条件は保持する。
         if data_mode=="combined":
             result["sensor_source"]=selected

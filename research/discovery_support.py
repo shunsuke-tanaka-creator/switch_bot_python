@@ -432,7 +432,8 @@ def preview_sample_rows(runtime, p, rows, at):
                    and b <= dt(r["at"]) <= t
                    and dt(r["payload"].get("received_at", r["at"])) <= t for r in rows):
             continue
-        pred = runtime.infer(p, t, "sample", rows=rows, retrospective=True, available_at=t)
+        pred = runtime.infer(p, t, "sample", rows=rows, retrospective=True, available_at=t,
+                             include_comparisons=False)  # 追加: 支援はoverviewの比較表を使用しない。
         result.append(dict(kind="inference", id="sample-preview:" + b.isoformat(), at=t.isoformat(),
                            payload=pred))
     return result

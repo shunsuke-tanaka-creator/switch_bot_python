@@ -59,8 +59,8 @@ BLE利用時は `--no-ble` を外し、MacのBluetoothとターミナルのBluet
 
 ## 研究・互換性
 
-- 状態：Micro（5分→最大1時間）・Meso（日）・Macro（固定週＋過去4週）のLSTM。現在/日全体の5尺度を推定します。固定24活動の補助分類、回答履歴による条件付け、暫定baselineからの項目別配信切替は、既定の `research_architecture=legacy` の仕様です。Discoveryでは活動回答を事後注釈に用い、共有モデルからPlace・Behavior・尺度を推定します。
-- 質問：既定4件は current 1、night 1、weather 1、place/task日替わり1。条件・観測不足では4件未満です。イベント起点の追加提案は上限を明示的に5以上へ増やした場合に使います。
+- 状態：Micro（5分→最大1時間）・Meso（日）・Macro（固定週＋過去4週）のLSTM。現在/日全体の5尺度を推定します。既定のLegacyは固定24活動の補助分類と項目別配信切替を使います。Discoveryは共有モデルでPlace・Behaviorを推定し、新規学習では現在・日次の尺度出力を本人回答履歴で条件付けます。初期の暫定表示・運動と休憩の発行条件は[Discoveryの仕様](docs/life-pattern-discovery.md)に記載しています。
+- 質問：既定4件は current 1、night 1、weather 1、place/task日替わり1。条件・観測不足では4件未満です。単発休憩は上限5以上、運動提案は有効設定と空き枠があれば4枠でも発行します。
 - 評価：Legacyの `personalize` は**イベントごとのオンライン個人化（2=B）**。対象予測より前に受信済みの同日回答を利用できます。日単位凍結評価と混ぜません。
 - 復元：**推論checkpointと同条件での再学習（10=A）**。optimizer/RNG途中状態の厳密resumeはありません。
 - 特徴をv2へ更新したため旧v1 checkpointは `incompatible_checkpoint`。元ファイルとDBは削除せず、承認した環境で再学習・評価して切り替えます。既存の旧保存パスは引き続き探索します。

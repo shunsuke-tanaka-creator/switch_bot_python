@@ -90,13 +90,13 @@ def context_session_fresh(rows, at):
     )
 
 
-def settings(rows):
+def settings(rows, *, discovery=False):
     value = dict(
         questions_enabled=True,
         interventions_enabled=True,
-        # 追加: 歩数同意とは独立した明示設定で、既定は無効。
-        exercise_proposals_enabled=False,
-        baseline_estimates_enabled=False,
+        # 追加: discoveryの既定値。保存済みの個別設定はこの後に優先する。
+        exercise_proposals_enabled=discovery,
+        baseline_estimates_enabled=discovery,
         daily_limit=4,
         intervention_limit=2,
         gap_minutes=60,
@@ -126,9 +126,10 @@ def settings(rows):
 
 
 class QuestionQueue:
-    def __init__(self, store, insights):
+    def __init__(self, store, insights, *, discovery=False):
         self.store = store
         self.insights = insights
+        self.discovery = discovery  # 追加: 発行・プレビューで同じ既定値を使う。
 
     def _candidate(self, p, rows, insight, pref, at, issued_history_rows, persist):
         """Shared selector for issuing and read-only previews.
@@ -286,6 +287,12 @@ class QuestionQueue:
             for r in issued:
                 if completed(r) or expiry(r) <= at:
                     continue
+                # 追加: モード切替前の単発休憩をliveで再提示しない。暫定値の停止も即反映する。
+                if self.discovery and r["payload"]["kind"] == "breakCheck":
+                    if support_mode == "live" and not r["payload"].get("eventType", "").startswith(BREAK):
+                        continue
+                    if (r["payload"].get("fatigue") or {}).get("provisional") and not pref["baseline_estimates_enabled"]:
+                        continue
                 if linked_question(r["payload"], issued) and (
                     not support_enabled or not pref["interventions_enabled"]
                 ):
@@ -461,6 +468,8 @@ class QuestionQueue:
                 if r["payload"]["kind"] in ("breakCheck", "exerciseProposal")
                 and dt(r["at"]).date() == at.date()
             ]
+            # 追加: 開始済みの適応的支援は受諾前・辞退後も介入1回。後続のbreakCheckと二重計上しない。
+            offer_count = starts + other_offers if self.discovery else len(offered)
             gate(
                 "interventions_enabled",
                 pref["interventions_enabled"],
@@ -468,8 +477,8 @@ class QuestionQueue:
             )
             gate(
                 "intervention_limit",
-                len(offered) < pref["intervention_limit"],
-                f"{len(offered)}/{pref['intervention_limit']} offered today",
+                offer_count < pref["intervention_limit"],
+                f"{offer_count}/{pref['intervention_limit']} offered today",
             )
             gate(
                 "fatigue_high",
@@ -539,7 +548,7 @@ class QuestionQueue:
                 kind is None
                 and pref["daily_limit"] > 4
                 and pref["interventions_enabled"]
-                and len(offered) < pref["intervention_limit"]
+                and offer_count < pref["intervention_limit"]
                 and support_mode != "live"
                 and (
                     fatigue.get("acute")
@@ -560,6 +569,8 @@ class QuestionQueue:
                     if reason == "typing"
                     else "疲労が高めと推定されています。少し休憩しませんか？"
                 )
+                if reason == "fatigue" and fatigue.get("provisional"):
+                    prompt = "直前の本人回答による暫定値では疲労が高めです。少し休憩しませんか？"
                 if ranked[0]["based_on_event_id"]:
                     prompt += (
                         " 以前、似た状況で役立ったと回答した行動を先頭にしています。"
@@ -575,11 +586,13 @@ class QuestionQueue:
             )
             exercise_context = exercise.get("context") or {}
             exercise_state = canonical_state(exercise_context.get("state_id"), insight)
+            cooldown_group = ("daily_cumulative" if exercise.get("measurement_basis") == "daily_cumulative"
+                              else exercise_state or "unknown")  # 追加: 状態なしの提案は本人1日1回。
             exercise_token = (
                 "exercise:"
                 + at.date().isoformat()
                 + ":"
-                + (exercise_state or "unknown")
+                + cooldown_group
             )
             exercise_duplicate = any(
                 r["payload"]["kind"] == "exerciseProposal"
@@ -627,7 +640,7 @@ class QuestionQueue:
                 kind is None
                 and pref["interventions_enabled"]
                 and pref["exercise_proposals_enabled"]
-                and len(offered) < pref["intervention_limit"]
+                and offer_count < pref["intervention_limit"]
                 and exercise_ready
                 and not exercise_duplicate
                 and at.hour < 22
@@ -641,16 +654,19 @@ class QuestionQueue:
                     "action_id"
                 )
                 condition = f"「{place or 'この場所'}・{action or 'この行動'}」"
-                if exercise.get("measurement_basis") == "state_conditioned_daily_cumulative":
+                if exercise.get("measurement_basis") in ("state_conditioned_daily_cumulative", "daily_cumulative"):
                     measured_at = dt(exercise["measurement_at"])
                     state_at = exercise_context.get("observed_at")
                     state_reference = (
                         f"{dt(state_at).strftime('%H:%M')}に観測された{condition}"
                         if state_at else f"観測された{condition}"
                     )
+                    # 追加: 状態なしの比較では場所・行動を推測して表示しない。
+                    reference = (f"{state_reference}を基準にした" if exercise["measurement_basis"]
+                                 == "state_conditioned_daily_cumulative" else "同じ端末で計測した")
                     prompt = (
                         f"{measured_at.strftime('%H:%M')}計測の日累積歩数は"
-                        f"{exercise['today_steps']}歩です。{state_reference}を基準にした"
+                        f"{exercise['today_steps']}歩です。{reference}"
                         f"過去の同時刻以前の日累積歩数より"
                         f"{exercise['shortage_steps']}歩少なめです。"
                     )
@@ -832,6 +848,8 @@ class QuestionQueue:
                 q["relatedID"] = event.split(":", 1)[1]
             if pmtt is not None:
                 q["pmtt"] = pmtt
+            if self.discovery and event == "support_fatigue":
+                q["fatigue"] = fatigue  # 追加: 発行時の高値・持続上昇・暫定の根拠を保存する。
             if persist:
                 self.store.save("question_issued", q["id"], p, at, q)
                 if presentation is not None:
@@ -861,7 +879,7 @@ class QuestionQueue:
                 p,
                 rows,
                 None,
-                settings(visible),
+                settings(visible, discovery=self.discovery),
                 at,
                 rows,
                 True,
@@ -878,5 +896,5 @@ class QuestionQueue:
             and dt(r["payload"].get("received_at", r["at"])) <= at
         ]
         return self._candidate(
-            p, rows, insight, settings(visible_real), at, real_rows, False
+            p, rows, insight, settings(visible_real, discovery=self.discovery), at, real_rows, False
         )
