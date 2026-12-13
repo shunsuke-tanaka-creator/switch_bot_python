@@ -225,6 +225,7 @@ def step_shortage(
     *,
     participant=None,
     state_aliases=None,
+    condition_on_state=True,  # 追加: legacyは引き続き状態で条件付ける。
     provisional_days=3,
     formal_days=5,
     fresh_seconds=900,
@@ -251,7 +252,7 @@ def step_shortage(
     today = at.date()
     current = next((value for value in reversed(observations)
                     if value["at"].date() == today), None)
-    measurement_basis = "state_conditioned_daily_cumulative"
+    measurement_basis = "state_conditioned_daily_cumulative" if condition_on_state else "daily_cumulative"
     if current is None:
         return dict(
             status="insufficient_data",
@@ -280,66 +281,68 @@ def step_shortage(
             reason="step_device_identity_missing",
             **evidence,
         )
-    bindings = {}
-    for row in visible:
-        if row["kind"] != "state_step_snapshot":
-            continue
-        payload = row["payload"]
-        if not isinstance(payload.get("place"), dict) or not isinstance(payload.get("action"), dict):
-            continue
-        if (
-            payload.get("state_version") != TOPOLOGY_VERSION
-            or not payload.get("state_id")
-            or not (payload.get("place") or {}).get("id")
-            or not (payload.get("action") or {}).get("id")
-        ):
-            continue
-        bindings[(row.get("participant"), payload.get("source_session_id", row["id"]))] = dict(
-            id=row["id"],
-            participant=row.get("participant"),
-            **payload,
-        )
-
-    def binding_for(value):
-        binding = bindings.get((value["participant"], value["source_id"]))
-        if binding is None or binding.get("device_id") != value.get("device_id"):
-            return None
-        # External/replicated bindings must still refer to the actual counter.
-        try:
-            if (dt(binding["measurement_at"]) != value["at"]
-                    or binding["step_count"] != value["steps"]):
-                return None
-        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
-            return None
-        return binding
-
     device_observations = [
         value for value in observations
         if value["participant"] == current["participant"]
         and value.get("device_id") == current.get("device_id")
     ]
-    anchor = next((value for value in reversed(device_observations)
-                   if value["at"].date() == today and binding_for(value)), None)
-    if anchor is None:
-        return dict(
-            status="insufficient_data",
-            low=False,
-            reason="today_state_assignment_missing",
-            **evidence,
+    # 追加: discoveryは同端末の計測だけで比較でき、状態結合を必要としない。
+    if condition_on_state:
+        bindings = {}
+        for row in visible:
+            if row["kind"] != "state_step_snapshot":
+                continue
+            payload = row["payload"]
+            if not isinstance(payload.get("place"), dict) or not isinstance(payload.get("action"), dict):
+                continue
+            if (
+                payload.get("state_version") != TOPOLOGY_VERSION
+                or not payload.get("state_id")
+                or not (payload.get("place") or {}).get("id")
+                or not (payload.get("action") or {}).get("id")
+            ):
+                continue
+            bindings[(row.get("participant"), payload.get("source_session_id", row["id"]))] = dict(
+                id=row["id"],
+                participant=row.get("participant"),
+                **payload,
+            )
+
+        def binding_for(value):
+            binding = bindings.get((value["participant"], value["source_id"]))
+            if binding is None or binding.get("device_id") != value.get("device_id"):
+                return None
+            # External/replicated bindings must still refer to the actual counter.
+            try:
+                if (dt(binding["measurement_at"]) != value["at"]
+                        or binding["step_count"] != value["steps"]):
+                    return None
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+                return None
+            return binding
+
+        anchor = next((value for value in reversed(device_observations)
+                       if value["at"].date() == today and binding_for(value)), None)
+        if anchor is None:
+            return dict(
+                status="insufficient_data",
+                low=False,
+                reason="today_state_assignment_missing",
+                **evidence,
+            )
+        current_binding = binding_for(anchor)
+        state_id = canonical_state(current_binding["state_id"])
+        context = dict(
+            basis="topological_state",
+            state_id=state_id,
+            state_version=current_binding["state_version"],
+            place_id=current_binding["place"]["id"],
+            place_name=current_binding["place"].get("name"),
+            action_id=current_binding["action"]["id"],
+            action_name=current_binding["action"].get("name"),
+            observed_at=current_binding.get("state_observed_at", anchor["at"].isoformat()),
         )
-    current_binding = binding_for(anchor)
-    state_id = canonical_state(current_binding["state_id"])
-    context = dict(
-        basis="topological_state",
-        state_id=state_id,
-        state_version=current_binding["state_version"],
-        place_id=current_binding["place"]["id"],
-        place_name=current_binding["place"].get("name"),
-        action_id=current_binding["action"]["id"],
-        action_name=current_binding["action"].get("name"),
-        observed_at=current_binding.get("state_observed_at", anchor["at"].isoformat()),
-    )
-    evidence.update(context=context, state_evidence_id=anchor["source_id"])
+        evidence.update(context=context, state_evidence_id=anchor["source_id"])
     # Counter resets invalidate that day's observations; a lower counter is not
     # an activity deficit. Unobserved days never enter this dictionary as zero.
     previous = {}
@@ -369,9 +372,10 @@ def step_shortage(
         # treating a later historical reading as an earlier unobserved value.
         if value["at"].time() > current["at"].time():
             continue
-        binding = binding_for(value)
-        if binding is None or canonical_state(binding["state_id"]) != state_id:
-            continue
+        if condition_on_state:
+            binding = binding_for(value)
+            if binding is None or canonical_state(binding["state_id"]) != state_id:
+                continue
         cell = daily.setdefault(date, dict(latest=value, occurrences=set()))
         cell["latest"] = value
         cell["occurrences"].add(value["at"])
@@ -391,7 +395,7 @@ def step_shortage(
         return dict(
             status="insufficient_data",
             low=False,
-            reason="state_baseline_too_short",
+            reason="state_baseline_too_short" if condition_on_state else "baseline_too_short",
             required_days=provisional_days,
             **evidence,
         )
@@ -418,22 +422,57 @@ def step_shortage(
         cadence_steps_per_minute=100,
         walking_equivalent_minutes=round(shortage / 100, 1),
         candidates=exercise_candidates(shortage) if low else [],
-        note="research threshold; observed daily cumulative steps conditioned on a persisted state; no interval attribution or extrapolation",
+        note=("research threshold; observed daily cumulative steps conditioned on a persisted state; no interval attribution or extrapolation"
+              if condition_on_state else "observed daily cumulative steps on the same device up to the measurement time"),
     )
     return result
 
 
-def fatigue_change(rows, at, base, prediction, delta_min=1.0, z_min=2.0):
-    reference = base["fatigue"]
-    estimate = ((prediction or {}).get("current") or {}).get("fatigue", {})
-    # Legacy inference items had no source field and came only from the LSTM.
-    value = (
-        estimate.get("value")
-        if estimate.get("source", "lstm") == "lstm" and not estimate.get("provisional", False)
-        else None
+# 追加: 両方式で日数・歩数・割合・計測鮮度の設定を共用する。
+def configured_step_shortage(rows, at, config, **conditions):
+    return step_shortage(
+        rows, at, **conditions,
+        provisional_days=config.get("exercise_baseline_provisional_days", 3),
+        formal_days=config.get("exercise_baseline_days", 5),
+        fresh_seconds=config.get("exercise_step_fresh_seconds", 900),
+        minimum_shortage_steps=config.get(
+            "exercise_minimum_shortage_steps", 500
+        ),
+        minimum_shortage_fraction=config.get(
+            "exercise_minimum_shortage_fraction", 0.25
+        ),
     )
-    if reference["status"] != "available" or value is None:
+
+
+def fatigue_change(rows, at, base, prediction, delta_min=1.0, z_min=2.0, *,
+                   discovery_mode=None, allow_provisional=False):
+    reference = base["fatigue"]
+
+    def fatigue_item(payload):
+        item = (payload.get("current") or {}).get("fatigue") or {}
+        if discovery_mode is None:
+            return item if item.get("source", "lstm") == "lstm" and not item.get("provisional") else {}
+        # 追加: discoveryの実発行は本人のlive推定だけ。暫定値は明示設定に従う。
+        if payload.get("architecture") != "discovery" or payload.get("data_mode") != discovery_mode:
+            return {}
+        if discovery_mode == "real" and (payload.get("mode") != "live" or payload.get("contains_sample", True)):
+            return {}
+        if item.get("source") == "discovery" or (allow_provisional and item.get("source") == "baseline"):
+            return item
+        return {}
+
+    estimate = fatigue_item(prediction or {})
+    value = estimate.get("value")
+    if value is None:
         return dict(status="insufficient_data", acute=False, high=False)
+    # 追加: 絶対高値は1件目から判定できる。個人基準のない差分・Zは欠測とする。
+    provenance = (dict(source=estimate["source"], provisional=estimate.get("provisional", False))
+                  if discovery_mode is not None else {})
+    if reference["status"] != "available":
+        if discovery_mode is None:
+            return dict(status="insufficient_data", acute=False, high=False)
+        return dict(status="available", value=value, high=value >= 4, acute=False,
+                    expected=None, difference=None, z=None, evidence_windows=0, **provenance)
     delta = value - reference["mean"]
     z = delta / reference["sd"]
     buckets = {}
@@ -441,19 +480,26 @@ def fatigue_change(rows, at, base, prediction, delta_min=1.0, z_min=2.0):
         if r["kind"] != "inference" or dt(r["at"]) < at - timedelta(minutes=15):
             continue
         p = r["payload"]
-        estimate = (p.get("current") or {}).get("fatigue", {})
-        v = (
-            estimate.get("value")
-            if estimate.get("source", "lstm") == "lstm" and not estimate.get("provisional", False)
-            else None
-        )
+        historical = fatigue_item(p)
+        v = historical.get("value")
         if p.get("status") != "ready" or v is None:
             continue
         t = dt(r["at"])
+        if discovery_mode is not None:
+            # 追加: 遅延保存された過去の推定を新しい観測区間へ割り当てない。
+            t = dt(p["at"])
+            if not at - timedelta(minutes=15) <= t <= dt(r["at"]):
+                continue
         bucket = t.replace(minute=(t.minute // 5) * 5, second=0, microsecond=0)
         if bucket + timedelta(minutes=5) > at:
             continue
-        buckets[bucket] = (float(v), p.get("model", {}).get("fingerprint", "legacy"))
+        identity = p.get("model", {}).get("fingerprint", "legacy")
+        if discovery_mode is not None:
+            # 追加: 算出元・モデルを跨いだ持続上昇を数えない。
+            identity = (historical["source"], p.get("model_id"))
+            if identity != (estimate["source"], (prediction or {}).get("model_id")):
+                continue
+        buckets[bucket] = (float(v), identity)
     times = sorted(buckets)
     # Each bucket requires its own recent observed typing/sensor coverage, not repeated idle predictions.
     observed = [
@@ -485,6 +531,7 @@ def fatigue_change(rows, at, base, prediction, delta_min=1.0, z_min=2.0):
         acute=bool(delta >= delta_min and z >= z_min and persistent),
         high=bool(value >= 4),
         evidence_windows=len(valid),
+        **provenance,
         note="research thresholds; not calibrated probabilities",
     )
 
@@ -703,22 +750,12 @@ class InsightEngine:
             z_min=self.config.get("fatigue_z", 2.0),
         )
         # 追加: モデル入力とは独立した提案用の歩数検出器。
-        exercise = step_shortage(
-            rows,
-            at,
+        exercise = configured_step_shortage(
+            rows, at, self.config,
             participant=(next((r["participant"] for r in reversed(rows)
                                if r["kind"] in ("state_step_snapshot", "step_snapshot", "session")), p)
                          if data_mode == "sample" else p),
             state_aliases=fixed["patterns"].get("aliases"),
-            provisional_days=self.config.get("exercise_baseline_provisional_days", 3),
-            formal_days=self.config.get("exercise_baseline_days", 5),
-            fresh_seconds=self.config.get("exercise_step_fresh_seconds", 900),
-            minimum_shortage_steps=self.config.get(
-                "exercise_minimum_shortage_steps", 500
-            ),
-            minimum_shortage_fraction=self.config.get(
-                "exercise_minimum_shortage_fraction", 0.25
-            ),
         )
         return dict(
             version="insights-v1",

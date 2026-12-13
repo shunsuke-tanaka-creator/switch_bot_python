@@ -2,7 +2,6 @@
 from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
-import copy
 import fcntl
 import hashlib
 import json
@@ -14,6 +13,7 @@ import torch
 from torch.nn import functional as fn
 from .data import FEATURES, SCALES, ACTIVITIES, Timeline, LazySample, dt
 from .context_data import observations, cutoffs, annotations, label_at, catalog, fresh
+from .discovery_data import DiscoveryTimeline, answer_history  # 追加: 尺度別の本人履歴。
 from .topology import available_rows
 from .discovery_model import (DiscoveryModel, VERSION,
                               continuity_starts, observation_mask, masked_input,
@@ -25,18 +25,16 @@ from .io import atomic_json
 
 
 def source_rows(rows, at=None):
-    """Fixed-category labels cannot affect inputs, sampling, losses or fingerprint."""
+    """Keep observations, scale histories and map annotations for this run."""
     result = []
-    for original in (available_rows(rows, dt(at)) if at is not None else rows):
-        row = copy.deepcopy(original)
+    for row in (available_rows(rows, dt(at)) if at is not None else rows):
         kind, payload = row["kind"], row["payload"]
-        if kind == "narrative" and (payload.get("question", {}).get("kind") not in ("currentState", "nightReflection")
+        if kind == "narrative" and (payload.get("question", {}).get("kind") not in ("currentState", "nightReflection", "activityCheck")
                                      or str(payload.get("event_type", "")).startswith(("support_pre:", "support_post:"))):
             continue
-        if kind == "correction":
-            if not payload.get("scores"):
-                continue
-            payload.pop("activity", None)
+        # 追加: 活動は同活動群の選択にのみ使用し、活動単独の教師例は作らない。
+        if kind == "correction" and not (payload.get("scores") or payload.get("activity") in ACTIVITIES):
+            continue
         if kind == "research_event" and payload.get("kind") not in ("context_label", "context_name", "context_merge"):
             continue
         if kind not in ("session", "heartbeat", "switchbot", "switchbot_observation", "narrative", "correction", "research_event", "context_candidate"):
@@ -91,7 +89,7 @@ def _source_examples(rows, at, text_model=None, boundaries=None):
     at = dt(at)
     rows = source_rows(rows, at)
     observed = observations(rows)
-    timeline = Timeline(observed, text_model=text_model)
+    timeline = DiscoveryTimeline(rows, answer_history(rows), text_model=text_model)
     times = cutoffs(observed, at)
     dates = sorted({t.date() for t in times})
     if boundaries is None and (len(times) < 12 or len(dates) < 3):
@@ -102,7 +100,7 @@ def _source_examples(rows, at, text_model=None, boundaries=None):
     ends = dict(train=validation_at, validation=test_at, test=at + timedelta(microseconds=1))
     def split(t):
         return "train" if t < validation_at else "validation" if t < test_at else "test"
-    labels = [l for l in Timeline(rows).labels if l.scope in ("current", "daily") and l.available <= at]
+    labels = [l for l in timeline.answers.labels if l.scope in ("current", "daily") and l.available <= at]
     axis_labels = {s: annotations(rows, end-timedelta(microseconds=1)) for s,end in ends.items()}
     candidates = set(times)
     for l in labels:
@@ -231,7 +229,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
     at, directory = dt(at), Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     sanitized = source_rows(rows,at)
-    signature = dict(micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
+    signature = dict(personal_history=True, micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
                      text=encoder_identity(text_model) if text_model else "character-ngram-v1",
                      rolling_hour=at.replace(minute=0, second=0, microsecond=0).isoformat())
     run_id = hashlib.sha256(json.dumps(signature, sort_keys=True, default=str).encode()).hexdigest()
@@ -251,7 +249,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
         report = dict(version=VERSION, architecture="discovery", experiment_id=run_id, fingerprint=run_id,
                       data_mode=data_mode, contains_sample=contains_sample,
                       sample_manifest_hash=sample_manifest_hash,
-                      trained_through=at.isoformat(), activity_role="posthoc_only", seed=37,
+                      trained_through=at.isoformat(), activity_role="history_group_and_annotation", seed=37,
                       text_model=str(text_model) if text_model else None,
                       text_identity=signature["text"], annotation_digest=annotation_digest(sanitized), **split)
         def stop(status):
@@ -266,7 +264,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
         dev = device_for(device)
         mean_np, std_np = normalization([(None,e["sample"]) for e in tr])
         mean, std = (torch.tensor(x, device=dev) for x in (mean_np,std_np))
-        model = DiscoveryModel(hidden=hidden, micro_chunk=micro_chunk, meso_chunk=meso_chunk).to(dev)
+        model = DiscoveryModel(hidden=hidden, micro_chunk=micro_chunk, meso_chunk=meso_chunk, personal_history=True).to(dev)
         optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.001)
         best, best_score = None, float("inf")
         for _ in range(epochs):

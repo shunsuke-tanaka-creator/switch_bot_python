@@ -10,6 +10,96 @@ from research.discovery_cli import main
 from research.discovery_service import DiscoveryRuntime, DiscoveryInsights  # 追加: combined比較の回帰。
 
 
+# 追加: 実workerと同じ推論を保存し、overviewの比較・日次の分離・設定反映を確認する。
+def test_baseline_and_four_comparisons_in_real_overview(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from lifelog_server import Store, create_app
+    at = dt("2026-12-07T12:15:00+09:00")
+    monkeypatch.setattr("research.service.utc", lambda: at)
+    store = Store(":memory:")
+    app = create_app(dict(ble_enabled=False, research_architecture="discovery",
+                          research_models=str(tmp_path), allowed_clients=["testclient"]), store)
+    engine = app.state.research
+    with TestClient(app) as client:
+        for i in range(6):
+            t = at - timedelta(weeks=i, minutes=5)
+            store.save("narrative", f"activity-{i}", "test", t-timedelta(minutes=1),
+                       dict(question=dict(kind="activityCheck"), answer=dict(label="study")))
+            store.save("narrative", f"state-{i}", "test", t,
+                       dict(question=dict(kind="currentState"), answer=dict(free_text=json.dumps(dict(mood=5 if i==0 else 2)))))
+        store.save("narrative", "night", "test", at-timedelta(hours=14),
+                   dict(question=dict(kind="nightReflection"), answer=dict(free_text='{"stress":4}')))
+        store.save("narrative", "not-yet", "test", at, dict(question=dict(kind="currentState"), answer=dict(free_text='{"fatigue":5}')))
+        prediction = engine.infer("test", at)
+        store.save("inference", "worker", "test", at, prediction)
+        delivered = client.get("/api/research/test/overview").json()["prediction"]
+        assert delivered["current"]["mood"]["value"] == 5 and delivered["current"]["mood"]["baseline_method"] == "last"
+        assert delivered["current"]["fatigue"]["value"] is None and delivered["daily"]["mood"]["value"] is None
+        assert delivered["daily"]["stress"]["value"] == 4 and delivered["daily"]["stress"]["provisional"]
+        assert set(delivered["comparisons"]) == {"all", "time", "weekday", "activity"}
+        for group in delivered["comparisons"].values():
+            item = group["mood"]
+            assert item["source"] == "baseline" and item["estimate_provisional"] and item["provisional"]
+            assert (item["n"], item["mean"], item["difference"]) == (6, 2.5, 2.5)
+            assert group["fatigue"]["difference"] is None
+        store.save("research_event", "opt-out", "test", at, dict(kind="preferences", payload=dict(baseline_estimates_enabled=False)))
+        disabled = engine.infer("test", at)
+        assert disabled["current"] is None and disabled["daily"] is None
+        assert disabled["comparisons"]["all"]["mood"]["difference"] is None
+
+
+# 追加: combinedの暫定値・比較群は観測の採用元に限定し、設定は実参加者から取得する。
+def test_combined_provisional_uses_selected_history_and_real_preferences(tmp_path):
+    from lifelog.store import Store
+    at = dt("2026-12-07T12:15:00+09:00")
+    store = Store(":memory:")
+    try:
+        engine = Engine(store, dict(research_architecture="discovery", research_models=str(tmp_path),
+                                    research_sample_participant="test-sample"))
+        for p, value in (("test", 1), ("test-sample", 5)):
+            store.save("narrative", "answer", p, at-timedelta(minutes=10), dict(
+                question=dict(kind="currentState"), answer=dict(free_text=json.dumps(dict(mood=value)))))
+        store.save("heartbeat", "fresh", "test-sample", at, {})
+        result = engine.infer("test", at, "combined")
+        assert result["sensor_source"] == "test-sample" and result["current"]["mood"]["value"] == 5
+        assert result["comparisons"]["all"]["mood"]["n"] == 1
+        store.save("research_event", "disable", "test", at, dict(kind="preferences", payload=dict(baseline_estimates_enabled=False)))
+        assert engine.infer("test", at, "sample")["current"] is None
+    finally:
+        store.close()
+
+
+# 追加: 1回答の暫定疲労から実キューへ。live・停止・既定予算では単発休憩を発行しない。
+@pytest.mark.parametrize("mode,limit,enabled,expected", [
+    ("shadow", 5, True, True), ("off", 5, True, True), ("live", 6, True, False),
+    ("shadow", 4, True, False), ("shadow", 5, False, False)])
+def test_fatigue_break_with_one_answer(tmp_path, mode, limit, enabled, expected):
+    from lifelog.store import Store
+    at = dt("2026-12-07T12:15:00+09:00")
+    store = Store(":memory:")
+    try:
+        engine = Engine(store, dict(research_architecture="discovery", research_models=str(tmp_path),
+                                    discovery_support_mode=mode))
+        store.save("research_event", "prefs", "test", at-timedelta(days=1), dict(
+            kind="preferences", payload=dict(daily_limit=limit, interventions_enabled=enabled)))
+        store.save("narrative", "one", "test", at-timedelta(minutes=1), dict(
+            question=dict(kind="currentState"), answer=dict(free_text='{"fatigue":4}')))
+        pred = engine.infer("test", at)
+        assert pred["comparisons"]["all"]["fatigue"]["reference_provisional"]
+        store.save("inference", "estimate", "test", at, pred)
+        fatigue = engine.insights.snapshot("test", at)["fatigue"]
+        assert fatigue["high"] and fatigue["provisional"] and fatigue["difference"] is None
+        question = engine.pending("test", at)
+        assert (question["kind"] == "breakCheck") == expected
+        if expected:
+            assert "暫定" in question["prompt"] and question["fatigue"]["source"] == "baseline"
+            store.save("research_event", "off", "test", at, dict(kind="preferences", payload=dict(baseline_estimates_enabled=False)))
+            assert engine.pending("test", at) is None
+            assert not engine.insights.snapshot("test", at)["fatigue"]["high"]
+    finally:
+        store.close()
+
+
 def test_untrained_context_insights_and_preview_do_not_run_legacy_map(tmp_path,monkeypatch):
     from research.insights import InsightEngine
     def forbidden(*args,**kwargs):
@@ -23,11 +113,12 @@ def test_untrained_context_insights_and_preview_do_not_run_legacy_map(tmp_path,m
     insight=engine.insights.snapshot('test',at)
     assert insight['architecture']=='discovery'
     assert insight['patterns']['nodes']==[]
-    assert insight['exercise']['status']=='disabled'
+    assert insight['exercise']['status']=='insufficient_data'
+    assert insight['exercise']['reason']=='today_step_measurement_missing'  # 追加: 未学習でも実測を確認する。
     assert insight['fatigue']['acute'] is False
     preview=engine.proposal_preview('test',at=at)
     assert preview['preview'] is True
-    assert preview['exercise']['status']=='disabled'
+    assert preview['exercise']==insight['exercise']
 
 
 # 追加: 同時刻回答・同端末入力を持つ本人/sampleを、Legacyと同じ観測鮮度で分離する。
@@ -88,7 +179,7 @@ def test_combined_insights_compare_each_source_without_mixing(real_age,selected)
     assert engine.snapshot('test',at,rows=rows,data_mode='combined')==result
     assert result['support']['reason']=='combined_history_not_supported'
     assert result['support']['delivery_mode']=='shadow' and not result['support']['eligible']
-    assert result['exercise']['status']=='disabled'
+    assert result['exercise']['reason']=='today_step_measurement_missing'
 
 
 # 追加: 回答を追加せずsourceだけ増えた場合も曜日傾向のcacheを更新する。

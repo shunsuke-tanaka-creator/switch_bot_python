@@ -94,7 +94,8 @@ def test_all_endpoint_payloads_equal_with_and_without_shared_cache(api, mode):
     assert uncached[-1] == engine.context.snapshot("p001", AT, store.rows("p001"))
     records = rows_for_mode(store, "p001", mode, engine.sample_participant)
     assert uncached[2] == pmtt_projection(engine._pmtt("p001", mode, records, AT))
-    assert uncached[1]["preferences"] == settings(store.rows("p001"))
+    # 追加: キャッシュ有無と表示モードによらず、実参加者の方式別設定を返す。
+    assert uncached[1]["preferences"] == settings(store.rows("p001"), discovery=engine.architecture=="discovery")
 
 
 def test_answer_and_context_name_invalidate_their_computations(api, monkeypatch):

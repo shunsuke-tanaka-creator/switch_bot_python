@@ -157,7 +157,7 @@ class Engine:
         else:
             self.context=ContextEngine(store,config)
             self.insights=InsightEngine(store,config)
-        self.questions=QuestionQueue(store,self.insights)
+        self.questions=QuestionQueue(store,self.insights,discovery=self.discovery is not None)
 
     def record_view(self,p,data_mode_='real',kinds=None):
         p=identifier(p);data_mode_=data_mode(data_mode_)
@@ -371,14 +371,15 @@ class Engine:
             prefix=r['participant']+':' if data_mode_!='real' else ''
             key=prefix+'proposal:'+r['id'];evidence=r['payload']['pmtt']
             nodes[key]=dict(id=key,kind='ExerciseProposal',at=r['at'],evidence=evidence)
-            sources = [
-                (evidence['evidence_id'], 'measurement'),
-                (evidence.get('state_evidence_id', evidence['evidence_id']), 'state'),
-            ]
+            sources = [(evidence['evidence_id'], 'measurement')]
+            # 追加: 状態なしのdiscovery提案を旧状態の根拠ノードへ結合しない。
+            daily_counter = evidence.get('measurement_basis') == 'daily_cumulative'
+            if not daily_counter:
+                sources.append((evidence.get('state_evidence_id', evidence['evidence_id']), 'state'))
             sources.extend((value['evidence_id'], 'baseline')
                            for value in evidence.get('baseline_observations', []))
             for source_id, role in sources:
-                kinds = ('state_step_snapshot', 'step_snapshot', 'session') if role != 'measurement' else (
+                kinds = ('state_step_snapshot', 'step_snapshot', 'session') if role != 'measurement' and not daily_counter else (
                     'step_snapshot', 'session', 'state_step_snapshot')
                 source = next((prefix+kind+':'+source_id for kind in kinds
                                if prefix+kind+':'+source_id in nodes), None)
@@ -478,7 +479,7 @@ def install(app,store,config):
         result['context']=await asyncio.to_thread(engine.context_snapshot,p,utc(),include_details=False) if data_mode_=='real' else dict(status='real_only')
         pref_view=engine.record_view(p,'real',('heartbeat','intervention_feedback','research_event'))
         result['preferences']=engine.api_cache.compute(('preferences',p),pref_view.fingerprint,
-                                                      lambda:question_settings(pref_view.rows))
+                                                      lambda:question_settings(pref_view.rows, discovery=engine.discovery is not None))
         result['data_mode']=data_mode_;result['contains_sample']=data_mode_!='real' or p==engine.sample_participant
         if data_mode_!='real':
             result['sample_generation']=engine.status(p,data_mode_).get('sample_generation')
@@ -539,7 +540,7 @@ def install(app,store,config):
                       **(dict(participant=r['participant'],source='synthetic' if r['participant'].endswith('-sample') else 'real')
                          if data_mode_!='real' else {})) for r in records if r['kind']=='narrative']
         return dict(prediction=prediction,model=engine.status(p,data_mode_),answers=answers[:500],activity_catalog=ACTIVITIES,
-                    architecture=engine.architecture,activity_role='posthoc_only' if engine.discovery is not None else 'auxiliary',
+                    architecture=engine.architecture,activity_role='history_group_and_annotation' if engine.discovery is not None else 'auxiliary',
                     corrections=[r['payload'] for r in records if r['kind']=='correction'][:100],
                     data_mode=data_mode_,contains_sample=data_mode_!='real' or p==engine.sample_participant)
 

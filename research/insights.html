@@ -186,6 +186,8 @@
           ><label
             ><input id="exerciseProposals" type="checkbox" /><span id="exerciseLabel">歩数不足時の運動提案</span></label
           >
+          <!-- 追加: discoveryの暫定値を本人が停止できる。 -->
+          <span id="baselineSetting" hidden><label><input id="baselineEstimates" type="checkbox" />回答履歴による暫定推定</label></span>
         </div>
         <p id="budget"></p>
         <!-- 追加: 候補計算だけのモードで実配信を示す説明を避ける。 -->
@@ -364,7 +366,7 @@
           $("proposalDescription").textContent = dataMode !== "real"
             ? "サンプルを含む表示は読み取り専用です。提案の保存・配信は行いません。"
             : discovery
-            ? "新方式の支援質問は実記録のみ、liveで条件を満たす場合に配信します。実行と役立ち度は別に確認します。off／shadowでは、入力訂正とmistype回答に基づく従来の休憩提案が別の条件で発生する場合があります。liveではこの従来経路を抑止します。"
+            ? "off／shadowでは、疲労の高値・持続上昇または誤入力の確認に応じて休憩を提案します。liveでは適応的休憩支援を配信します。"
             : "短い休憩・軽い気分転換・作業の切り替えを提案します。実行と役立ち度は別に確認します。";
           $("error").textContent = "";
           if(dataMode !== "real") $("sampleWarning").textContent =
@@ -372,10 +374,8 @@
           const f = d.fatigue,
             t = d.typing;
           $("fatigue").textContent =
-            discovery
-              ? "この従来方式の疲労比較は、新方式では停止しています。現在の疲労推定は「今日の状態」、新方式の休憩判定は「休憩の目安」で確認できます。"
-              : f.status === "available"
-              ? `推定 ${f.value.toFixed(1)} / 普段 ${f.expected.toFixed(1)} / 差 ${f.difference.toFixed(1)}点。${f.acute ? "継続する上昇候補。" : ""}${f.high ? "疲労は高めです。" : ""}`
+            f.status === "available"
+              ? `${f.provisional ? "暫定（直前回答）" : "推定"} ${f.value.toFixed(1)} / ${f.expected == null ? "個人基準はまだありません。" : `普段 ${f.expected.toFixed(1)} / 差 ${f.difference.toFixed(1)}点。`}${f.acute ? "継続する上昇候補。" : ""}${f.high ? "疲労は高めです。" : ""}`
               : "推定・比較に必要な回答または観測が不足しています。";
           $("typing").textContent =
             t.status === "available"
@@ -383,12 +383,11 @@
               : "同じ入力方式の比較用データが不足しています。";
           // 追加: 状態ID・場所・アクション・基準日数・抑止理由を表示する。
           const exercise = d.exercise;
-          // 追加: Discoveryでは状態別歩数と運動提案を停止中として表示する。
-          $("exerciseLabel").textContent = discovery ? "歩数不足時の運動提案（従来方式のみ）" : "歩数不足時の運動提案";
-          $("exerciseHeading").textContent = discovery ? "状態別の歩数（従来方式のみ）" : "状態別の日累積歩数（観測値）";
+          // 追加: 同端末の日累積と、legacyの状態別根拠を各方式の実測どおりに表示する。
+          $("exerciseHeading").textContent = discovery ? "同じ端末の日累積歩数（観測値）" : "状態別の日累積歩数（観測値）";
           $("exercise").textContent =
-            discovery
-              ? "新方式では状態別歩数の計算・運動提案を停止しています。"
+            exercise.status === "available" && discovery
+              ? `${exercise.measurement_at}計測の日累積${exercise.today_steps}歩 / 同時刻までの過去中央値${exercise.usual_steps}歩（${exercise.baseline_days}日・${exercise.provisional ? "暫定" : "正式"}）。${exercise.low ? `不足${exercise.shortage_steps}歩。歩行相当${exercise.walking_equivalent_minutes}分。` : "提案閾値未満です。"}`
               : exercise.status === "available"
               ? `観測状態 ${exercise.context.state_id}（${exercise.context.place_name || exercise.context.place_id}・${exercise.context.action_name || exercise.context.action_id}、${exercise.context.observed_at || "時刻不明"}）。${exercise.measurement_at}計測の日累積${exercise.today_steps}歩 / 過去の同時刻以前の観測基準${exercise.usual_steps}歩。基準${exercise.baseline_days}日・${exercise.baseline_occurrences}回（${exercise.baseline_stage === "formal" ? "正式" : "暫定"}）。${exercise.low ? `観測値の不足${exercise.shortage_steps}歩。` : "提案閾値未満です。"}現在までの歩数や状態内の歩数を推定した値ではありません。`
               : `提案しません：${exercise.reason || "歩数データ不足"}。`;
@@ -404,8 +403,9 @@
           $("questions").checked = d.preferences.questions_enabled;
           $("interventions").checked = d.preferences.interventions_enabled;
           // 追加: 歩数データ提供同意とは独立した運動提案設定を表示する。
-          $("exerciseProposals").checked =
-            !discovery && d.preferences.exercise_proposals_enabled;
+          $("exerciseProposals").checked = d.preferences.exercise_proposals_enabled;
+          $("baselineSetting").hidden = !discovery;
+          $("baselineEstimates").checked = d.preferences.baseline_estimates_enabled;
           $("budget").textContent =
             `質問は1日${d.preferences.daily_limit}回、うち提案${d.preferences.intervention_limit}回まで。間隔${d.preferences.gap_minutes}分。`;
           // 追加: source別集計後の表示元は推論と同じ観測の鮮度規則で選ぶ。
@@ -480,8 +480,9 @@
         $("defer").disabled = value;
         $("questions").disabled = value;
         $("interventions").disabled = value;
-        // 追加: Legacyの設定操作を保持し、Discoveryのみ運動提案設定を無効化する。
-        $("exerciseProposals").disabled = value || snapshot?.architecture === "discovery";
+        // 追加: 本人の実記録画面でだけ設定を更新する。
+        $("exerciseProposals").disabled = value;
+        $("baselineEstimates").disabled = value;
         for (const button of $("weatherButtons").querySelectorAll("button"))
           button.disabled = value;
         $("dashboardLink").href =
@@ -505,6 +506,7 @@
         ["questions", "questions_enabled"],
         ["interventions", "interventions_enabled"],
         ["exerciseProposals", "exercise_proposals_enabled"],
+        ["baselineEstimates", "baseline_estimates_enabled"],
       ])
         $(id).onchange = () =>
           emit("preferences", { [key]: $(id).checked })

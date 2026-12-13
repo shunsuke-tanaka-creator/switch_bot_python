@@ -116,6 +116,20 @@ assert.deepEqual(rows(tables('model')[0]), [
 ]);
 """)
 
+    # 追加: 実際の描画関数で、暫定値・比較差・未回答を識別できることを検証する。
+    def test_discovery_renders_provisional_scale_and_comparisons(self):
+        self.run_js("""
+for (const id of ['current', 'comparison', 'comparisonNote']) elements.set(id, new Element('table'));
+const item = {source:'baseline', provisional:true, baseline_method:'last', value:4};
+context.scores('current', {mood:item});
+assert.deepEqual(rows(elements.get('current'))[1].slice(0,3), ['気分','4.00','暫定：直前回答']);
+context.renderComparisons({architecture:'discovery', comparisons:{all:{mood:{difference:1, n:5, provisional:true}}}});
+const groups = rows(elements.get('comparison'));
+assert.deepEqual(groups.slice(1).map(r=>r[0]), ['過去全体','同じ時間帯','同じ曜日','同じ活動']);
+assert.equal(groups[1][1], '暫定 1.00（n=5）');
+assert.equal(groups[1][2], '不足');
+""")
+
     def test_graph_counts_node_limit_and_edge_total_fallback(self):
         self.run_js("""
 const graph = {

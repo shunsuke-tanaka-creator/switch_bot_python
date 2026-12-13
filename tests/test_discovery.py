@@ -41,7 +41,7 @@ def test_one_hierarchy_no_fixed_class_head(model):
         assert torch.all((out[s]>=1)&(out[s]<=5))
 
 
-def test_activity_and_personal_history_not_inputs(model):
+def test_old_checkpoint_ignores_personal_history(model):
     b=inputs(); before=model(b)
     after=model(dict(b,activity=torch.tensor([900,900]),personal=torch.full((2,40),999.)))
     for k in before:
@@ -167,13 +167,13 @@ def records():
     return result,start+timedelta(days=7,hours=5)
 
 
-def test_fixed_category_answers_do_not_change_sampling_or_inputs():
+def test_fixed_category_answers_do_not_change_sampling_or_sensor_inputs():
     rows,at=records()
     original=copy.deepcopy(rows)
     t=rows[0]['at']
     rows.append(dict(kind='narrative',id='activity',participant='test',at=t,
                      payload=dict(question_shown_at=t,question={'kind':'activityCheck'},answer={'label':'game'})))
-    assert source_rows(rows)==original
+    assert source_rows(rows)==rows  # 追加: 活動単独の回答は履歴の群選択に利用できる。
     t1,e1,s1=examples_for(original,at)
     t2,e2,s2=examples_for(rows,at)
     assert s1==s2 and [e['at'] for e in e1]==[e['at'] for e in e2]
@@ -192,6 +192,51 @@ def test_future_labels_and_targets_respect_split():
     for e in examples:
         if e['split']=='train' and e['at']+timedelta(hours=1)>=before:
             assert not e['mask'].any()
+
+
+# 追加: 同じ回答時刻・後着回答・未来の対象を除き、現在と日次の数値履歴だけを条件付ける。
+def test_personal_features_are_causal_and_scope_specific():
+    from research.discovery_data import DiscoveryTimeline, answer_history
+    from research.train import batch
+    rows, end = records()
+    at = dt(rows[12]['at']).replace(minute=0) + timedelta(hours=1)
+    def correction(key, target, received, scope, score):
+        return dict(kind='correction', id=key, participant='test', at=received.isoformat(),
+                    payload=dict(start=target.isoformat(), end=target.isoformat(),
+                                 scores=dict(fatigue=score), scope=scope))
+    for i in range(1, 4):
+        t = at-timedelta(days=i)
+        rows.append(correction(f'current-{i}', t, t, 'current', 4))
+        rows.append(correction(f'daily-{i}', t, t, 'daily', 1))
+        rows.append(dict(kind='narrative', id=f'activity-{i}', participant='test', at=t.isoformat(),
+                         payload=dict(question=dict(kind='activityCheck'), answer=dict(label='study'))))
+    t = at-timedelta(minutes=1)
+    rows.append(dict(kind='narrative', id='now-activity', participant='test', at=t.isoformat(),
+                     payload=dict(question=dict(kind='activityCheck'), answer=dict(label='study'))))
+    for i, (target, received) in enumerate(((t, at), (at, at), (t, end), (end, t))):
+        rows.append(correction(f'exclude-{i}', target, received, 'current', 1))
+    _, examples, _ = examples_for(rows, end)
+    trained = next(e['sample'].materialize() for e in examples if e['at'] == at)
+    live = DiscoveryTimeline(rows, answer_history(rows)).sample(at)
+    for scope, score in (('current', 4), ('daily', 1)):
+        key = 'personal' if scope == 'current' else 'personal_daily'
+        values = trained[key].reshape(4, 10)
+        np.testing.assert_array_equal(values[:, 1], [score, score, 3, score])
+        np.testing.assert_array_equal(values[:, 6], [1, 1, 0, 1])
+        np.testing.assert_array_equal(live[key], trained[key])
+
+    model = DiscoveryModel(hidden=8, personal_history=True)
+    b = batch([live], 'cpu', torch.zeros(F), torch.ones(F))
+    before = model(b)
+    assert model.encoder.micro.input_size == 98
+    for scope in ('current', 'daily'):
+        missing = torch.tensor(([3.]*5+[0.]*5)*4).reshape(1, 40)
+        key = 'personal' if scope == 'current' else 'personal_daily'
+        changed = model(dict(b, **{key: missing}))
+        assert not torch.equal(changed[scope], before[scope])
+        for key in before.keys() - {scope}:
+            torch.testing.assert_close(changed[key], before[key], atol=0, rtol=0)
+        torch.testing.assert_close(model.conditioned(torch.zeros(1, 8), missing), torch.zeros(1, 8))
 
 
 def test_unobserved_scale_heads_stay_hidden_and_old_paths_untouched(tmp_path):
@@ -221,6 +266,19 @@ def test_unobserved_scale_heads_stay_hidden_and_old_paths_untouched(tmp_path):
     assert prediction['behavior']==prediction['task']
     assert all(v['value'] is None for v in prediction['current'].values())
     assert prediction['behavior']['id'] is None
+    # 追加: 旧重みも実ファイルから厳密に読み込める。ゲートは尺度・scope別に適用する。
+    old = DiscoveryModel(hidden=4)
+    state.update(settings=old.settings, weights=old.state_dict())
+    state['report']['support']['current'][0] = 10
+    state['report']['validation']['current']['mood']['n'] = 3
+    torch.save(state, out/'active.pt')
+    t = at - timedelta(minutes=2)
+    rows.append(dict(kind='narrative', id='one', participant='test', at=t.isoformat(),
+                     payload=dict(question=dict(kind='currentState'), answer=dict(free_text='{"mood":1,"fatigue":5}'))))
+    mixed = runtime.infer('test', at)
+    assert mixed['current']['mood']['source'] == 'discovery' and not mixed['current']['mood']['provisional']
+    assert mixed['current']['fatigue']['value'] == 5 and mixed['current']['fatigue']['provisional']
+    assert mixed['daily']['fatigue']['value'] is None
 
 
 def test_explicit_architecture_selection(tmp_path):

@@ -570,6 +570,34 @@ def test_real_detector_issues_sparse_history_proposal_through_pending_api(tmp_pa
         store.close()
 
 
+# 追加: 状態結合がない初期の3日でも、共有予算の既定値で暫定の4候補を発行する。
+def test_discovery_unconditioned_exercise_reservation_and_opt_out(tmp_path):
+    from lifelog.store import Store
+    from research.service import Engine
+    store = Store(":memory:")
+    try:
+        engine = Engine(store, dict(research_architecture="discovery", research_models=str(tmp_path)))
+        measurements = history(3, bound=False) + observed(NOW, 1000, bound=False)
+        measurements += observed(NOW-timedelta(days=1)+timedelta(minutes=1), 8000, bound=False)
+        measurements += history(4, steps=200, device="other", bound=False)
+        for r in measurements:
+            store.save(r["kind"], r["id"], "p001", dt(r["at"]), r["payload"])
+        proposal = engine.pending("p001", NOW)
+        assert proposal["kind"] == "exerciseProposal" and "暫定" in proposal["prompt"]
+        pmtt = proposal["pmtt"]
+        assert pmtt["measurement_basis"] == "daily_cumulative" and pmtt["state"] == {}
+        assert pmtt["provisional"] and pmtt["baseline_days"] == 3 and pmtt["shortage_steps"] == 3000
+        assert [(v["mets"], v["minutes"]) for v in pmtt["candidates"]] == [(3, 30), (4.3, 25), (8, 15), (6.8, 15)]
+        assert engine.pending("p001", NOW)["id"] == proposal["id"]
+        assert {e["evidence_role"] for e in engine.pmtt("p001")["edges"] if e.get("evidence_role")} == {"measurement", "baseline"}
+        store.save("research_event", "off", "p001", NOW, dict(kind="preferences", payload=dict(exercise_proposals_enabled=False)))
+        assert engine.pending("p001", NOW) is None
+        preview = engine.proposal_preview("p001", at=NOW+timedelta(hours=1))
+        assert not preview["gates"]["exercise_proposals_enabled"]["passed"] and preview["question"]["kind"] != "exerciseProposal"
+    finally:
+        store.close()
+
+
 def test_session_uploads_create_sparse_state_history_and_auditable_proposal_end_to_end(
     tmp_path, monkeypatch
 ):
