@@ -209,15 +209,18 @@ class ContextEngine:
         at = dt(at)
         rows = self.store.rows(p) if rows is None else rows
         result = summary(rows, at)
+        from .task_categories import categories
         profiles = node_profiles(rows, at)
+        codes = categories(rows, at, profiles=profiles["task"])
         for axis in AXES:
             nodes = {n["id"]: n for n in result["nodes"][axis]}
-            descriptions = node_descriptions(axis, nodes, profiles[axis])
+            descriptions = node_descriptions(axis, nodes, profiles[axis], codes)
             result["nodes"][axis] = [
                 dict(
                     node,
                     description=descriptions[key]["label"],
                     label_source=descriptions[key]["source"],
+                    **({"activity": codes[key]} if axis == "task" and key in codes else {}),
                 )
                 for key, node in nodes.items()
             ]

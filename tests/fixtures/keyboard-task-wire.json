@@ -1,0 +1,28 @@
+[
+  {
+    "event_id": "task-category-test-q1",
+    "schema_version": "research-v2",
+    "participant_id": "keyboard-test",
+    "kind": "task_category",
+    "occurred_at": "2026-11-18T12:00:00.000+0900",
+    "payload": {
+      "class_id": "task_42f85471af110869",
+      "activity": "desk_work",
+      "question_id": "test-q1"
+    }
+  },
+  {
+    "event_id": "context-answer-test-q1",
+    "schema_version": "research-v2",
+    "participant_id": "keyboard-test",
+    "kind": "context_label",
+    "occurred_at": "2026-11-18T12:00:00.000+0900",
+    "payload": {
+      "class_id": "task_42f85471af110869",
+      "start": "2026-11-18T02:55:00.000Z",
+      "end": "2026-11-18T03:00:00.000Z",
+      "axis": "task",
+      "question_id": "test-q1"
+    }
+  }
+]

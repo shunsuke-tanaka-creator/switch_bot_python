@@ -32,7 +32,10 @@ def render_context_check(rows, at, axis):
             key,
         ),
     )[:5]
-    descriptions = node_descriptions(axis, nodes[axis], node_profiles(rows, at)[axis])
+    from .task_categories import categories
+    profiles = node_profiles(rows, at)[axis]
+    codes = categories(rows, at, profiles=profiles) if axis == "task" else {}
+    descriptions = node_descriptions(axis, nodes[axis], profiles, codes)
     options = [
         dict(label=descriptions[key]["label"], value=key) for key in ordered
     ]
@@ -54,7 +57,7 @@ def render_context_check(rows, at, axis):
         else "今のタスクはどれですか？ 拠点が変わっても同じ作業なら同じタスクです。"
     )
     prompt += " 説明から判断できなければ『わからない』を選んでください。"
-    return dict(
+    result = dict(
         kind="placeCheck" if axis == "place" else "taskCheck",
         prompt=prompt,
         options=options,
@@ -66,6 +69,15 @@ def render_context_check(rows, at, axis):
             label_sources=label_sources,
         ),
     )
+    if axis == "task":
+        result["unclassifiedTaskIDs"] = [
+            o["value"] for o in options
+            if o["value"].startswith("task_") and o["value"] not in codes
+        ]
+        visible_codes = {k: codes[k] for k in ordered if k in codes}
+        if visible_codes:
+            result["presentation"]["task_categories"] = visible_codes
+    return result
 
 
 def context_session_fresh(rows, at):
@@ -350,7 +362,20 @@ class QuestionQueue:
                         gate("already_pending", False, "pending question is deferred")
                         return result(None)
                 gate("already_pending", False, f"reusing pending {r['payload']['kind']}")
-                return result(r["payload"])
+                pending = r["payload"]
+                if pending["kind"] == "taskCheck" and "unclassifiedTaskIDs" in pending:
+                    # Do not rewrite issued options or re-open a prompt if a
+                    # different device already classified this task.
+                    pending = dict(pending)
+                    if persist:
+                        from .task_categories import categories
+                        assigned = categories(history_rows, at)
+                        pending["unclassifiedTaskIDs"] = [
+                            k for k in pending["unclassifiedTaskIDs"] if k not in assigned
+                        ]
+                    else:
+                        pending.pop("unclassifiedTaskIDs")
+                return result(pending)
             gate("already_pending", True, "none")
             # Actual display counts plus live reservations bound cross-surface races.
             shown = {
@@ -844,6 +869,10 @@ class QuestionQueue:
                     external_trigger="server-v2",
                 ),
             )
+            if kind == "taskCheck" and persist:
+                # Absent on older servers and read-only previews. The keyboard
+                # continues this question, without reserving a second budget slot.
+                q["unclassifiedTaskIDs"] = rendered["unclassifiedTaskIDs"]
             if kind == "supportOutcome":
                 q["relatedID"] = event.split(":", 1)[1]
             if pmtt is not None:

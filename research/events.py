@@ -17,6 +17,7 @@ class ResearchEvent(BaseModel):
         "context_label",
         "context_name",
         "context_merge",
+        "task_category",
         "weather_mood",
         "place_visit",
         "typing_reason",
@@ -36,6 +37,7 @@ class ResearchEvent(BaseModel):
         fields = {
             "context_label": ({"axis", "class_id", "start", "end"}, {"question_id"}),
             "context_name": ({"axis", "class_id", "name"}, set()),
+            "task_category": ({"class_id", "activity"}, {"question_id"}),
             "context_merge": ({"axis", "source_id", "target_id"}, set()),
             "weather_mood": ({"weather"}, {"question_id"}),
             "place_visit": ({"place_id", "phase", "accuracy_m"}, {"device_id"}),
@@ -62,6 +64,14 @@ class ResearchEvent(BaseModel):
         required, optional = fields[self.kind]
         if not required <= p.keys() or p.keys() - (required | optional):
             raise ValueError("invalid payload fields")
+        if self.kind == "task_category":
+            from .data import ACTIVITIES
+            if not isinstance(p["class_id"], str) or not re.fullmatch(r"task_[A-Za-z0-9_-]{1,100}", p["class_id"]):
+                raise ValueError("A task identity is required")
+            if p["activity"] not in ACTIVITIES and not (
+                p["activity"] == "unclassified" and "question_id" not in p
+            ):
+                raise ValueError("Unknown task category")
         if self.kind.startswith("context_"):
             from .data import dt
             if p["axis"] not in ("place", "task"):
