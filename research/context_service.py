@@ -167,6 +167,8 @@ class ContextEngine:
             label = label_at(labels, a, at)
             if label:
                 key = label["class_id"]
+                if result[a] is not None:
+                    result.setdefault("before_confirmation", {})[a] = result[a]
                 result[a] = dict(
                     id=None if key in ("unknown", "moving") else key,
                     status=key if key in ("unknown", "moving") else "confirmed",
