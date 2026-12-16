@@ -437,11 +437,71 @@ def install(app,store,config):
     def heartbeat(payload:Heartbeat):
         return dict(inserted=store.save('heartbeat',payload.event_id,payload.participant_id,payload.occurred_at,dict(payload.model_dump(mode='json'),received_at=iso(utc()))))
 
+    def require_real_participant(p):
+        from .sample_registry import is_sample_participant
+        if p == engine.sample_participant or is_sample_participant(p):
+            raise HTTPException(422, 'Task categories require a real participant')
+
+    @app.get('/api/research/{participant}/task-categories')
+    async def task_categories(participant: str, data_mode_: str = Query('real', alias='data_mode')):
+        from .task_categories import confirmed_tasks
+        p = identifier(participant)
+        if data_mode_ != 'real':
+            raise HTTPException(422, 'Task categories are unavailable in preview')
+        require_real_participant(p)
+        forwarded = await proxy(f'/api/research/{p}/task-categories')
+        if forwarded:
+            return forwarded
+        rows = engine.record_view(p, 'real', ('context_candidate', 'research_event')).rows
+        return dict(participantID=p, tasks=await asyncio.to_thread(confirmed_tasks, rows, utc()))
+
+    def category_replay(p, event_id, body):
+        with store.lock:
+            original = store.db.execute(
+                "SELECT payload FROM records WHERE participant=? AND kind='research_event' AND id=?",
+                (p, event_id)).fetchone()
+        if original is None:
+            return False
+        saved = json.loads(original['payload'])
+        saved.pop('received_at', None)
+        if saved != body:
+            raise HTTPException(422, 'Event ID already used for a different answer')
+        return True
+
+    async def save_task_category(p, payload, body):
+        from .task_categories import valid_reference
+        require_real_participant(p)
+        # An identical retry must succeed even after a later merge or correction
+        # retired the original identity. Never treat a different body as a retry.
+        replay = category_replay(p, payload.event_id, body)
+        if replay and not upstream:
+            return dict(inserted=False)
+        # A replica may not have the issued question yet. Only mirror metadata
+        # after the authoritative server has checked the offer and owner.
+        if upstream:
+            forwarded = await proxy(f'/api/research/{p}/events', 'POST', body)
+            if forwarded.status_code >= 300:
+                return forwarded
+        else:
+            rows = engine.record_view(p, 'real', ('context_candidate', 'research_event', 'question_issued')).rows
+            if not await asyncio.to_thread(valid_reference, rows, payload.payload, utc(), payload.occurred_at):
+                raise HTTPException(422, 'Task was not confirmed or offered for classification')
+        inserted = store.save('research_event', payload.event_id, p, payload.occurred_at,
+                              dict(body, received_at=iso(utc())))
+        if not inserted and not replay:
+            category_replay(p, payload.event_id, body)  # concurrent write
+        return forwarded if upstream else dict(inserted=inserted)
+
     @app.post('/api/research/{participant}/events')
-    async def research_event(participant:str,payload:ResearchEvent):
+    async def research_event(participant:str,payload:ResearchEvent,
+                             data_mode_:str=Query('real',alias='data_mode')):
         p=identifier(participant)
         if payload.participant_id!=p:raise HTTPException(422,'Participant mismatch')
         body=payload.model_dump(mode='json')
+        if payload.kind == 'task_category':
+            if data_mode_ != 'real':
+                raise HTTPException(422, 'Task categories are unavailable in preview')
+            return await save_task_category(p, payload, body)
         if payload.kind=='place_visit':
             # Old phones/outboxes receive an ACK without adding new GPS-derived observations.
             return dict(inserted=False,ignored='gps_disabled')

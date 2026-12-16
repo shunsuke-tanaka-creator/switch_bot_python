@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from datetime import timedelta
 from heapq import heappop, heappush
 import hashlib
-from .data import dt
+from .data import ACTIVITY_LABELS, dt
 from .baseline import period
 from .topology import available_rows
 
@@ -223,8 +223,8 @@ def node_occurrences(rows, at):
     }
 
 
-def node_descriptions(axis, nodes, profiles):
-    """Shared question/Web labels; identities are used only for deterministic ordering."""
+def node_descriptions(axis, nodes, profiles, categories=None):
+    """Shared question/Web labels; never expose raw IDs or their suffixes."""
     noun = "拠点" if axis == "place" else "作業"
     band_names = dict(morning="午前", afternoon="午後", evening="夕方", night="夜")
     descriptions = {}
@@ -254,6 +254,11 @@ def node_descriptions(axis, nodes, profiles):
                 else f"未確認の{noun}候補"
             )
             source = "anchor"
+        if axis == "task" and categories and key in categories:
+            # A stable display token distinguishes two tasks of the same kind.
+            # It is not an ID used in API requests, training or merging.
+            tag = hashlib.sha256(key.encode()).hexdigest()[:6].upper()
+            label = f"{ACTIVITY_LABELS[categories[key]]}（#{tag}）・{label}"
         descriptions[key] = dict(label=label, source=source)
 
     # Reserve the existing special option names as well as the ordinary labels.
