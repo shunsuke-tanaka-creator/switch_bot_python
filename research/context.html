@@ -14,6 +14,11 @@ body{font:16px system-ui,sans-serif;background:#f3f6f4;color:#20382e;margin:0}ma
       th { background:#f2f6f2 }
       :focus-visible { outline:3px solid #237559; outline-offset:2px }
       @media(max-width:560px){ .grid { grid-template-columns:minmax(0,1fr) } .pages a { padding:9px 6px;font-size:14px } }
+      #history { table-layout:fixed;overflow-wrap:anywhere }
+      #history td { vertical-align:top }
+      #history code,#history small { display:block; font-size:12px; color:#465e52 }
+      #history:not(.showIds) code { display:none }
+      @media(max-width:560px){ #history td,#history th { padding:7px 3px } }
 </style><main><nav class="pages" aria-label="研究画面"><a href="/research/__PARTICIPANT__">今日の状態</a><a href="/research/__PARTICIPANT__/insights">生活の気づき</a><a aria-current="page" href="/research/__PARTICIPANT__/context">拠点とタスク（実記録）</a></nav>
 <h1>拠点とタスクの記録</h1>
 <p>いつもの拠点と、そこでしているタスクを別々に記録します。GPSは使用しません。</p>
@@ -26,7 +31,26 @@ body{font:16px system-ui,sans-serif;background:#f3f6f4;color:#20382e;margin:0}ma
 <label>名前（任意）<input id="name" maxlength="80" placeholder="例：自宅、研究室／仕事、休憩"></label><button>この時間の記録を保存</button></form>
 <details><summary>名前の変更・まとまりの統合</summary><p>上で対象とまとまりを選んでください。統合しても元の記録は残ります。</p><button id="rename">名前だけ保存</button>
 <label>統合先<select id="mergeTarget"></select></label><button id="merge">選択中のまとまりを統合先へまとめる</button></details></section>
-<section><h2>その場の推定履歴</h2><div class="scroll"><table id="history"></table></div></section>
+<section id="historyPanel">
+<h2>拠点とタスクの履歴</h2>
+<div class="grid">
+<label>記録の種類
+<select id="historySource">
+<option value="live">その場の推定</option>
+<option value="answers">本人の記録・訂正</option>
+<option value="training">学習時の割り当て</option>
+</select></label>
+<label><span id="historyDateLabel">観測日</span>（日本時間）
+<input type="date" id="historyDay"></label>
+</div>
+<button id="historyAll">日付を解除</button>
+<label><input type="checkbox" id="historyIds"> 拠点ID・タスクIDとモデル情報を表示</label>
+<p class="muted" id="historyNote"></p>
+<p role="status" id="historyStatus"></p>
+<div class="scroll"><table id="history"></table></div>
+<button id="historyFirst" hidden>先頭に戻る</button>
+<button id="historyNext" hidden>次の記録を見る</button>
+</section>
 <section><h2>1日の振り返り</h2><p>その日の後に得た情報も使って再解釈します。当時の推定履歴は書き換えません。</p><label>日付（日本時間）<input id="day" type="date"></label><button id="review">振り返りを作成・更新</button><p id="reviewStatus"></p><div class="scroll"><table id="reviewRows"></table></div></section>
 </main><script>
 const p='__PARTICIPANT__',api='/api/research/'+p,$=id=>document.getElementById(id);let snapshot=null,busy=false;
@@ -35,12 +59,107 @@ async function request(path,body){const r=await fetch(path,body?{method:'POST',h
 async function emit(kind,payload){return request(api+'/events',{schema_version:'research-v2',event_id:uid(),participant_id:p,occurred_at:new Date().toISOString(),kind,payload})}
 function localInput(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function label(axis,id){const n=snapshot?.nodes?.[axis]?.find(x=>x.id===id);return n?.description||((axis==='place'?'拠点':'作業')+'（説明なし）')}
-function describe(axis,value){if(!value)return '不明';if(value.status==='moving')return '移動中（本人回答）';if(value.status==='unknown')return '不明（本人回答）';const id=value.id||value.candidate_id;if(!id)return '不明';return label(axis,id)+(value.status==='confirmed'?'（本人確認）':value.status==='estimated'?'（推定）':'（未確認の候補）')}
+function describe(axis,value){if(!value)return '不明';if(value.status==='moving')return '移動中（本人回答）';if(value.status==='unknown')return value.source==='self_report'?'不明（本人回答）':'不明';const id=value.id||value.candidate_id;if(!id)return '不明';return label(axis,id)+(value.status==='confirmed'?'（本人確認）':value.status==='estimated'?'（推定）':'（未確認の候補）')}
 function table(id,items){const t=$(id);t.replaceChildren();const add=(values,header=false)=>{const tr=document.createElement('tr');for(const v of values){const td=document.createElement(header?'th':'td');td.textContent=v;tr.append(td)}t.append(tr)};add(['時刻','拠点','タスク'],true);for(const item of items)add([new Date(item.at).toLocaleString('ja-JP'),describe('place',item.place),describe('task',item.task)]);if(!items.length)add(['記録がありません','',''])}
+
+// Render only values that were actually recorded. Today's map may have merged IDs.
+const historyTime = new Intl.DateTimeFormat('ja-JP', {
+    timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',second:'2-digit'
+});
+const jst = value => historyTime.format(new Date(value));
+let historyPage=null;
+function historyLine(cell,text,tag='div') {
+    const value=document.createElement(tag);
+    value.textContent=text;
+    cell.append(value);
+}
+function historyAxis(cell,value,prior,answers) {
+    const states={confirmed:'本人確認',estimated:'推定',unknown:'不明',moving:'移動中',
+                  candidate:'未確認の候補',unconfirmed:'未確認の候補'};
+    if (!value) {
+        historyLine(cell,answers?'対象外':'不明');
+        return;
+    }
+    const key=value.id||value.candidate_id;
+    let state=states[value.status]||(key?'状態の記録なし':'不明');
+    if (value.status==='unconfirmed'&&!key) state='候補なし';
+    if (value.source==='self_report'&&value.status!=='confirmed') state+='（本人回答）';
+    if (value.source==='training_map'&&key) state='自動割り当て（未確認）';
+    historyLine(cell,value.name?value.name+'（'+state+'）':state);
+    if (key) historyLine(cell,key,'code');
+    if (prior) {
+        historyLine(cell,'本人確認前：'+(states[prior.status]||'不明'),'small');
+        if (prior.id||prior.candidate_id) historyLine(cell,prior.id||prior.candidate_id,'code');
+    }
+}
+function renderHistory(){
+    const table=$('history');
+    table.replaceChildren();
+    if (!historyPage) return;
+    const {source,items}=historyPage, answers=source==='answers';
+    const tr=table.insertRow();
+    for (const text of [answers?'回答日時・対象区間':'観測日時','拠点','タスク'])
+        historyLine(tr,text,'th');
+    for (const item of items) {
+        const row=table.insertRow(),when=row.insertCell();
+        historyLine(when,jst(item.at));
+        if (answers) historyLine(when,'対象：'+jst(item.start)+' 〜 '+jst(item.end),'small');
+        if (source==='training'&&item.recorded_at) historyLine(when,'記録：'+jst(item.recorded_at),'small');
+        const status={untrained:'学習前',observation_unknown:'直近の観測なし',
+            checkpoint_from_future:'推定時点のモデルなし',incompatible_checkpoint:'モデルの形式が異なります',
+            text_encoder_changed:'文章の変換方式が異なります'};
+        if (status[item.status]) historyLine(when,status[item.status],'small');
+        if (item.model_id) historyLine(when,'モデル：'+item.model_id,'code');
+        if (item.version) historyLine(when,item.version,'code');
+        if (item.trained_through) historyLine(when,'学習対象の終点：'+jst(item.trained_through),'code');
+        for (const axis of ['place','task'])
+            historyAxis(row.insertCell(),item[axis],item.before_confirmation?.[axis],answers);
+    }
+}
+async function loadHistory(cursor=null) {
+    const source=$('historySource').value,day=$('historyDay').value;
+    const params=new URLSearchParams({source});
+    if (day) params.set('day',day);
+    if (cursor) params.set('cursor',cursor);
+    $('historyDateLabel').textContent=source==='answers'?'回答日':'観測日';
+    const notes={
+        live:'当時の推定を表示します。後から訂正・統合しても、この記録は変わりません。',
+        answers:'回答日で絞り込みます。訂正前の回答も、対象区間とともに残ります。',
+        training:'採用したモデルが学習時に割り当てたIDです。同じ時刻でも、モデルごとに記録が残ります。'
+    };
+    $('historyNote').textContent=notes[source];
+    $('historyStatus').textContent='読み込み中…';
+    $('historyFirst').hidden=!cursor;
+    $('historyNext').hidden=true;
+    historyPage=null;
+    renderHistory();
+    try {
+        historyPage=await request(api+'/context/history?'+params);
+    } catch (error) {
+        $('historyStatus').textContent='履歴を取得できませんでした。';
+        throw error;
+    }
+    const n=historyPage.items.length;
+    $('historyStatus').textContent=n?n+'件を表示中（新しい順）':'該当する記録はありません。';
+    if (source!=='answers'&&!historyPage.worker_enabled)
+        $('historyStatus').textContent+=' 自動記録はオフです。';
+    $('historyNext').hidden=!historyPage.next_cursor;
+    renderHistory();
+}
+$('historySource').onchange=$('historyDay').onchange=()=>run(()=>loadHistory());
+$('historyAll').onclick=()=>run(()=>{$('historyDay').value='';return loadHistory()});
+function turnHistoryPage(cursor) {
+    return run(async()=>{await loadHistory(cursor);$('historyPanel').scrollIntoView()});
+}
+$('historyFirst').onclick=()=>turnHistoryPage(null);
+$('historyNext').onclick=()=>turnHistoryPage(historyPage.next_cursor);
+$('historyIds').onchange=()=>$('history').classList.toggle('showIds',$('historyIds').checked);
 function populate(){const a=$('axis').value,old=$('identity').value;for(const id of ['identity','mergeTarget']){const s=$(id);s.replaceChildren();for(const n of snapshot?.nodes?.[a]||[]){const o=document.createElement('option');o.value=n.id;o.textContent=label(a,n.id)+(n.confirmed?'':'（候補）');s.append(o)}}for(const [value,text] of [['new','新しく作る'],['unknown','わからない'],...(a==='place'?[['moving','移動中']]:[])]){const o=document.createElement('option');o.value=value;o.textContent=text;$('identity').append(o)}if([...$('identity').options].some(o=>o.value===old))$('identity').value=old;else $('identity').value='new'}
-async function refresh(){snapshot=await request(api+'/context');for(const a of ['place','task'])$(a).textContent=describe(a,snapshot.current[a]);const t=snapshot.training;const states={untrained:'学習前',insufficient_observations:'観測データの蓄積待ち',insufficient_split:'比較用の日数・観測が不足',trained:'学習済み（未確認の候補は本人確認で育てます）'};$('training').textContent=(states[t.status]||t.status)+' ／ '+(t.days||0)+'日分。週の傾向は複数週の蓄積が必要です。';populate();table('history',snapshot.history.slice(-48));showReview()}
+async function refresh(){try {await refreshSnapshot()} finally {await loadHistory()}}
+async function refreshSnapshot(){snapshot=await request(api+'/context');for(const a of ['place','task'])$(a).textContent=describe(a,snapshot.current[a]);const t=snapshot.training;const states={untrained:'学習前',insufficient_observations:'観測データの蓄積待ち',insufficient_split:'比較用の日数・観測が不足',trained:'学習済み（未確認の候補は本人確認で育てます）'};$('training').textContent=(states[t.status]||t.status)+' ／ '+(t.days||0)+'日分。週の傾向は複数週の蓄積が必要です。';populate();showReview()}
 function showReview(){const r=snapshot?.reviews?.find(x=>x.day===$('day').value);table('reviewRows',r?.episodes||[]);$('reviewStatus').textContent=r?'更新：'+new Date(r.created_at).toLocaleString('ja-JP'):''}
-async function run(fn){if(busy)return;busy=true;$('error').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){$('error').textContent=e.message}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+async function run(fn){if(busy)return;busy=true;$('error').textContent='';document.querySelectorAll('button,#historySource,#historyDay').forEach(b=>b.disabled=true);try{await fn()}catch(e){$('error').textContent=e.message}finally{busy=false;document.querySelectorAll('button,#historySource,#historyDay').forEach(b=>b.disabled=false)}}
 $('annotation').onsubmit=e=>{e.preventDefault();run(async()=>{const axis=$('axis').value;let id=$('identity').value;if(id==='new')id=axis+'_'+uid();await emit('context_label',{axis,class_id:id,start:new Date($('start').value).toISOString(),end:new Date($('end').value).toISOString()});if($('name').value.trim()&&!['unknown','moving'].includes(id))await emit('context_name',{axis,class_id:id,name:$('name').value.trim()});$('status').textContent='保存しました。学習時に反映します。';await refresh()})};
 $('rename').onclick=()=>run(async()=>{const id=$('identity').value;if(['new','unknown','moving'].includes(id))throw Error('名前を付ける既存のまとまりを選んでください');await emit('context_name',{axis:$('axis').value,class_id:id,name:$('name').value.trim()});$('status').textContent='名前を保存しました';await refresh()});
 $('merge').onclick=()=>run(async()=>{const source=$('identity').value,target=$('mergeTarget').value;if(!target||['new','unknown','moving'].includes(source)||source===target)throw Error('異なる2つのまとまりを選んでください');if(!confirm(label($('axis').value,source)+' を '+label($('axis').value,target)+' に統合しますか？'))return;await emit('context_merge',{axis:$('axis').value,source_id:source,target_id:target});$('status').textContent='統合しました。再学習後に推定へ反映します。';await refresh()});

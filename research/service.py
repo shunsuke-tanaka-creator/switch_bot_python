@@ -9,6 +9,7 @@ import logging
 from pathlib import Path
 import re
 from uuid import uuid4
+from urllib.parse import urlencode
 import httpx
 from fastapi import HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
@@ -557,6 +558,32 @@ def install(app,store,config):
         forwarded=await proxy(f'/api/research/{p}/context')
         return forwarded or await asyncio.to_thread(engine.context_snapshot,p,utc())
 
+    @app.get('/api/research/{participant}/context/history')
+    async def context_history(participant:str, response:Response,
+                              source:str=Query('live',pattern='^(live|answers|training)$'),
+                              day:str|None=Query(None,pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'),
+                              limit:int=Query(48,ge=1,le=100),
+                              cursor:str|None=Query(None,pattern=r'^[0-9]{1,19}:[0-9]{1,19}$'),
+                              data_mode_:str=Query('real',alias='data_mode')):
+        from .context_history import history_page
+        from .sample_registry import is_sample_participant
+        p=identifier(participant)
+        if data_mode_!='real' or p==engine.sample_participant or is_sample_participant(p):
+            raise HTTPException(422,'Context history is real-only')
+        params=dict(source=source,limit=limit)
+        if day:params['day']=day
+        if cursor:params['cursor']=cursor
+        forwarded=await proxy(f'/api/research/{p}/context/history?'+urlencode(params))
+        if forwarded is not None:
+            forwarded.headers['Cache-Control']='no-store'
+            return forwarded
+        response.headers['Cache-Control']='no-store'
+        try:
+            page=await asyncio.to_thread(history_page,store,p,source,day,limit,cursor)
+        except (ValueError,OverflowError) as exc:
+            raise HTTPException(422,'Invalid history date or cursor') from exc
+        return dict(page,worker_enabled=bool(config.get('research_enabled')))
+
     @app.post('/api/research/{participant}/context/review/{day}')
     async def context_review(participant:str,day:str):
         p=identifier(participant)
@@ -687,7 +714,7 @@ def install(app,store,config):
                             try:
                                 now=utc()
                                 result=await asyncio.to_thread(engine.context.infer,p,now)
-                                store.save('context_inference',str(uuid4()),p,now,result)
+                                store.save('context_inference',str(uuid4()),p,now,dict(result,recorded_at=iso(utc())))
                                 # Legacy state IDs must not be attached to discovery embeddings.
                                 if engine.discovery is None:
                                     from .insights import persist_state_step_snapshots

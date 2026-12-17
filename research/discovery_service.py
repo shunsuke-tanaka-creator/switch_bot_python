@@ -91,6 +91,9 @@ class DiscoveryRuntime:
         self.cache.clear()
         loaded = self.load(participant,mode)
         if mode=="real" and loaded:
+            from .context_history import save_assignments
+            if participant != self.engine.sample_participant:
+                save_assignments(self.store, participant, loaded[0])
             for axis,mapping in loaded[2].items():
                 wire = "task" if axis=="behavior" else "place"
                 for node in mapping.nodes.values():
@@ -224,6 +227,8 @@ class DiscoveryContext(ContextEngine):
             label=label_at(labels,wire,dt(at))
             if label:
                 key=label["class_id"]
+                if result[wire] is not None:
+                    result.setdefault("before_confirmation", {})[wire] = result[wire]
                 result[wire]=dict(id=None if key in ("unknown","moving") else key,
                                   status=key if key in ("unknown","moving") else "confirmed",
                                   source="self_report",name=nodes[wire].get(key,{}).get("name"))
