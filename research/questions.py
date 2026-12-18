@@ -4,6 +4,7 @@ from datetime import timedelta
 from uuid import uuid4
 from .data import dt
 from .insights import recommend
+from . import weekly_routine
 
 
 def render_context_check(rows, at, axis):
@@ -143,7 +144,7 @@ class QuestionQueue:
         self.insights = insights
         self.discovery = discovery  # 追加: 発行・プレビューで同じ既定値を使う。
 
-    def _candidate(self, p, rows, insight, pref, at, issued_history_rows, persist):
+    def _candidate(self, p, rows, insight, pref, at, issued_history_rows, persist, weekly_capable=False, weekly_question_id=None):
         """Shared selector for issuing and read-only previews.
 
         Trigger and answer evidence comes from ``rows`` (the requested mode).
@@ -297,6 +298,9 @@ class QuestionQueue:
                 )
 
             for r in issued:
+                if weekly_question_id is not None and (r["id"] != weekly_question_id
+                        or r["payload"]["kind"] != weekly_routine.KIND):
+                    continue
                 if completed(r) or expiry(r) <= at:
                     continue
                 # 追加: モード切替前の単発休憩をliveで再提示しない。暫定値の停止も即反映する。
@@ -357,6 +361,17 @@ class QuestionQueue:
                         else "reserved exercise evidence changed or shortage no longer available",
                     ):
                         continue
+                if r["payload"]["kind"] == weekly_routine.KIND:
+                    if not pref["interventions_enabled"] or pref["intervention_limit"] < 1:
+                        continue
+                    if not weekly_capable:
+                        # Older clients cannot decode the new kind or reserve a second slot.
+                        return result(None)
+                    # Data may arrive late between the parent notification and the keyboard.
+                    previous = (r["payload"].get("weeklyRoutine") or {}).get("task_id")
+                    valid, _ = weekly_routine.candidate(history_rows, at, expected_id=previous)
+                    if not previous or valid is None or valid["prompt"] != r["payload"]["prompt"]:
+                        continue
                 if states.get(r["id"], ("",))[0] == "deferred":
                     if at - states[r["id"]][1] < timedelta(minutes=30):
                         gate("already_pending", False, "pending question is deferred")
@@ -376,6 +391,8 @@ class QuestionQueue:
                     else:
                         pending.pop("unclassifiedTaskIDs")
                 return result(pending)
+            if weekly_question_id is not None:
+                return result(None)  # Revalidation is read-only: never reserve a replacement.
             gate("already_pending", True, "none")
             # Actual display counts plus live reservations bound cross-surface races.
             shown = {
@@ -771,8 +788,31 @@ class QuestionQueue:
             # The night assessment retains priority from 22:00 onward.
             if (pref['daily_limit'] <= 4 and kind != "exerciseProposal") or at.hour >= 22:
                 kind = None
+            # Share the existing daytime context slot, never add a fifth question.
+            # While waiting for the usual time, leave weather/current/night slots alone.
+            weekly_spec = None
+            hold_context = False
+            context_kinds = ("placeCheck", "taskCheck", weekly_routine.KIND)
+            used_context = any(r["payload"]["kind"] in context_kinds for r in today)
+            recent_weekly = sum(r["payload"]["kind"] == weekly_routine.KIND and
+                                (at.date()-dt(r["at"]).date()).days < 7 for r in issued)
+            can_reserve_weekly_slot = weekly_capable or (persist and any(
+                r["kind"] == "weekly_keyboard_seen" and at-dt(r["at"]) < timedelta(days=7)
+                for r in history_rows))
+            if (kind is None and can_reserve_weekly_slot and self.discovery and at.hour < 22 and
+                    pref["interventions_enabled"] and pref["intervention_limit"] > 0 and not used_context and recent_weekly < 2):
+                weekly_spec, hold_context = weekly_routine.candidate(rows, at)
+                if not weekly_capable:
+                    # A parent poll can use weather/state slots but must not
+                    # preempt the upgraded keyboard's context slot.
+                    weekly_spec = None
+                if weekly_spec:
+                    kind, prompt = weekly_routine.KIND, weekly_spec["prompt"]
+                    event = "weekly_routine:" + at.date().isoformat()
+                    options = opts((label, key) for key, label in weekly_routine.OPTIONS.items())
+                    ttl = min(30, 22 * 60 - (at.hour * 60 + at.minute))
             # One shared budget/gap for all surfaces. Alternate axes across days.
-            if kind is None and at.hour < 22:
+            if kind is None and at.hour < 22 and not hold_context and not used_context:
                 if context_session_fresh(rows, at):
                     context_history=[r for r in issued if r["payload"]["kind"] in ("placeCheck","taskCheck")]
                     axis="task" if context_history and context_history[0]["payload"]["kind"]=="placeCheck" else "place"
@@ -869,6 +909,8 @@ class QuestionQueue:
                     external_trigger="server-v2",
                 ),
             )
+            if weekly_spec is not None:
+                q["weeklyRoutine"] = {k: v for k, v in weekly_spec.items() if k != "prompt"}
             if kind == "taskCheck" and persist:
                 # Absent on older servers and read-only previews. The keyboard
                 # continues this question, without reserving a second budget slot.
@@ -891,7 +933,7 @@ class QuestionQueue:
                     )
             return result(q)
 
-    def pending(self, p, at):
+    def pending(self, p, at, *, weekly_capable=False, weekly_question_id=None):
         from .sample_registry import is_sample_participant
         if is_sample_participant(p):
             return None
@@ -904,14 +946,23 @@ class QuestionQueue:
                 if dt(r["at"]) <= at
                 and dt(r["payload"].get("received_at", r["at"])) <= at
             ]
+            pref = settings(visible, discovery=self.discovery)
+            if (self.discovery and weekly_capable and weekly_question_id is None and
+                    pref["questions_enabled"] and 8 <= at.hour < 22 and not any(
+                        r["kind"] == "weekly_keyboard_seen" and dt(r["at"]).date() == at.date()
+                        for r in visible)):
+                # Capability only: no observation, no question or budget usage.
+                # Expires after a week without the supported keyboard.
+                self.store.save("weekly_keyboard_seen", at.date().isoformat(), p, at, {})
             selected = self._candidate(
                 p,
                 rows,
                 None,
-                settings(visible, discovery=self.discovery),
+                pref,
                 at,
                 rows,
                 True,
+                weekly_capable=weekly_capable, weekly_question_id=weekly_question_id,
             )
             return selected["question"]
 

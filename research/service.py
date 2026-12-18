@@ -313,10 +313,10 @@ class Engine:
         atomic_json(self.directory(p,data_mode_)/'status.json',result)
         return result
 
-    def pending(self,p,at=None):
+    def pending(self,p,at=None,*,weekly_capable=False,weekly_question_id=None):
         from .sample_registry import is_sample_participant
         if is_sample_participant(p):return None
-        return self.questions.pending(p,dt(at or utc()))
+        return self.questions.pending(p,dt(at or utc()),weekly_capable=weekly_capable,weekly_question_id=weekly_question_id)
 
     def proposal_preview(self,p,data_mode_='real',at=None):
         """Preview queue selection without reserving or consuming any budget.

@@ -145,7 +145,7 @@ def timeline_item(row):
         detail = f'{len(p["events"])}イベント・{round((parsed(p["ended_at"])-parsed(p["started_at"])).total_seconds())}秒'
     elif kind == "narrative":
         kind_ = p.get("question", {}).get("kind")
-        title = {"currentState": "現在の状態の回答", "nightReflection": "1日全体の回答"}.get(kind_) or activity_label(p)
+        title = {"currentState": "現在の状態の回答", "nightReflection": "1日全体の回答", "weeklyRoutineCheck": "曜日の作業についての回答"}.get(kind_) or activity_label(p)
         detail = p.get("question", {}).get("prompt", "本人の回答")
     elif kind == "switchbot":
         state = {"close": "閉じている", "open": "開いている", "timeOutNotClose": "開いたまま"}.get(p["state"], "不明")
@@ -238,9 +238,47 @@ def create_app(config=None, store=None):
         return dict(inserted=inserted)
 
     @app.post("/api/narrative-events")
-    def narratives(payload: Narrative | list[Narrative]):
+    async def narratives(payload: Narrative | list[Narrative]):
+        from research.weekly_routine import KIND, OPTIONS
         items = payload if isinstance(payload, list) else [payload]
-        return dict(inserted=sum(store.save("narrative", p.event_id, p.participant_id, p.answered_at or p.detected_at, dict(p.model_dump(mode="json"), received_at=stamp(now()))) for p in items))
+        weekly = [p for p in items if p.question.kind == KIND]
+        upstream = config.get("research_upstream") if weekly else None
+        if upstream:
+            # Reservations live on the primary. A success must not be returned
+            # before the authoritative server durably receives the answer.
+            import httpx
+            try:
+                async with httpx.AsyncClient(timeout=15) as client:
+                    reply = await client.post(upstream.rstrip("/") + "/api/narrative-events",
+                                              json=[p.model_dump(mode="json") for p in weekly])
+                if not reply.is_success:
+                    return Response(content=reply.content, status_code=reply.status_code, media_type="application/json")
+            except httpx.HTTPError:
+                return JSONResponse({"detail": "Research server unavailable"}, status_code=503)
+        def save_answers():
+            with store.lock:
+                batch_answers = {}
+                for item in weekly:
+                    identity = (item.participant_id, item.event_id)
+                    if identity in batch_answers and batch_answers[identity] != item.answer.label:
+                        raise HTTPException(409, "Conflicting answers to the same weekly question")
+                    batch_answers[identity] = item.answer.label
+                    if item.answer.label not in OPTIONS or item.answer.free_text:
+                        raise HTTPException(422, "Invalid weekly routine answer")
+                    if not upstream:
+                        row = store.db.execute("SELECT payload FROM records WHERE participant=? AND kind='question_issued' AND id=?",
+                                               (item.participant_id, item.event_id)).fetchone()
+                        q = json.loads(row["payload"]) if row else {}
+                        if (q.get("kind") != KIND or stamp(item.detected_at) != stamp(parsed(q["detectedAt"]))
+                                or not item.answered_at or not item.detected_at <= item.answered_at <= parsed(q["expiresAt"])):
+                            raise HTTPException(422, "Answer must match the weekly routine question")
+                    saved = store.db.execute("SELECT payload FROM records WHERE participant=? AND kind='narrative' AND id=?",
+                                             (item.participant_id, item.event_id)).fetchone()
+                    if saved and json.loads(saved["payload"]).get("answer",{}).get("label") != item.answer.label:
+                        raise HTTPException(409, "This question already has another answer")
+                return dict(inserted=sum(store.save("narrative", p.event_id, p.participant_id, p.answered_at or p.detected_at,
+                    dict(p.model_dump(mode="json"), received_at=stamp(now()))) for p in items))
+        return await asyncio.to_thread(save_answers)
 
     @app.post("/api/context-events")
     def contexts(payload: Context):
@@ -260,19 +298,29 @@ def create_app(config=None, store=None):
         return dict(inserted=store.save("narrative", payload.event_id, payload.participant_id, payload.occurred_at, p))
 
     @app.get("/api/questions/pending/{participant_id}")
-    async def pending(participant_id: str):
+    async def pending(participant_id: str, weekly_routine: bool = False,
+                      weekly_question_id: str | None = Query(None, min_length=1, max_length=200)):
         from research.service import identifier
         identifier(participant_id)
+        if weekly_question_id is not None and not weekly_routine:
+            return Response(status_code=204)
         if config.get("research_upstream"):
             import httpx
             try:
                 async with httpx.AsyncClient(timeout=15) as client:
-                    r = await client.get(config["research_upstream"].rstrip("/") + "/api/questions/pending/" + participant_id)
+                    url = config["research_upstream"].rstrip("/") + "/api/questions/pending/" + participant_id
+                    if weekly_routine:
+                        params = {"weekly_routine":"true"}
+                        if weekly_question_id is not None:
+                            params["weekly_question_id"] = weekly_question_id
+                        r = await client.get(url, params=params)
+                    else:
+                        r = await client.get(url)
                 return Response(content=r.content, status_code=r.status_code, media_type="application/json")
             except httpx.HTTPError:
                 return Response(status_code=204)
         if config.get("research_enabled"):
-            q = await asyncio.to_thread(app.state.research.pending, participant_id)
+            q = await asyncio.to_thread(app.state.research.pending, participant_id, **({"weekly_capable": True, "weekly_question_id": weekly_question_id} if weekly_routine else {}))
             if q: return q
         return Response(status_code=204)
 
