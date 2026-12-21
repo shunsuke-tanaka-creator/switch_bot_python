@@ -10,6 +10,7 @@
   ],
   "database": "data/lifelog.sqlite3",
   "research_enabled": true,
+  "research_architecture": "legacy",
   "research_require_cuda": false,
   "research_upstream": "",
   "research_models": "data/models",

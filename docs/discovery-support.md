@@ -12,7 +12,7 @@
 }
 ```
 
-既存の設定ファイルは上書きせず、対象設定だけ確認・変更する。旧方式を使っている場合はこの設定を自動適用しない。既定の `research_architecture` は legacy のままであり、legacy の判定・質問契約は変更しない。
+既存の設定ファイルは上書きせず、対象設定だけ確認・変更する。`research_architecture` 未指定時はDiscoveryを選ぶ。従来の判定・質問契約を維持するには `research_architecture` を `legacy` に明示する。上の `research_enabled: true` は自動研究workerを動かす場合にのみ設定する。
 
 - `off`: 新方式の休憩判定を停止する。
 - `shadow`（既定）: 実観測を用いて5分単位の判定をSQLiteに保存するが、新方式の質問を発行しない。off／shadowでは、疲労の絶対高値・持続上昇（暫定値を含む）、または確認済みの誤入力を根拠に、共有予算から単発の `breakCheck` を発行できる。

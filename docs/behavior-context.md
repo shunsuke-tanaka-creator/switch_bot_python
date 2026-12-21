@@ -48,11 +48,12 @@ Web画面では任意の過去区間を拠点・タスクそれぞれで訂正�
 
 ## Macで研究を明示的に有効化する場合
 
-既定のMac収集は自動学習OFF。Macでも自動学習する場合のみ、既存のサーバー設定（IP、許可端末、DB、機器名）を維持したうえで、次の項目を追加/確認する。全体例は `deploy/mac-research.example.json`。例のIPで既存設定を上書きしない。
+既定のMac収集は自動学習OFF。MacでLegacyの独立Context学習を自動実行する場合は、既存のサーバー設定（IP、許可端末、DB、機器名）を維持し、`research_architecture` を `legacy` に明示する。全体例は `deploy/mac-research.example.json`。例のIPで既存設定を上書きしない。
 
 ```json
 {
   "research_enabled": true,
+  "research_architecture": "legacy",
   "research_require_cuda": false,
   "research_upstream": "",
   "context_device": "cpu",
@@ -107,7 +108,7 @@ Web画面では任意の過去区間を拠点・タスクそれぞれで訂正�
 期待：`status: imported` とレコード数。ID・命名・訂正・モデル重みを保持する。
 意図しない出力：`Destination participant/models must be empty`、`Bundle integrity failure`。既存データを上書きせず停止する。新しい保存先を指定するか、内容を確認してから移行する。
 
-5. Ubuntuで `deploy/ubuntu.example.json` を参考にIP/許可端末を設定。CPUで使うなら `research_require_cuda: false`、GPUなら対応PyTorchを導入。`context_device` は `cpu` / `cuda` / `auto`、Macへ戻す場合は `cpu`。文章モデルのパスはUbuntu側へ変更できるが、内容が一致しないと推論は停止する。
+5. Ubuntuで `deploy/ubuntu.example.json` を参考にIP/許可端末を設定。この例はDiscovery用なので、移行した独立Contextを使うUbuntu側の設定では `research_architecture` を `legacy` に明示する。CPUで使うなら `research_require_cuda: false`、GPUなら対応PyTorchを導入。`context_device` は `cpu` / `cuda` / `auto`、Macへ戻す場合は `cpu`。文章モデルのパスはUbuntu側へ変更できるが、内容が一致しないと推論は停止する。
 6. Macは `research_enabled: false`、`research_upstream: "http://UBUNTUのTailscaleIP:8000"` にする。Ubuntuから既存の差分同期を開始する。iPhoneの接続先はMacのまま。詳細は [差分同期の手順](research.md)。upstream設定時はMacの研究ワーカーを停止するため二重学習しない。
 7. 両サーバーを起動し、iPhoneからログ受信・質問・拠点画面を確認する。Macへ戻すときも、最新のデータを同じ手順で新しい保存先へ戻し、upstreamを空にする。
 

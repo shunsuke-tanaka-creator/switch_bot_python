@@ -38,7 +38,7 @@ def test_lazy_and_materialized_batches_are_identical():
 def test_old_feature_checkpoint_is_rejected_without_overwrite(tmp_path):
     store=Store(':memory:')
     try:
-        engine=Engine(store,dict(research_models=str(tmp_path)))
+        engine=Engine(store,dict(research_architecture='legacy',research_models=str(tmp_path)))
         path=engine.directory('p001')/'active.pt';path.parent.mkdir(parents=True)
         torch.save(dict(version='hierarchical-v1',features=FEATURES),path)
         original=path.read_bytes()

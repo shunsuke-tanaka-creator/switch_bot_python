@@ -1,4 +1,4 @@
-"""Opt-in integration: one checkpoint and one trainer for all prediction heads."""
+"""Discovery integration: one checkpoint and one trainer for all prediction heads."""
 from __future__ import annotations
 from datetime import datetime, timezone, timedelta
 from uuid import uuid4

@@ -6,7 +6,7 @@
 
 Macが既存のBLE受信とiPhoneのログ受信を継続する。Ubuntuの同期CLIはMacの全種類エクスポートAPIを差分取得し、各周回の処理後に60秒待機する。Macの `research_upstream` をUbuntuへ設定すると、質問と研究画面のAPIをUbuntuへ中継する。iPhoneの接続先はMacのままでよい。
 
-研究構成の既定は `research_architecture=legacy`。以下はLegacyのモデル仕様である。Discoveryの共有モデル、回答履歴による尺度の条件付け、項目別の暫定表示は[Discoveryの仕様](life-pattern-discovery.md)を参照。
+研究構成の既定は `research_architecture=discovery`。Legacyを継続するには `research_architecture=legacy` を明示する。以下はLegacyのモデル仕様である。Discoveryの共有モデル、回答履歴による尺度の条件付け、項目別の暫定表示は[Discoveryの仕様](life-pattern-discovery.md)を参照。
 
 - **Micro**: 5分ビンを最大12個まとめるLSTM。日本時間の毎正時で最大1時間に区切り、確認済みの活動変更・訂正の境界でも分割する。タイピングの有無、削除・打ち直しの手がかり、文章、観測状態、健康・予定・開閉を入力する。
 - **Meso**: 1日分のMicro表現を順序付きで統合するLSTM。日付境界はAsia/Tokyo。1日最大48区間を超えた場合は明示エラーとし、黙って切り捨てない。
@@ -66,7 +66,7 @@ CUDA動作を実際に確認する。`deploy/ubuntu.example.json` を `server-co
 
 `GET /api/export/{participant}?after=0&limit=500` はページ形式。最初の `snapshot` を後続ページへ渡す。recordsのseqを固定し、元のIDを保持した冪等取り込みを行う。カーソルはコミット後に永続化する。機器の最新値と別名は各ページで再同期するため、recordsと完全に同一時刻のDB全体スナップショットではない。DB巻き戻りはエラーにし、カーソルを勝手にリセットしない。
 
-「全種類」はDB内の収集記録・回答・訂正・観測状態・推論・質問・提案などと機器メタデータを指す。iPhoneにしか残らない未送信ログ、OSのログ、モデル重みのファイルは含まない。モデルは `data/models/{participant}/{data_mode}/` を別途バックアップする。旧版の `data/models/{participant}/active.pt` と `status.json` は `real` の互換パスとして読み込む。エクスポート・DB・モデル重みはGit対象外。
+「全種類」はDB内の収集記録・回答・訂正・観測状態・推論・質問・提案などと機器メタデータを指す。iPhoneにしか残らない未送信ログ、OSのログ、モデル重みのファイルは含まない。モデルはDiscoveryの `data/models/{participant}/{data_mode}/discovery/`、Legacyの `data/models/{participant}/{data_mode}/` を別途バックアップする。Legacyの `real` モードでは、現行パスに対象ファイルがない場合に旧版の `data/models/{participant}/active.pt` と `status.json` を読み込む。Discoveryはこれらを読み込まない。エクスポート・DB・モデル重みはGit対象外。
 
 ## サンプルデータとdata_mode
 
@@ -80,7 +80,7 @@ CUDA動作を実際に確認する。`deploy/ubuntu.example.json` を `server-co
 
 実投入は収集サーバーを停止してDBをバックアップした後、`--dry-run` を外して実行する。同一入力・seed・オプションは冪等で、既存manifestと入力hashまたは生成条件が異なる場合は中断する。manifestの既定先は `data/sample/p001-sample/manifest.json`。
 
-`data_mode` は `real`（対象participantのみ、既定）、`sample`（`p001-sample`のみ）、`combined`（両方を時刻順に結合）の3種類。学習例：
+`data_mode` は `real`（対象participantのみ、既定）、`sample`（`p001-sample`のみ）、`combined`（両方を時刻順に結合）の3種類。以下の `research.cli train` はサーバー設定を参照せず、Legacyモデルを学習する。既定のDiscoveryで各モードを学習するには、下記の手動学習APIを使う。
 
 ```sh
 .venv/bin/python -m research.cli --participant p001 train --data-mode real

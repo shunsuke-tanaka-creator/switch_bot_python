@@ -507,7 +507,7 @@ class HTTPDeliveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             store = Store(":memory:")
             app = create_app(dict(ble_enabled=False, allowed_clients=["testclient"],
-                                  research_models=root), store)
+                                  research_architecture="legacy", research_models=root), store)
             event = dict(event_id="enable", participant_id="p001", occurred_at=AT.isoformat(),
                          kind="preferences", payload=dict(baseline_estimates_enabled=True))
             self.assertTrue(ResearchEvent(**event).payload["baseline_estimates_enabled"])

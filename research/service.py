@@ -145,7 +145,7 @@ class Engine:
         self.root=Path(config.get('research_models','data/models'));self.root.mkdir(parents=True,exist_ok=True)
         self.sample_participant=config.get('research_sample_participant',DEFAULT_SAMPLE_PARTICIPANT)
         self.sample_manifest=Path(config.get('research_sample_manifest',f'data/sample/{self.sample_participant}/manifest.json'))
-        self.architecture=config.get('research_architecture','legacy')
+        self.architecture=config.get('research_architecture','discovery')
         if self.architecture not in ('legacy','discovery'):
             raise ValueError('research_architecture must be legacy or discovery')
         self.discovery=None
