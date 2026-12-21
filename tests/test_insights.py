@@ -954,7 +954,7 @@ def test_missing_checkpoint_allows_retry_even_without_new_state_labels(tmp_path)
     from research.service import Engine
 
     store = Store(":memory:")
-    engine = Engine(store, dict(research_models=str(tmp_path)))
+    engine = Engine(store, dict(research_architecture="legacy", research_models=str(tmp_path)))
     assert engine.train("p001")["status"] == "insufficient_labels"
     put(
         store,

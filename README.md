@@ -55,15 +55,15 @@ BLE利用時は `--no-ble` を外し、MacのBluetoothとターミナルのBluet
 | `GET /api/export/{participant}` | ページ付き差分同期 |
 | `/research/{participant}`, `/research/{participant}/insights`, `/research/{participant}/context` | 研究画面 |
 
-既定保存先は `data/lifelog.sqlite3`、モデルは `data/models/{participant}/{data_mode}/`、合成manifestは `data/sample/{sample-participant}/manifest.json`。DB、入力本文、ログ、モデルはGit対象外です。入力ログは確定本文と前後文脈を含みますが、モデルの文章特徴には確定本文のみを使用します。外部AIサービスへの送信はありません。保持期限や自動削除はありません。
+既定保存先は `data/lifelog.sqlite3`、モデルはDiscoveryが `data/models/{participant}/{data_mode}/discovery/`、Legacyが `data/models/{participant}/{data_mode}/`、合成manifestは `data/sample/{sample-participant}/manifest.json`。DB、入力本文、ログ、モデルはGit対象外です。入力ログは確定本文と前後文脈を含みますが、モデルの文章特徴には確定本文のみを使用します。外部AIサービスへの送信はありません。保持期限や自動削除はありません。
 
 ## 研究・互換性
 
-- 状態：Micro（5分→最大1時間）・Meso（日）・Macro（固定週＋過去4週）のLSTM。現在/日全体の5尺度を推定します。既定のLegacyは固定24活動の補助分類と項目別配信切替を使います。Discoveryは共有モデルでPlace・Behaviorを推定し、新規学習では現在・日次の尺度出力を本人回答履歴で条件付けます。初期の暫定表示・運動と休憩の発行条件は[Discoveryの仕様](docs/life-pattern-discovery.md)に記載しています。
+- 状態：Micro（5分→最大1時間）・Meso（日）・Macro（固定週＋過去4週）のLSTM。現在/日全体の5尺度を推定します。既定のDiscoveryは共有モデルでPlace・Behaviorを推定し、新規学習では現在・日次の尺度出力を本人回答履歴で条件付けます。初期の暫定表示・運動と休憩の発行条件は[Discoveryの仕様](docs/life-pattern-discovery.md)を参照してください。固定24活動の補助分類と項目別配信切替を使うLegacyを継続するには `research_architecture` を `legacy` に明示します。
 - 質問：既定4件は current 1、night 1、weather 1、place/task日替わり1。条件・観測不足では4件未満です。単発休憩は上限5以上、運動提案は有効設定と空き枠があれば4枠でも発行します。
 - 評価：Legacyの `personalize` は**イベントごとのオンライン個人化（2=B）**。対象予測より前に受信済みの同日回答を利用できます。日単位凍結評価と混ぜません。
 - 復元：**推論checkpointと同条件での再学習（10=A）**。optimizer/RNG途中状態の厳密resumeはありません。
-- 特徴をv2へ更新したため旧v1 checkpointは `incompatible_checkpoint`。元ファイルとDBは削除せず、承認した環境で再学習・評価して切り替えます。既存の旧保存パスは引き続き探索します。
+- DiscoveryはLegacyのcheckpointを流用せず、別の保存先で学習します。Legacyの `real` モードでは旧保存パスを引き続き探索しますが、特徴が旧v1のcheckpointは `incompatible_checkpoint` です。元ファイルとDBは削除せず、承認した環境で再学習・評価して切り替えます。
 
 詳細：[研究・評価](docs/research.md) / [拠点・タスク](docs/behavior-context.md) / [質問・イベント契約](docs/otenki-workflow.md) / [今回の変更と未検証事項](docs/audit-fixes.md)。
 

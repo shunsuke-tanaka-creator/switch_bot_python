@@ -326,7 +326,8 @@ class PersonalizedAcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(Path(tmp) / "test.sqlite")
             try:
-                engine = Engine(store, dict(research_models=str(Path(tmp) / "models"), research_epochs=1))
+                engine = Engine(store, dict(research_architecture="legacy",
+                                            research_models=str(Path(tmp) / "models"), research_epochs=1))
                 identity = source_identity(store, "p001", "real")
                 real_gates = gate_preflight(store.rows("p001"))
                 result = generate_personalized_sample(P001_PROFILE, store, weeks=8, seed=17)

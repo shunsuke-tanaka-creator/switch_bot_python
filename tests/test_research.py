@@ -71,7 +71,7 @@ def test_training_checkpoint_and_insufficient_heads(tmp_path):
     model=torch.load(tmp_path/'active.pt',weights_only=True)
     assert model['features'] and model['report']['support']['daily'][0]<10
     with StoreContext() as store:
-        engine=Engine(store,dict(research_models=str(tmp_path/'models')))
+        engine=Engine(store,dict(research_architecture='legacy',research_models=str(tmp_path/'models')))
         assert engine.infer('p001')['status']=='untrained'
     assert train([],tmp_path/'empty',epochs=1)['status']=='insufficient_labels'
 
@@ -164,7 +164,7 @@ def test_warm_inference_gates_each_head(tmp_path):
     assert train(rows,trained,epochs=1,hidden=8)['status']=='trained'
     with StoreContext() as store:
         for r in rows:store.save(r['kind'],r['id'],'p001',dt(r['at']),r['payload'])
-        engine=Engine(store,dict(research_models=str(tmp_path/'models')))
+        engine=Engine(store,dict(research_architecture='legacy',research_models=str(tmp_path/'models')))
         directory=engine.directory('p001');directory.mkdir(parents=True)
         copyfile(trained/'active.pt',directory/'active.pt')
         at=dt('2026-09-12T16:00:01+09:00')
@@ -216,7 +216,7 @@ def test_sample_generation_is_deterministic_idempotent_and_manifest_guarded(tmp_
 
 def test_model_paths_are_mode_separated_with_real_legacy_fallback(tmp_path):
     with StoreContext() as store:
-        engine=Engine(store,dict(research_models=str(tmp_path)))
+        engine=Engine(store,dict(research_architecture='legacy',research_models=str(tmp_path)))
         assert engine.directory('p001','real')==tmp_path/'p001'/'real'
         assert engine.directory('p001','sample')==tmp_path/'p001'/'sample'
         legacy=tmp_path/'p001';legacy.mkdir()

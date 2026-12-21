@@ -1,4 +1,4 @@
-"""Synthetic-only regression tests for the opt-in discovery architecture."""
+"""Synthetic-only regression tests for the default Discovery architecture."""
 import copy
 from datetime import timedelta
 import io
@@ -281,15 +281,16 @@ def test_unobserved_scale_heads_stay_hidden_and_old_paths_untouched(tmp_path):
     assert mixed['daily']['fatigue']['value'] is None
 
 
-def test_explicit_architecture_selection(tmp_path):
+def test_default_and_explicit_architecture_selection(tmp_path):
     from research.service import Engine
     store=SimpleNamespace(rows=lambda p:[])
-    legacy=Engine(store,{'research_models':str(tmp_path/'old')})
-    assert legacy.discovery is None
-    new=Engine(store,{'research_models':str(tmp_path/'new'),'research_architecture':'discovery'})
-    assert new.discovery is not None and new.status('test')['architecture']=='discovery'
-    assert new.infer('test')['status']=='untrained'
-    with pytest.raises(RuntimeError):new.context.train('test',[],dt('2026-01-01T00:00:00+09:00'))
+    discovery=Engine(store,{'research_models':str(tmp_path/'new')})
+    assert discovery.architecture=='discovery' and discovery.discovery is not None
+    assert discovery.status('test')['architecture']=='discovery'
+    assert discovery.infer('test')['status']=='untrained'
+    with pytest.raises(RuntimeError):discovery.context.train('test',[],dt('2026-01-01T00:00:00+09:00'))
+    legacy=Engine(store,{'research_models':str(tmp_path/'old'),'research_architecture':'legacy'})
+    assert legacy.architecture=='legacy' and legacy.discovery is None
     with pytest.raises(ValueError):Engine(store,{'research_models':str(tmp_path/'bad'),'research_architecture':'typo'})
 
 

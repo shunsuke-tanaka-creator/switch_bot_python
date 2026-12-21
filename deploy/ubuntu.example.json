@@ -11,8 +11,9 @@
   ],
   "database": "data/lifelog.sqlite3",
   "research_enabled": true,
+  "research_architecture": "discovery",
   "research_require_cuda": true,
-  "research_epochs": 20,
+  "discovery_epochs": 20,
   "research_models": "data/models",
   "text_model": "data/text-models/paraphrase-multilingual-MiniLM-L12-v2"
 }

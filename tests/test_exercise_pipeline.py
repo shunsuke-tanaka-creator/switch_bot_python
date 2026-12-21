@@ -538,6 +538,7 @@ def test_real_detector_issues_sparse_history_proposal_through_pending_api(tmp_pa
         dict(
             ble_enabled=False,
             research_enabled=True,
+            research_architecture="legacy",
             research_models=str(tmp_path / "models"),
             allowed_clients=["127.0.0.1"],
         ),
@@ -613,6 +614,7 @@ def test_session_uploads_create_sparse_state_history_and_auditable_proposal_end_
         dict(
             ble_enabled=False,
             research_enabled=True,
+            research_architecture="legacy",
             research_models=str(tmp_path / "models"),
             allowed_clients=["127.0.0.1"],
         ),

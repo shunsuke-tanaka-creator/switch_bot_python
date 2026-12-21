@@ -8,7 +8,10 @@ the supplied bounded moments. The validation report uses the shared production
 conditional aggregator with an explicit seven-day lookback for the aggregate
 brief, as well as raw answer distributions. The usual default lookback is 56 days.
 
-Run from the repository root in the normal server/ML Python environment:
+Run from the repository root in the normal server/ML Python environment. The
+`research.cli train` example trains a Legacy checkpoint regardless of the server
+configuration. To train a checkpoint for the default Discovery server's sample
+preview instead, call `POST /api/research/p001/train` with `{"data_mode":"sample"}`.
 
 ```bash
 python3 -m research.cli --db data/lifelog.sqlite3 --participant p001 generate-sample \

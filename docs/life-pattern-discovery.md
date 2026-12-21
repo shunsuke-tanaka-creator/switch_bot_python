@@ -67,7 +67,7 @@ overviewの「普段との差」は、全履歴・同じ時・同じ曜日・同
 
 ## 導入とロールバック
 
-既存設定のIP、DB、許可端末、参加者、文章モデルは保持する。サーバーを停止しDBとモデルをバックアップした上で、検証用環境の設定に次だけを追加する。
+既存設定のIP、DB、許可端末、参加者、文章モデルは保持する。サーバーを停止しDBとモデルをバックアップした上で、検証用環境で自動学習を有効にする場合は次の設定を確認する。
 
 ```json
 {
@@ -78,7 +78,7 @@ overviewの「普段との差」は、全履歴・同じ時・同じ曜日・同
 }
 ```
 
-モデルは`data/models/{participant}/{data_mode}/discovery/`に分離する。旧`active.pt`や旧ContextLSTMを流用せず、新規学習する。`research_architecture`を`legacy`へ戻すと旧経路に戻る。収集設定・元データ・本人確認IDは書き換えない。既定は`legacy`であり、既存運用は変更しない。
+`research_architecture` 未指定時はDiscoveryを選ぶ。既存のLegacy運用を継続する場合や旧経路に戻す場合は `research_architecture` を `legacy` に明示する。モデルは `data/models/{participant}/{data_mode}/discovery/` に分離し、旧 `active.pt` や旧ContextLSTMを流用せず、新規学習する。収集設定・元データ・本人確認IDは書き換えない。アーキテクチャの選択だけでは自動学習を有効にしない。
 
 適応的支援の判定・予算・発行後の流れは[休憩支援の仕様](discovery-support.md)を参照。
 
