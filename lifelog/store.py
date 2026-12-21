@@ -21,6 +21,7 @@ class Store:
                 kind TEXT NOT NULL, id TEXT NOT NULL, at TEXT NOT NULL, payload TEXT NOT NULL,
                 UNIQUE(participant, kind, id));
             CREATE INDEX IF NOT EXISTS records_day ON records(participant, at);
+            CREATE INDEX IF NOT EXISTS records_history ON records(participant, kind, at, seq);
             CREATE TABLE IF NOT EXISTS device_names (
                 participant TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL,
                 PRIMARY KEY(participant, id));

@@ -173,7 +173,7 @@ def evaluate(model, examples, device, mean, std, reference_std=None):
     return result
 
 
-def build_maps(model, examples, timeline, rows, before, device, mean, std):
+def build_maps(model, examples, timeline, rows, before, device, mean, std, *, assignments=None):
     maps = {a: DiscoveryMap(a, dimension=model.settings["embedding_dim"]) for a in ("place", "behavior")}
     known, aliases = catalog(rows, before-timedelta(microseconds=1))
     model.eval()
@@ -196,8 +196,18 @@ def build_maps(model, examples, timeline, rows, before, device, mean, std):
                 maps[axis].seed(out[axis][0].cpu().numpy(), key, t.isoformat(), node["confirmed"])
         for e in sorted(examples, key=lambda e: e["at"]):
             out = model(batch([e["sample"]], device, mean, std))
+            item = dict(at=e["at"].isoformat())
             for a, mapping in maps.items():
-                mapping.observe(out[a][0].cpu().numpy(), e["at"].isoformat(), e["labels"][a])
+                label = e["labels"][a]
+                key = mapping.observe(out[a][0].cpu().numpy(), item["at"], label)
+                if assignments is not None:
+                    # A map assignment is not a live prediction or a new human label.
+                    wire = "task" if a == "behavior" else "place"
+                    item[wire] = dict(id=key if label else None, candidate_id=None if label else key,
+                                      status="confirmed" if label else "candidate" if key else "unknown",
+                                      source="self_report" if label else "training_map")
+            if assignments is not None:
+                assignments.append(item)
     return maps
 
 
@@ -304,7 +314,9 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
         if best is None:
             return stop("insufficient_validation")
         model.load_state_dict(best)
-        maps = build_maps(model,tr,timeline,sanitized,dt(split["train_before"]),dev,mean,std)
+        assignments = [] if data_mode == "real" and not contains_sample else None
+        maps = build_maps(model,tr,timeline,sanitized,dt(split["train_before"]),dev,mean,std,
+                          assignments=assignments)
         # Descriptions are fitted ONLY after geometry and weights have been fixed.
         model.eval()
         with torch.no_grad():
@@ -364,6 +376,8 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
                      mean=mean_np.tolist(),std=std_np.tolist(),maps={a:m.to_dict() for a,m in maps.items()},report=report)
         torch.save(state,directory/"candidate.tmp"); os.replace(directory/"candidate.tmp",directory/"candidate.pt")
         if promoted:
+            if assignments is not None:
+                state["context_assignments"] = assignments
             if active.exists(): shutil.copy2(active,directory/"previous.pt")
             torch.save(state,directory/"active.tmp"); os.replace(directory/"active.tmp",active)
         atomic_json(status_path,report)
