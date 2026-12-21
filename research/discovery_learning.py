@@ -228,8 +228,11 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
     from .text import encoder_identity
     at, directory = dt(at), Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
+    rows = list(rows)
+    weather_rows = [r for r in available_rows(rows, at) if r["kind"] == "research_event"
+                    and r["payload"].get("kind") == "weather_mood"]
     sanitized = source_rows(rows,at)
-    signature = dict(personal_history=True, micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
+    signature = dict(weather_v1=weather_rows, personal_history=True, micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
                      text=encoder_identity(text_model) if text_model else "character-ngram-v1",
                      rolling_hour=at.replace(minute=0, second=0, microsecond=0).isoformat())
     run_id = hashlib.sha256(json.dumps(signature, sort_keys=True, default=str).encode()).hexdigest()
@@ -313,6 +316,22 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
                 key = maps["behavior"].predict(out["behavior"][0].cpu().numpy())["candidate_id"]
                 if key:
                     maps["behavior"].annotate(key, ACTIVITIES[label.activity])
+        from .weather_mood import examples as weather_examples, fit as fit_weather
+        weather_train, weather_validation = [], []
+        observed_by_source = {}
+        with torch.no_grad():
+            for source, t, category, training in weather_examples(
+                    weather_rows, at, dt(split["train_before"]), dt(split["test_from"]), dt):
+                if source not in observed_by_source:
+                    observed_by_source[source] = observations(
+                        [r for r in sanitized if r.get("participant", "") == source])
+                if not fresh(observed_by_source[source], t):
+                    continue
+                sample = timeline.sample(t, source=source) if isinstance(timeline, SourceTimelines) else timeline.sample(t)
+                vector = model(batch([sample], dev, mean, std), representation_only=True)[0]
+                target = weather_train if training else weather_validation
+                target.append((vector.cpu().numpy(), category))
+        weather_head, report["weather_mood"] = fit_weather(weather_train, weather_validation)
         report.update(status="trained", settings=model.settings, train_n=len(tr), validation_n=len(va), test_n=len(te),
                       support={s:[int(sum(np.isfinite(e["scores"][s][i]) for e in tr)) for i in range(5)] for s in ("current","daily")},
                       validation=evaluate(model,va,dev,mean,std), validation_axes=map_metrics(model,va,maps,dev,mean,std),
@@ -341,7 +360,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
                 old_score = evaluate(previous,va,dev,torch.tensor(old["mean"],device=dev),torch.tensor(old["std"],device=dev),std)["objective"]
                 promoted = old_score is None or (np.isfinite(old_score) and best_score <= old_score)
         report["promoted"] = promoted
-        state = dict(version=VERSION,features=FEATURES,weights=best,settings=model.settings,
+        state = dict(weather_mood=weather_head,version=VERSION,features=FEATURES,weights=best,settings=model.settings,
                      mean=mean_np.tolist(),std=std_np.tolist(),maps={a:m.to_dict() for a,m in maps.items()},report=report)
         torch.save(state,directory/"candidate.tmp"); os.replace(directory/"candidate.tmp",directory/"candidate.pt")
         if promoted:

@@ -70,12 +70,14 @@ class DiscoveryModel(nn.Module):
         centered = torch.cat(((groups[:, :, :5] - 3) * mask, mask), dim=-1)
         return representation + self.scale_history(centered.flatten(1))
 
-    def forward(self, batch):
+    def forward(self, batch, *, representation_only=False):
         starts = batch.get("continuity_starts")
         if self.chunk_sizes and starts is None:
             starts = continuity_starts(batch)
         encoded = self.encoder.representations(batch, chunk_sizes=self.chunk_sizes, starts=starts)
         h, day = encoded["current"], encoded["daily"]
+        if representation_only:
+            return h
         place = fn.normalize(torch.tanh(self.place(h)), dim=-1)
         behavior = fn.normalize(torch.tanh(self.behavior(h)), dim=-1)
         # 追加: Place/Behavior・再構成は観測表現のまま、尺度ごとの融合表現へ加算する。

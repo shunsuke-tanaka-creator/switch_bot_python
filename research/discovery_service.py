@@ -169,7 +169,15 @@ class DiscoveryRuntime:
         from .train import batch
         from .discovery_learning import annotation_digest
         with torch.no_grad():
-            out = model(batch([timeline.sample(at)],"cpu",torch.tensor(state["mean"]),torch.tensor(state["std"])))
+            inputs = batch([timeline.sample(at)],"cpu",torch.tensor(state["mean"]),torch.tensor(state["std"]))
+            out = model(inputs)
+            if state.get("weather_mood"):
+                from .weather_mood import predict
+                vector = model(inputs, representation_only=True)[0].numpy()
+                result["weather_mood"] = predict(state["weather_mood"], vector)
+            else:
+                reason = "insufficient_labels" if "weather_mood" in state else "requires_retraining"
+                result["weather_mood"] = dict(status=reason, label=None)
         result["status"]="ready"
         nodes,aliases = catalog(rows,known_at)
         unchanged = report["annotation_digest"]==annotation_digest(available_rows(rows,known_at))
