@@ -15,10 +15,11 @@ from .data import FEATURES, SCALES, ACTIVITIES, Timeline, LazySample, dt
 from .context_data import observations, cutoffs, annotations, label_at, catalog, fresh
 from .discovery_data import DiscoveryTimeline, answer_history  # 追加: 尺度別の本人履歴。
 from .topology import available_rows
-from .discovery_model import (DiscoveryModel, VERSION,
+from .discovery_model import (DiscoveryModel,
                               continuity_starts, observation_mask, masked_input,
                               masked_mse, identity_loss, variance_loss)
-from .discovery_config import DEFAULT_MICRO_CHUNK, DEFAULT_MESO_CHUNK
+from .discovery_config import (DEFAULT_MICRO_CHUNK, DEFAULT_MESO_CHUNK, ROLLING, WINDOW_VERSIONS,
+                               check_window_mode, checkpoint_window_mode)
 from .discovery_map import DiscoveryMap
 from .train import normalization, batch
 from .io import atomic_json
@@ -62,21 +63,21 @@ class SourceTimelines:
         return self.timelines[source].sample(at, scope)
 
 
-def examples_for(rows, at, text_model=None):
+def examples_for(rows, at, text_model=None, *, window_mode=ROLLING):
     groups = {}
     for row in rows:
         groups.setdefault(row.get("participant", ""), []).append(row)
     if len(groups) <= 1:
-        return _source_examples(rows, at, text_model)
+        return _source_examples(rows, at, text_model, window_mode=window_mode)
     times = cutoffs(observations(source_rows(rows, dt(at))), dt(at))
     dates = sorted({t.date() for t in times})
     if len(dates) < 3:
-        return _source_examples(rows, at, text_model)
+        return _source_examples(rows, at, text_model, window_mode=window_mode)
     boundaries = (dt(str(dates[max(1, int(len(dates)*.65))]) + "T00:00:00+09:00"),
                   dt(str(dates[max(2, int(len(dates)*.85))]) + "T00:00:00+09:00"))
     timelines, examples = {}, []
     for source, group in groups.items():
-        timeline, subset, _ = _source_examples(group, at, text_model, boundaries)
+        timeline, subset, _ = _source_examples(group, at, text_model, boundaries, window_mode=window_mode)
         timelines[source] = timeline
         examples.extend(dict(e, source=source) for e in subset)
     split = dict(train_before=boundaries[0].isoformat(), test_from=boundaries[1].isoformat(),
@@ -84,12 +85,12 @@ def examples_for(rows, at, text_model=None):
     return SourceTimelines(timelines), sorted(examples, key=lambda e: (e["at"], e["source"])), split
 
 
-def _source_examples(rows, at, text_model=None, boundaries=None):
+def _source_examples(rows, at, text_model=None, boundaries=None, *, window_mode=ROLLING):
     """Observation-based day split; questionnaires never change input boundaries."""
     at = dt(at)
     rows = source_rows(rows, at)
     observed = observations(rows)
-    timeline = DiscoveryTimeline(rows, answer_history(rows), text_model=text_model)
+    timeline = DiscoveryTimeline(rows, answer_history(rows), text_model=text_model, window_mode=window_mode)
     times = cutoffs(observed, at)
     dates = sorted({t.date() for t in times})
     if boundaries is None and (len(times) < 12 or len(dates) < 3):
@@ -138,6 +139,21 @@ def _source_examples(rows, at, text_model=None, boundaries=None):
     return timeline, examples, dict(train_before=validation_at.isoformat(), test_from=test_at.isoformat(),
                                    train_received_before=validation_at.isoformat(),
                                    validation_received_before=test_at.isoformat(), observed_through=at.isoformat())
+
+
+def validation_windows(examples, window_mode):
+    """Compare checkpoints on identical times/targets, each with its own input contract."""
+    timelines = {}
+    for example in examples:
+        spec = example["sample"]
+        original = spec.timeline
+        if original.window_mode == window_mode:
+            yield example
+            continue
+        if original not in timelines:
+            timelines[original] = DiscoveryTimeline(original.rows, original.answers, original.text_model,
+                                                    window_mode=window_mode)
+        yield dict(example, sample=LazySample(timelines[original], spec.at, spec.scope))
 
 
 def evaluate(model, examples, device, mean, std, reference_std=None):
@@ -231,7 +247,8 @@ def map_metrics(model, examples, maps, device, mean, std):
 def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
                     device="cpu", force=False, evaluate_test=False,
                     data_mode="real", contains_sample=False, sample_manifest_hash=None,
-                    micro_chunk=DEFAULT_MICRO_CHUNK, meso_chunk=DEFAULT_MESO_CHUNK):
+                    micro_chunk=DEFAULT_MICRO_CHUNK, meso_chunk=DEFAULT_MESO_CHUNK, window_mode=ROLLING):
+    version = WINDOW_VERSIONS[check_window_mode(window_mode)]
     if epochs < 1:
         raise ValueError("epochs must be positive")
     from .context_learning import device_for
@@ -242,7 +259,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
     weather_rows = [r for r in available_rows(rows, at) if r["kind"] == "research_event"
                     and r["payload"].get("kind") == "weather_mood"]
     sanitized = source_rows(rows,at)
-    signature = dict(weather_v1=weather_rows, personal_history=True, micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=VERSION, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
+    signature = dict(window_mode=window_mode, weather_v1=weather_rows, personal_history=True, micro_chunk=micro_chunk, meso_chunk=meso_chunk, version=version, rows=sanitized, epochs=epochs, hidden=hidden, data_mode=data_mode,
                      text=encoder_identity(text_model) if text_model else "character-ngram-v1",
                      rolling_hour=at.replace(minute=0, second=0, microsecond=0).isoformat())
     run_id = hashlib.sha256(json.dumps(signature, sort_keys=True, default=str).encode()).hexdigest()
@@ -250,7 +267,7 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
         try:
             fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
-            return dict(status="busy", version=VERSION)
+            return dict(status="busy", version=version)
         active, status_path = directory/"active.pt", directory/"status.json"
         if not force and not evaluate_test and active.exists() and status_path.exists():
             old_report = json.loads(status_path.read_text())
@@ -258,8 +275,8 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
                 return dict(old_report, unchanged=True)
         random.seed(37); np.random.seed(37); torch.manual_seed(37)
         torch.set_num_threads(min(4, os.cpu_count() or 1))
-        timeline, examples, split = examples_for(sanitized, at, text_model)
-        report = dict(version=VERSION, architecture="discovery", experiment_id=run_id, fingerprint=run_id,
+        timeline, examples, split = examples_for(sanitized, at, text_model, window_mode=window_mode)
+        report = dict(version=version, window_mode=window_mode, architecture="discovery", experiment_id=run_id, fingerprint=run_id,
                       data_mode=data_mode, contains_sample=contains_sample,
                       sample_manifest_hash=sample_manifest_hash,
                       trained_through=at.isoformat(), activity_role="history_group_and_annotation", seed=37,
@@ -366,13 +383,28 @@ def train_discovery(rows, directory, at, epochs=12, hidden=48, text_model=None,
         promoted = True
         if active.exists():
             old = torch.load(active,map_location=dev,weights_only=True)
-            if old.get("version")==VERSION and old.get("features")==FEATURES and old["report"].get("text_identity")==report["text_identity"]:
+            try:
+                old_mode = checkpoint_window_mode(old)
+            except ValueError:
+                old_mode = None
+                promoted = False  # Keep unknown input contracts intact.
+                report["promotion_blocked"] = "unknown_checkpoint_window"
+            compatible = (old_mode is not None and old.get("features") == FEATURES and
+                          old["report"].get("text_identity") == report["text_identity"])
+            if compatible:
                 previous = DiscoveryModel(**old["settings"]).to(dev)
                 previous.load_state_dict(old["weights"])
-                old_score = evaluate(previous,va,dev,torch.tensor(old["mean"],device=dev),torch.tensor(old["std"],device=dev),std)["objective"]
-                promoted = old_score is None or (np.isfinite(old_score) and best_score <= old_score)
+                prior_examples = validation_windows(va, old_mode)
+                old_score = evaluate(previous, prior_examples, dev, torch.tensor(old["mean"],device=dev),
+                                     torch.tensor(old["std"],device=dev), std)["objective"]
+                report["compared_window_mode"] = old_mode
+                promoted = ((old_score is None and old_mode == window_mode) or
+                            (old_score is not None and np.isfinite(old_score) and best_score <= old_score))
+            elif old_mode is not None and old_mode != window_mode:
+                promoted = False
+                report["promotion_blocked"] = "incomparable_window_migration"
         report["promoted"] = promoted
-        state = dict(weather_mood=weather_head,version=VERSION,features=FEATURES,weights=best,settings=model.settings,
+        state = dict(window_mode=window_mode,weather_mood=weather_head,version=version,features=FEATURES,weights=best,settings=model.settings,
                      mean=mean_np.tolist(),std=std_np.tolist(),maps={a:m.to_dict() for a,m in maps.items()},report=report)
         torch.save(state,directory/"candidate.tmp"); os.replace(directory/"candidate.tmp",directory/"candidate.pt")
         if promoted:
