@@ -5,6 +5,7 @@ from uuid import uuid4
 import copy
 import json
 from .data import FEATURES, SCALES, dt
+from .discovery_config import ROLLING, WINDOW_VERSIONS, checkpoint_window_mode
 from .discovery_data import DiscoveryTimeline, answer_history  # 追加: 回答履歴は観測と別に扱う。
 from .questions import settings as question_settings
 from .context_data import (observations, fresh, catalog, annotations, label_at,
@@ -13,7 +14,7 @@ from .context_service import ContextEngine
 from .topology import available_rows
 from .discovery_map import DiscoveryMap
 
-VERSION = "life-discovery-v1"
+VERSION = WINDOW_VERSIONS[ROLLING]
 
 
 class DiscoveryRuntime:
@@ -52,7 +53,7 @@ class DiscoveryRuntime:
         import torch
         from .discovery_model import DiscoveryModel
         state = torch.load(path, map_location="cpu", weights_only=True)
-        if state.get("version")!=VERSION or state.get("features")!=FEATURES:
+        if state.get("features")!=FEATURES:
             return None
         if mode!="real":
             from .data_modes import resolved_sample_participant, sample_manifest_identity
@@ -60,6 +61,10 @@ class DiscoveryRuntime:
             manifest_hash=sample_manifest_identity(self.store,mode,selected,self.engine.sample_manifest)
             if state["report"].get("sample_manifest_hash")!=manifest_hash:
                 return None
+        try:
+            checkpoint_window_mode(state)
+        except ValueError:
+            return None
         model = DiscoveryModel(**state["settings"])
         model.load_state_dict(state["weights"]); model.eval()
         maps = {a:DiscoveryMap.from_dict(s) for a,s in state["maps"].items()}
@@ -81,6 +86,7 @@ class DiscoveryRuntime:
         result = train_discovery(
             rows, self.directory(participant,mode),
             self.engine.preview_at(participant,mode), epochs=self.config.get("discovery_epochs",12),
+            window_mode=self.config.get("discovery_window_mode", ROLLING),
             micro_chunk=self.config.get("discovery_micro_chunk", DEFAULT_MICRO_CHUNK),
             meso_chunk=self.config.get("discovery_meso_chunk", DEFAULT_MESO_CHUNK),
             hidden=self.config.get("discovery_hidden",48), text_model=self.config.get("text_model"),
@@ -159,12 +165,13 @@ class DiscoveryRuntime:
             return result
         state,model,maps = loaded
         report = state["report"]
-        result.update(model=report,model_id=report["experiment_id"])
+        result.update(model=report, model_id=report["experiment_id"], version=state["version"], window_mode=checkpoint_window_mode(state))
         if not retrospective and dt(report["trained_through"])>at:
             result["status"]="checkpoint_from_future"; return result
         if not fresh(observations(rows),at):
             result["status"]="observation_unknown"; return result
-        timeline = DiscoveryTimeline(rows, answers, text_model=self.config.get("text_model") or report.get("text_model"))
+        timeline = DiscoveryTimeline(rows, answers, text_model=self.config.get("text_model") or report.get("text_model"),
+                                     window_mode=result["window_mode"])
         identity = timeline.encoder.identity if timeline.encoder else "character-ngram-v1"
         if identity != report["text_identity"]:
             result["status"]="text_encoder_changed"; return result

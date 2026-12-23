@@ -12,6 +12,7 @@
   "devices": {},
   "research_enabled": false,
   "research_architecture": "discovery",
+  "discovery_window_mode": "rolling-28d-v1",
   "discovery_support_mode": "shadow",
   "research_personalized_sample_enabled": false,
   "research_sample_auto_regenerate": false,
