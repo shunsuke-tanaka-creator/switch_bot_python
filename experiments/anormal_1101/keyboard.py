@@ -21,6 +21,7 @@ from research.questions import render_context_check
 
 from .answers import AXES
 from .common import CAL_END, DEV_END, FIT_END, PEOPLE, read_json, write_json
+from .ema_replay import SCOPES, ask_scores, replay_history, score_row
 from .runtime import WIRE, Engine, _examples, timestamp
 from .windows import WindowBank
 
@@ -62,6 +63,8 @@ def replay(profile, records, at, embed):
     maps = {axis: DiscoveryMap.from_dict(state) for axis, state in profile["maps"].items()}
     for item in sorted(records, key=lambda x: x["hour"]):
         row = item["row"]
+        if row["kind"] == "narrative":
+            continue
         arrival = max(dt(row["at"]), dt(row["payload"]["received_at"]))
         body = row["payload"]["payload"]
         if arrival >= at or dt(body["end"]) >= at:
@@ -98,15 +101,20 @@ def demonstration(root, folder, pid, axis, *, hour=None, read=input):
     records = [read_json(f) for f in sorted(directory.glob("*.json"))]
     if any(item["row"]["participant"] != pid for item in records):
         raise ValueError("Feedback is isolated by person")
+    bank = replay_history(root, pid, records, bank)
     first = max([CAL_END] + [v["hour"] + 1 for v in records])
     if hour is None:
         visible = np.flatnonzero(bank.fresh[PEOPLE.index(pid), first:DEV_END])
+        if axis == "daily":
+            visible = visible[(visible + first + 1) % 24 >= 22]
         if not len(visible):
             raise ValueError("No more development sessions")
         hour = int(visible[0]) + first
     if not first <= hour < DEV_END or not bank.fresh[PEOPLE.index(pid), hour]:
         raise ValueError("Please select a later development hour with a fresh session")
     at = timestamp(hour)
+    if axis == "daily" and at.hour < 22:
+        raise ValueError("Nightly reflection is available from 22:00 JST")
 
     def embed(h):
         return engine.point(bank, pid, h, personal=start)[1]
@@ -116,18 +124,24 @@ def demonstration(root, folder, pid, axis, *, hour=None, read=input):
     # Do not reveal a model suggestion before the neutral question.
     rows = training_rows(root, pid) + [rec["row"] for rec in records]
     print(pid, at.isoformat())
-    choice = prompt(rows, at, axis, read)
+    ema = axis in SCOPES
+    choice = ask_scores(axis, read) if ema else prompt(rows, at, axis, read)
     if choice:
-        row = label_row(pid, axis, choice, hour)
+        row = score_row(pid, axis, choice, hour) if ema else label_row(pid, axis, choice, hour)
         event = dict(hour=hour, row=row)
         write_json(directory / f"{hour:06d}.json", event, exclusive=True)
         records.append(event)
-        after = replay(start, records, at + timedelta(hours=1), embed)
-        target = "place" if axis == "place" else "behavior"
-        print(
-            "更新後の確認回数",
-            next((node["count"] for node in after["maps"][target]["nodes"] if node["id"] == choice), 0),
-        )
+        if ema:
+            print("回答を保存しました。受信後の推定から本人の回答履歴に反映します。")
+        else:
+            after = replay(start, records, at + timedelta(hours=1), embed)
+            target = "place" if axis == "place" else "behavior"
+            print(
+                "更新後の確認回数",
+                next(
+                    (node["count"] for node in after["maps"][target]["nodes"] if node["id"] == choice), 0
+                ),
+            )
     print("回答を受け取る前の推定結果")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return result
@@ -138,7 +152,7 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--person", choices=PEOPLE, default=PEOPLE[0])
-    parser.add_argument("--axis", choices=AXES, default="place")
+    parser.add_argument("--axis", choices=(*AXES, *SCOPES), default="place")
     parser.add_argument("--hour", type=int)
     args = parser.parse_args()
     demonstration(args.root, args.folder, args.person, args.axis, hour=args.hour)
