@@ -31,6 +31,7 @@ class Architecture:
     omit: int = -1
     carry: bool = True
     rhythm: bool = False
+    locked_dropout: float = 0.0
 
     @property
     def hidden(self):
@@ -48,8 +49,10 @@ class Architecture:
 class MultiRate(nn.Module):
     def __init__(self, cfg: Architecture, day_counts):
         super().__init__()
-        if cfg.method not in NEURAL or cfg.fusion not in {"concat", "gated"}:
+        if cfg.method not in NEURAL or cfg.fusion not in {"concat", "gated", "local"}:
             raise ValueError("Invalid architecture")
+        if not 0 <= cfg.locked_dropout < 1:
+            raise ValueError("The locked dropout probability must be in [0, 1)")
         self.cfg = cfg
         counts = torch.as_tensor(day_counts, dtype=torch.int64)
         self.register_buffer("day_counts", counts)
@@ -72,7 +75,7 @@ class MultiRate(nn.Module):
                 cell.bias_hh_l0[hidden : 2 * hidden].zero_()
         self.tap = nn.Linear(hidden, readout)
         self.mix = nn.Sequential(nn.Linear(readout * 3, 64), nn.SiLU(), nn.Dropout(cfg.dropout))
-        if cfg.fusion == "gated":
+        if cfg.fusion in {"gated", "local"}:
             self.gates = nn.Linear(readout * 3, 9)
             with torch.no_grad():
                 self.gates.bias.copy_(torch.eye(3).flatten() * 1.5)
@@ -91,6 +94,22 @@ class MultiRate(nn.Module):
         if cfg.rhythm:
             self.signal_projection = nn.Linear(RHYTHM_DIM, cfg.projection, bias=False)
 
+    def _mask_series(self, series):
+        # One mask per example and stream, shared over time. Per-step
+        # resampling can manufacture an apparent short-lived change.
+        p = self.cfg.locked_dropout
+        if self.training and p:
+            mask = F.dropout(torch.ones_like(series[:, :1]), p, training=True)
+            return series * mask
+        return series
+
+    def routes(self, flat):
+        weight = torch.softmax(self.gates(flat).view(-1, 3, 3), -1)
+        if self.cfg.fusion == "local":
+            # At least 75% of each readout belongs to its own scale.
+            weight = 0.25 * weight + 0.75 * torch.eye(3, device=flat.device, dtype=flat.dtype)
+        return weight
+
     def encode(self, x, person, phase, signals=None):
         context = self.person(person) + self.phase(phase)
         projected = [
@@ -101,6 +120,8 @@ class MultiRate(nn.Module):
             if signals is None or len(signals) != 3:
                 raise ValueError("Expected signals from all three observation windows")
             projected = [z + self.signal_projection(values) for z, values in zip(projected, signals)]
+        if self.cfg.locked_dropout:
+            projected = [self._mask_series(series) for series in projected]
         if self.cfg.method == "single":
             # Chronologically within each scale, coarse to fine. One state is propagated
             # across boundaries. All three boundary readouts remain available to fusion.
@@ -134,10 +155,16 @@ class MultiRate(nn.Module):
         known = groups[..., 5:]
         centered = torch.cat([(groups[..., :5] - 3) * known, known], -1).flatten(2)
         context = self.condition(centered)
-        logits = self.detect(z + context.mean(1))
-        if self.cfg.fusion == "gated":
-            weight = torch.softmax(self.gates(flat).view(-1, 3, 3), -1)
-            logits = logits + ((weight @ taps) * self.specialists).sum(-1)
+        if self.cfg.fusion == "local":
+            # The common nonlinear path still supports all auxiliary tasks.
+            # Do not allow it to bypass the routing constraint for the alarms.
+            logits = self.detect(context.mean(1))
+            local = F.dropout(taps, self.cfg.dropout, self.training)
+            logits = logits + ((self.routes(flat) @ local) * self.specialists).sum(-1)
+        else:
+            logits = self.detect(z + context.mean(1))
+            if self.cfg.fusion == "gated":
+                logits = logits + ((self.routes(flat) @ taps) * self.specialists).sum(-1)
         place = F.normalize(torch.tanh(self.place(z)), dim=1)
         behavior = F.normalize(torch.tanh(self.behavior(z)), dim=1)
         units = torch.stack([place, behavior], 1)

@@ -1,0 +1,71 @@
+"""Training noise must preserve clocks. Constrained gates may not create an implicit bypass."""
+
+import numpy as np
+import pytest
+import torch
+
+from experiments.anormal_1101.common import PEOPLE, read_json
+from experiments.anormal_1101.network import NEURAL, Architecture, MultiRate
+from experiments.anormal_1101.rhythm import DIM
+from experiments.anormal_1101.sweep import recipe_file
+from experiments.anormal_1101.trial import materialize_config, seed_all
+
+
+def estimator(cfg):
+    return MultiRate(cfg, np.ones((len(PEOPLE), 2, 4), np.int64))
+
+
+def observations(window):
+    return dict(
+        x=tuple(torch.randn(11, n, 98) for n in window.steps),
+        signals=tuple(torch.randn(11, n, DIM) for n in window.steps),
+        history=torch.zeros(11, 2, 40),
+        phase=torch.zeros(11, 6),
+        person=torch.zeros(11, dtype=torch.long),
+    )
+
+
+def test_mask_is_locked_over_time_but_not_across_examples():
+    seed_all(37)
+    model = estimator(Architecture("shared", locked_dropout=0.4))
+    x = torch.ones((19, 12, 40))
+    y = model._mask_series(x)
+    assert torch.equal(y, y[:, :1].expand_as(y))
+    assert (y == 0).any() and (y > 1).any() and not torch.equal(y[1], y[2])
+    assert torch.equal(model.eval()._mask_series(x), x)
+    with pytest.raises(ValueError):
+        estimator(Architecture("shared", locked_dropout=1))
+
+
+@pytest.mark.parametrize("method", NEURAL)
+def test_local_routing_does_not_use_unconstrained_joint_readout(method):
+    seed_all(37)
+    arch, win, _ = materialize_config(read_json(recipe_file("r06")), method)
+    net = estimator(arch).eval()
+    data = observations(win)
+    taps = net.encode(data["x"], data["person"], data["phase"], data["signals"])
+    routes = net.routes(taps.flatten(1))
+    assert (routes.diagonal(dim1=1, dim2=2) >= 0.75).all()
+    torch.testing.assert_close(routes.sum(-1), torch.ones(11, 3))
+    prediction = net(data)
+    output = prediction["logits"]
+    torch.testing.assert_close(output, net(data)["logits"], rtol=0, atol=0)
+    output.sum().backward()
+    assert all(s.weight_hh_l0.grad.abs().sum() > 0 for s in net.streams)
+    assert net.mix[0].weight.grad is None
+    assert net.specialists.grad.abs().sum() > 0 and net.gates.weight.grad.abs().sum() > 0
+    assert net.signal_projection.weight.grad.abs().sum() > 0
+    assert all(torch.isfinite(v).all() for v in prediction.values())
+
+
+@pytest.mark.parametrize("name", ["r03", "r05", "r06", "r07"])
+def test_equal_input_shapes_and_parameter_budget(name):
+    cfg = read_json(recipe_file(name))
+    dims = []
+    windows = []
+    for m in NEURAL:
+        arch, w, _ = materialize_config(cfg, m)
+        windows.append(w)
+        dims.append(estimator(arch).describe(w.steps)["parameters"])
+    assert max(dims) / min(dims) < 1.05
+    assert len(set(windows)) == 1 and windows[0].rhythm
