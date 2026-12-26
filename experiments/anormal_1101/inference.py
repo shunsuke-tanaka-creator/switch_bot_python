@@ -125,6 +125,7 @@ def run(root, workers=3):
     if (dest / "index.json").exists():
         return _verify_archive(root)
     groups = defaultdict(list)
+    needs_signals = any(c.get("windows", {}).get("rhythm") for c in lock["recipes"].values())
     for part, condition in CASES:
         if part not in FINALS or condition not in CONDITIONS:
             raise ValueError("Unknown prediction condition")
@@ -135,6 +136,11 @@ def run(root, workers=3):
         if manifest["source"]["data"] != digest(root / "corpus" / VERSION / "final.json"):
             raise ValueError("Final features from wrong data")
         verify_files(path, manifest["files"])
+        if needs_signals:
+            from .rhythm import build, verify
+
+            build(root, part, condition)
+            verify(root, part, condition)
     for j in lock["jobs"]:
         for part, condition in cases(j):
             groups[(part, condition, j["variant"], j["method"])].append(j)

@@ -25,7 +25,13 @@ from .network import MODES, NEURAL
 from .prepare import FEATURE_SOURCE, features_dir
 from .runtime import Engine
 from .sweep import recipe_file
-from .trial import TRAINER_FILES, environment, experiment_folder
+from .trial import (
+    TRAINER_FILES,
+    compatible,
+    environment,
+    experiment_folder,
+    materialize_config,
+)
 from .windows import WindowBank
 
 FIXED = (
@@ -111,6 +117,21 @@ def official_jobs(winners, extras):
     return list(jobs.values())
 
 
+def check_recipe(engine, recipe, method):
+    """Recipes must recreate what was actually trained, including earlier default values."""
+    arch, windows, fit = materialize_config(recipe, method)
+    spec = compatible(engine.spec)
+    if recipe["name"] != spec["variant"] or vars(windows) != spec["windows"] or windows != engine.windows:
+        raise ValueError("Inconsistent recipe or window settings")
+    if method == "weekday":
+        from .weekday import options
+
+        if spec["settings"] != options(recipe) or fit.pos_power != spec["pos_power"]:
+            raise ValueError("Inconsistent statistical settings")
+    elif spec["fit"] != vars(fit) or spec["arch"] != vars(arch) or engine.state.cfg != arch:
+        raise ValueError("Inconsistent neural settings")
+
+
 def guard_external(root, lock):
     """Detect edits after pre-test commitment. The saved hashes also cover the analysis code."""
     verify_files(HERE, lock["source"])
@@ -152,6 +173,7 @@ def seal(root, plan):
         raise ValueError("Quality checks failed")
     recipes = {}
     last_bank = None
+    signals_manifest = None
     for item in sorted(work, key=lambda r: (r["variant"], r["method"], r["seed"])):
         name, method, seed = item["variant"], item["method"], item["seed"]
         folder = experiment_folder(root, name, method, seed)
@@ -161,6 +183,18 @@ def seal(root, plan):
         if engine.spec["data"] != digest(prefix):
             raise ValueError("Input sets differ")
         recipes[name] = read_json(recipe_file(name))
+        check_recipe(engine, recipes[name], method)
+        if engine.windows.rhythm:
+            from .rhythm import directory, verify
+
+            if signals_manifest is None:
+                verify(root)
+                parent = directory(root)
+                signals_manifest = parent / "manifest.json"
+                files.append(signals_manifest)
+                files.extend(parent / n for n in read_json(signals_manifest)["files"])
+            if engine.spec["rhythm_source"] != digest(signals_manifest):
+                raise ValueError("Auxiliary observation summaries differ from training")
         model = folder / ("statistics.npz" if method == "weekday" else "best.pt")
         files.extend([model, folder / "settings.json", folder / "result.json"])
         item.update(threshold=engine.result["threshold"], sha256=digest(model))

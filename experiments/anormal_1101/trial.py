@@ -31,7 +31,7 @@ from .network import (
 from .prepare import features_dir
 from .windows import WindowBank, Windows, batch_targets, targets
 
-TRAINER_FILES = ("network.py", "windows.py", "metrics.py", "trial.py")
+TRAINER_FILES = ("network.py", "windows.py", "metrics.py", "trial.py", "rhythm.py")
 FORMAT = "anormal-research-checkpoint-1"
 
 
@@ -161,11 +161,28 @@ def materialize_config(config, method):
     params = {k: dict(config.get(k, {})) for k in ("arch", "windows", "fit")}
     for k, args in config.get("methods", {}).get(method, {}).items():
         params[k].update(args)
-    return (
-        Architecture(method=method, **params["arch"]),
-        Windows(**params["windows"]),
-        Fit(**params["fit"]),
-    )
+    windows = Windows(**params["windows"])
+    architecture = Architecture(method=method, rhythm=windows.rhythm, **params["arch"])
+    return architecture, windows, Fit(**params["fit"])
+
+
+def compatible(spec):
+    """Expand newly introduced default options when reusing a completed earlier fit.
+
+    Incomplete trials also check source hashes before continuing training.
+    """
+    out = dict(spec)
+    for k, kind in (("windows", Windows), ("arch", Architecture), ("fit", Fit)):
+        if k in out:
+            out[k] = asdict(kind(**out[k]))
+    return out
+
+
+def bind_signals(root, spec, windows):
+    if windows.rhythm:
+        from .rhythm import build
+
+        spec["rhythm_source"] = digest(build(root) / "manifest.json")
 
 
 def run(root, config, method, seed):
@@ -197,13 +214,14 @@ def run_neural(root, config, method, seed, dest):
         variant=config["name"],
         version=VERSION,
     )
+    bind_signals(root, identity, windows)
     settings = dest / "settings.json"
     result = dest / "result.json"
     best = dest / "best.pt"
     resume = dest / "resume.pt"
     if settings.exists():
         old = read_json(settings)
-        if old["spec"] != identity:
+        if compatible(old["spec"]) != identity:
             raise RuntimeError("Trial collision. Choose a new name")
         if result.exists():
             saved = read_json(result)

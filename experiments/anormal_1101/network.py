@@ -13,6 +13,7 @@ from research.data import F as OBS
 
 from .common import PEOPLE
 from .features import COL, D
+from .rhythm import DIM as RHYTHM_DIM
 
 NEURAL = ("single", "shared", "independent")
 MODES = (*NEURAL, "weekday")
@@ -29,6 +30,7 @@ class Architecture:
     forget: float = 1.0
     omit: int = -1
     carry: bool = True
+    rhythm: bool = False
 
     @property
     def hidden(self):
@@ -86,12 +88,19 @@ class MultiRate(nn.Module):
         self.reconstruct = nn.Linear(64, OBS)
         self.forecast = nn.Linear(64, OBS)
 
-    def encode(self, x, person, phase):
+        if cfg.rhythm:
+            self.signal_projection = nn.Linear(RHYTHM_DIM, cfg.projection, bias=False)
+
+    def encode(self, x, person, phase, signals=None):
         context = self.person(person) + self.phase(phase)
         projected = [
             self.project(series) + (context + self.resolution[k]).unsqueeze(1)
             for k, series in enumerate(x)
         ]
+        if self.cfg.rhythm:
+            if signals is None or len(signals) != 3:
+                raise ValueError("Expected signals from all three observation windows")
+            projected = [z + self.signal_projection(values) for z, values in zip(projected, signals)]
         if self.cfg.method == "single":
             # Chronologically within each scale, coarse to fine. One state is propagated
             # across boundaries. All three boundary readouts remain available to fusion.
@@ -118,7 +127,7 @@ class MultiRate(nn.Module):
         return stream(seq)[0][:, -1]
 
     def forward(self, batch):
-        taps = self.encode(batch["x"], batch["person"], batch["phase"])
+        taps = self.encode(batch["x"], batch["person"], batch["phase"], batch.get("signals"))
         flat = taps.flatten(1)
         z = self.mix(flat)
         groups = batch["history"].reshape(-1, 2, 4, 10)
@@ -159,6 +168,8 @@ class MultiRate(nn.Module):
         steps = sum(strides)
         # Matrix multiplications in the encoder, excluding bias and elementwise ops.
         macs = steps * cfg.projection * OBS + 6 * cfg.projection
+        if cfg.rhythm:
+            macs += steps * cfg.projection * RHYTHM_DIM
         macs += 4 * hidden * (cfg.projection + hidden) * (steps if cfg.carry else 3)
         macs += 3 * hidden * cfg.readout
         return dict(

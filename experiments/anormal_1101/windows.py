@@ -44,6 +44,7 @@ class Windows:
     residual: bool = False
     text: bool = True
     history: bool = True
+    rhythm: bool = False
 
     def offsets(self):
         daily = np.arange(self.days - 1, -1, -1, dtype=np.int32) * 24
@@ -110,6 +111,18 @@ class WindowBank:
                 if self.pad:
                     source = source[:, -(self.pad + HOURS[part]) :]
             self.source[k] = source
+        self.rhythm = {}
+        if windows.rhythm:
+            from .rhythm import build, directory
+
+            here = build(root, part, condition)
+            self.rhythm["micro"] = _open(here, "micro")
+            for k in ("hour", "day"):
+                channel = _open(here, k)
+                if self.pad:
+                    past = _open(directory(root), k)
+                    channel = np.concatenate([past[:, -self.pad :], channel], axis=1)
+                self.rhythm[k] = channel
         self.phase = _open(path, "phase")
         self.condition_mask = _open(path, "stress")
 
@@ -119,12 +132,20 @@ class WindowBank:
         if (t < 0).any() or (t >= self.micro.shape[1]).any():
             raise IndexError("Input timestamps outside this partition")
         states = [self.micro[person, t]]
+        signals = []
+        if self.rhythm:
+            signals.append(self.rhythm["micro"][person, t].astype(np.float32))
         for k, lag in (("hour", self.offset_h), ("day", self.offset_d)):
             times = (t + self.pad)[:, None] - lag
             strip = self.source[k][person[:, None], np.maximum(0, times)]
             if times.min() < 0:
                 strip[times < 0] = 0
             states.append(strip)
+            if self.rhythm:
+                view = self.rhythm[k][person[:, None], np.maximum(0, times)].astype(np.float32)
+                if times.min() < 0:
+                    view[times < 0] = 0
+                signals.append(view)
         if not self.windows.text:
             for view in states:
                 view[..., -TEXT_DIM:] = 0
@@ -137,7 +158,10 @@ class WindowBank:
         phase = self.phase[t]
         if not self.windows.annual:
             phase.fill(0)
-        return dict(x=tuple(states), person=person, history=history, phase=phase)
+        result = dict(x=tuple(states), person=person, history=history, phase=phase)
+        if signals:
+            result["signals"] = tuple(signals)
+        return result
 
     def supervise(self, codes):
         """Reconstruction/next targets cannot cross the training boundary."""
@@ -148,6 +172,8 @@ class WindowBank:
         future = self.source["hour"][person, stop]
         mask = future[:, D : 2 * D] > 0
         mask[hour + 1 >= FIT_END] = False
+        if not self.windows.text:
+            mask[:, [COL["commit_chars"], COL["text_chars"]]] = False
         return future, mask
 
     def positions(self, part):

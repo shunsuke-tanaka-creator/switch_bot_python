@@ -26,7 +26,15 @@ from .common import (
 from .features import COL, D
 from .metrics import choose_thresholds, rows_to_fields, summarize
 from .prepare import features_dir
-from .trial import environment, materialize_config, save_predictions, seed_all
+from .trial import (
+    TRAINER_FILES,
+    bind_signals,
+    compatible,
+    environment,
+    materialize_config,
+    save_predictions,
+    seed_all,
+)
 from .windows import WindowBank, targets, unpack
 
 # Include context, timing, coverage and text. Keep identity axes separate.
@@ -148,6 +156,18 @@ def statistics_input(obs, profile, group, detail):
         for q, n in [(m, 7), (a, 12)]:
             u = q[:, -n:]
             parts.extend((np.abs(u).mean(1), np.abs(u).max(1), np.abs(u[:, -1] - u[:, 0])))
+    if "signals" in obs:
+        b, m, a = obs["signals"]
+        n = m.shape[-1] // 3
+        parts.append(m[:, -1])
+        # Mask-aware departures pooled over the same observational inputs.
+        for sequence, length in ((b, 12), (m, 6), (m, 24), (a, 7), (a, 14)):
+            v = sequence[:, -length:]
+            mass = v[..., -n:].sum(1)
+            z = v[..., :n].sum(1) / np.maximum(1, mass)
+            parts.extend((z, np.abs(z), mass / len(v[0])))
+            if detail > 1:
+                parts.append(v[..., n : 2 * n].max(1))
     return np.concatenate(parts, 1).astype(np.float32, copy=False)
 
 
@@ -238,11 +258,16 @@ def weekday_predict(state, bank, part, settings, *, codes=None, embeddings=False
     return rows_to_fields(rows, positions.shape), perf_counter() - start
 
 
+def options(config):
+    settings = dict(shrink=6.0, detail=1, prior=0.14, alpha=0.002, distance=0.065, max_iter=160)
+    settings.update(config.get("weekday", {}))
+    return settings
+
+
 def run_weekday(root, config, dest):
     seed_all(0)
     _, windows, fit = materialize_config(config, "weekday")
-    settings = dict(shrink=6.0, detail=1, prior=0.14, alpha=0.002, distance=0.065, max_iter=160)
-    settings.update(config.get("weekday", {}))
+    settings = options(config)
     spec = dict(
         variant=config["name"],
         settings=settings,
@@ -252,17 +277,21 @@ def run_weekday(root, config, dest):
         version=VERSION,
         pos_power=fit.pos_power,
     )
+    bind_signals(root, spec, windows)
     result, model = dest / "result.json", dest / "statistics.npz"
     if result.exists():
         cached = read_json(result)
-        if digest(model) != cached["sha256"] or read_json(dest / "settings.json")["spec"] != spec:
+        if (
+            digest(model) != cached["sha256"]
+            or compatible(read_json(dest / "settings.json")["spec"]) != spec
+        ):
             raise ValueError("Conflicting completed statistical run")
         return cached
     info = dict(
         spec=spec,
         environment=environment(),
         start=utc(),
-        code=source_digest(("weekday.py", "trial.py", "windows.py", "metrics.py")),
+        code=source_digest(("weekday.py", *TRAINER_FILES)),
     )
     if (dest / "settings.json").exists():
         prev = read_json(dest / "settings.json")

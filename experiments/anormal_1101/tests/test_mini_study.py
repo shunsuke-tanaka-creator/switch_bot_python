@@ -151,3 +151,44 @@ def test_balanced_sweep_uses_statistic_once(tmp_path):
     cells = list(grid([config], MODES, [37, 73, 127]))
     assert len(cells) == 10
     assert [v[-1] for v in cells if v[-2] == "weekday"] == [0]
+
+
+@pytest.mark.parametrize("method", MODES)
+def test_new_derived_signals_train_on_only_the_same_input(toy, monkeypatch, method):
+    from experiments.anormal_1101 import rhythm
+    from experiments.anormal_1101.features import COL, D
+
+    monkeypatch.setattr(rhythm, "FIT_END", FIT)
+    monkeypatch.setattr(rhythm, "DEV_END", DEV)
+    normalizer = np.zeros((len(PEOPLE), 3, 2, D), np.float32)
+    normalizer[:, :, 1] = 1
+    np.save(features_dir(toy) / "stats.npy", normalizer)
+    config = {
+        "name": "signals",
+        "fit": {"epochs": 1, "batch": 128},
+        "arch": {"fusion": "gated"},
+        "windows": {"hours": 7, "days": 4, "rhythm": True, "text": False, "history": False},
+        "weekday": {"alpha": 0.2},
+    }
+    seed = 0 if method == "weekday" else 37
+    summary = trial.run(toy, config, method, seed)
+    assert trial.run(toy, config, method, seed)["sha256"] == summary["sha256"]
+    folder = trial.experiment_folder(toy, config["name"], method, seed)
+    engine = Engine(folder)
+    bank = WindowBank(toy, engine.windows)
+    codes = bank.positions("train")[0, :9]
+    batch = bank.input(codes)
+    assert [v.shape for v in batch["signals"]] == [(9, k, rhythm.DIM) for k in (12, 7, 4)]
+    assert not batch["signals"][2][0, 0].any()
+    assert all(np.isfinite(x).all() for x in batch["signals"])
+    assert all(not x[:, :, 2 * D :].any() for x in batch["x"])
+    assert not bank.supervise(codes)[1][:, [COL["commit_chars"], COL["text_chars"]]].any()
+    assert not batch["history"].reshape(-1, 10)[:, 5:].any()
+    scored, _ = engine.predict(bank, "dev")
+    np.testing.assert_array_equal(scored["prob"], np.load(folder / "dev.npz")["prob"])
+    rhythm.verify(toy)
+    # Changing the normalizer cache after fitting must fail before adjudication.
+    with (rhythm.directory(toy) / "micro_stats.npy").open("ab") as f:
+        f.write(b"error")
+    with pytest.raises(ValueError, match="Corrupt"):
+        rhythm.verify(toy)
