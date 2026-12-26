@@ -44,6 +44,18 @@ def test_end_to_end_reporting_on_unrelated_toy_arrays(tmp_path, monkeypatch):
     rng = np.random.default_rng(46463)
     truth = np.zeros((len(people), n, 3), bool)
     for person, pid in enumerate(people):
+        for period in ("2031", "2032", *FINALS):
+            folder = corpus(tmp_path, pid, period)
+            folder.mkdir(parents=True, exist_ok=True)
+            np.savez(
+                folder / "stream.npz",
+                session_bin=np.array([5, 12]),
+                end_offset=np.array([45, 45]),
+                receipt_lag=np.array([18, 8]),
+                text=np.array(
+                    ["明日の昼について", "発表の準備をします" if period in FINALS else "待ち合わせ場所"]
+                ),
+            )
         ledger = []
         family = np.full((n, 3), -1)
         for k, (a, b) in enumerate([(0, 2), (10, 18), (120, 480)]):

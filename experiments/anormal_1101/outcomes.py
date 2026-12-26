@@ -14,6 +14,8 @@ from .common import CLOCK, FINALS, HOURS, PEOPLE, PROFILES, corpus, load_npz, re
 from .metrics import confusions, statistics
 from .prepare import features_dir
 from .scenario import BEHAVIORS, MOVING, PLACES, SLEEP, identity
+from .wording import NAMES
+from .wording import labels as wording_labels
 
 
 def fraction(a, b):
@@ -177,6 +179,7 @@ def side_information(root, part, catalog):
         q = load_npz(folder / "answers.npz")
         for n in np.flatnonzero((q["kind"] == 5) & (q["received_s"] >= 0)):
             weather[i, q["hour"][n]] = CLASSES.index(q["choice"][n])
+    meta["wording"] = wording_labels(root, part, PEOPLE)
     return Audit(
         episodes, np.array(change), latent, weather, {key: np.stack(obs) for key, obs in meta.items()}
     )
@@ -243,6 +246,9 @@ def groups(root, part, condition, audit):
         ("all_channels_available", np.min(coverage, axis=-1) > 0),
     ]:
         yield "visibility", name, mask
+    if condition == "observed":
+        for k, label in enumerate(NAMES):
+            yield "wording", label, meta["wording"] == k
     if condition != "observed":
         yield "stress", "directly_targeted", stress
         yield "stress", "other_hours", ~stress
