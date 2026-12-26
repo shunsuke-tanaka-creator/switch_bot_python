@@ -1,0 +1,45 @@
+{
+  "name": "r10",
+  "arch": {
+    "width": 32,
+    "projection": 40,
+    "readout": 32,
+    "fusion": "concat",
+    "dropout": 0.23,
+    "forget": 1,
+    "carry": true,
+    "locked_dropout": 0.3,
+    "day_dropout": 0.6,
+    "tapered": true
+  },
+  "windows": {
+    "hours": 24,
+    "days": 28,
+    "annual": false,
+    "residual": false,
+    "text": true,
+    "history": true,
+    "rhythm": true,
+    "pooled": true
+  },
+  "fit": {
+    "epochs": 12,
+    "batch": 256,
+    "lr": 0.002,
+    "weight_decay": 0.03,
+    "auxiliary": 0.16,
+    "ssl": 0.025,
+    "masking": 0.2,
+    "focal": 0,
+    "pos_power": 0.55,
+    "clip": 1
+  },
+  "weekday": {
+    "alpha": 0.006,
+    "shrink": 18,
+    "detail": 1,
+    "prior": 0.14,
+    "distance": 0.065,
+    "max_iter": 160
+  }
+}

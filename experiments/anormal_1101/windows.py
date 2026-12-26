@@ -45,6 +45,11 @@ class Windows:
     text: bool = True
     history: bool = True
     rhythm: bool = False
+    pooled: bool = False
+
+    def __post_init__(self):
+        if self.hours < 1 or self.days < 1 or (self.pooled and not self.rhythm):
+            raise ValueError("Positive window sizes and available rhythm summaries are required")
 
     def offsets(self):
         daily = np.arange(self.days - 1, -1, -1, dtype=np.int32) * 24
@@ -123,6 +128,14 @@ class WindowBank:
                     past = _open(directory(root), k)
                     channel = np.concatenate([past[:, -self.pad :], channel], axis=1)
                 self.rhythm[k] = channel
+            if windows.pooled:
+                h = self.rhythm["hour"]
+                # Extra observations before the oldest possible daily window are
+                # needed at the first 23 clocks of the new partition.
+                if self.pad:
+                    extra = _open(directory(root), "hour")[:, -self.pad - 23 : -self.pad]
+                    h = np.concatenate([extra, h], axis=1)
+                self.rhythm["day"] = pooled_innovations(h)[:, -self.rhythm["hour"].shape[1] :]
         self.phase = _open(path, "phase")
         self.condition_mask = _open(path, "stress")
 
@@ -180,6 +193,34 @@ class WindowBank:
         if (self.base and part != self.part) or (not self.base and part in FINALS):
             raise ValueError("Invalid split")
         return ids_for(part)
+
+
+def pooled_innovations(signals):
+    """Rolling daily sums of signed hourly departures from matched personal baselines.
+
+    Unit-variance independent deviations would have unit variance after division
+    by sqrt(n). This is a feature transform, not a normality or independence
+    assumption for inference. Magnitudes saturate to limit isolated shocks.
+    """
+    n = signals.shape[-1] // 3
+    result = np.empty_like(signals)
+    for i, x in enumerate(signals):
+        end = np.arange(1, len(x) + 1)
+        start = np.maximum(end - 24, 0)
+
+        def accum(values):
+            total = np.zeros((len(values) + 1, n), np.float64)
+            np.cumsum(values, axis=0, dtype=np.float64, out=total[1:])
+            return total[end] - total[start]
+
+        valid = x[:, 2 * n :] > 0
+        count = accum(valid)
+        total = accum(np.where(valid, x[:, :n], 0))
+        z = np.clip(total / np.sqrt(count.clip(min=1)), -5, 5)
+        result[i, :, :n] = z
+        result[i, :, n : 2 * n] = np.abs(z)
+        result[i, :, 2 * n :] = count > 0
+    return result
 
 
 def deviation(x, daily):

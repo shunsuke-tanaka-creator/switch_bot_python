@@ -109,3 +109,24 @@ def test_no_text_or_hidden_truth_in_signal():
         new[..., [COL[k], COL[k] + D]] = 1
     new[..., 2 * D :] = 2.0
     np.testing.assert_allclose(measure(new, stats), measure(x, stats), equal_nan=True)
+
+
+def test_daily_innovations_cannot_see_across_the_clock_or_person():
+    from experiments.anormal_1101.windows import Windows, pooled_innovations
+
+    with pytest.raises(ValueError):
+        Windows(pooled=True)
+    x = np.zeros((2, 96, 6), np.float16)
+    x[0, 48, 0] = 3
+    x[0, 48, 4] = 1
+    x[0, 49, 0] = -1
+    x[0, 49, 4] = 1
+    x[0, :, 1] = 5  # Invalid channels must not contribute.
+    base = pooled_innovations(x)
+    assert not base[0, :48].any() and not base[1].any()
+    assert not base[:, :, 1].any()
+    np.testing.assert_allclose(base[0, 49], [np.sqrt(2), 0, np.sqrt(2), 0, 1, 0], atol=1e-3)
+    np.testing.assert_array_equal(base[0, 72], [-1, 0, 1, 0, 1, 0])
+    assert not base[0, 73:].any()
+    np.testing.assert_array_equal(pooled_innovations(x[:, :56]), base[:, :56])
+    np.testing.assert_array_equal(pooled_innovations(x[:, 56 - 23 :])[:, 23:], base[:, 56:])

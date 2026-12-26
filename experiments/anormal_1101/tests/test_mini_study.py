@@ -167,7 +167,14 @@ def test_new_derived_signals_train_on_only_the_same_input(toy, monkeypatch, meth
         "name": "signals",
         "fit": {"epochs": 1, "batch": 128},
         "arch": {"fusion": "gated"},
-        "windows": {"hours": 7, "days": 4, "rhythm": True, "text": False, "history": False},
+        "windows": {
+            "hours": 7,
+            "days": 4,
+            "rhythm": True,
+            "pooled": True,
+            "text": False,
+            "history": False,
+        },
         "weekday": {"alpha": 0.2},
     }
     seed = 0 if method == "weekday" else 37

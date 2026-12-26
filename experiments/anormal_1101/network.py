@@ -34,6 +34,7 @@ class Architecture:
     locked_dropout: float = 0.0
     day_dropout: float | None = None
     tapered: bool = False
+    raw_day_weight: float = 1.0
 
     @property
     def hidden(self):
@@ -67,6 +68,8 @@ class MultiRate(nn.Module):
             raise ValueError("The locked dropout probability must be in [0, 1)")
         if cfg.day_dropout is not None and not 0 <= cfg.day_dropout < 1:
             raise ValueError("The daily dropout probability must be in [0, 1)")
+        if not 0 < cfg.raw_day_weight <= 1 or (cfg.raw_day_weight != 1 and not cfg.rhythm):
+            raise ValueError("Day reweighting needs both original and derived signals")
         self.cfg = cfg
         counts = torch.as_tensor(day_counts, dtype=torch.int64)
         self.register_buffer("day_counts", counts)
@@ -137,6 +140,8 @@ class MultiRate(nn.Module):
         if self.cfg.rhythm:
             if signals is None or len(signals) != 3:
                 raise ValueError("Expected signals from all three observation windows")
+            if self.cfg.raw_day_weight != 1.0:
+                projected[2] = projected[2] * self.cfg.raw_day_weight
             projected = [z + self.signal_projection(values) for z, values in zip(projected, signals)]
         if self.cfg.locked_dropout or self.cfg.day_dropout:
             projected = [self._mask_series(series, k) for k, series in enumerate(projected)]
