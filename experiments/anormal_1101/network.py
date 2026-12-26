@@ -32,6 +32,8 @@ class Architecture:
     carry: bool = True
     rhythm: bool = False
     locked_dropout: float = 0.0
+    day_dropout: float | None = None
+    tapered: bool = False
 
     @property
     def hidden(self):
@@ -43,7 +45,17 @@ class Architecture:
             return n * 4 * hidden * (hidden + self.projection + 2) + hidden * self.readout
 
         target = size(self.width, 3)
-        return min(range(8, 8 * self.width + 1, 4), key=lambda h: abs(target - size(h, 1)))
+        count = 3 if self.tapered else 1
+        return min(
+            range(8, 8 * self.width + 1, 4),
+            key=lambda h: abs(target - size(h, 1) - (count - 1) * h * self.readout),
+        )
+
+    @property
+    def widths(self):
+        if self.tapered and self.method == "independent":
+            return tuple(max(4, round(self.width * r)) for r in (1.25, 1.125, 0.375))
+        return (self.hidden,) * 3
 
 
 class MultiRate(nn.Module):
@@ -53,6 +65,8 @@ class MultiRate(nn.Module):
             raise ValueError("Invalid architecture")
         if not 0 <= cfg.locked_dropout < 1:
             raise ValueError("The locked dropout probability must be in [0, 1)")
+        if cfg.day_dropout is not None and not 0 <= cfg.day_dropout < 1:
+            raise ValueError("The daily dropout probability must be in [0, 1)")
         self.cfg = cfg
         counts = torch.as_tensor(day_counts, dtype=torch.int64)
         self.register_buffer("day_counts", counts)
@@ -63,17 +77,19 @@ class MultiRate(nn.Module):
         self.resolution = nn.Parameter(torch.empty(3, width))
         nn.init.normal_(self.resolution, std=0.1)
         nn.init.normal_(self.person.weight, std=0.1)
-        self.streams = nn.ModuleList(
-            [
-                nn.LSTM(width, hidden, batch_first=True)
-                for _ in range(3 if cfg.method == "independent" else 1)
-            ]
-        )
+        sizes = cfg.widths if cfg.method == "independent" else (hidden,)
+        self.streams = nn.ModuleList([nn.LSTM(width, n, batch_first=True) for n in sizes])
         for cell in self.streams:
+            n = cell.hidden_size
             with torch.no_grad():
-                cell.bias_ih_l0[hidden : 2 * hidden].fill_(cfg.forget)
-                cell.bias_hh_l0[hidden : 2 * hidden].zero_()
-        self.tap = nn.Linear(hidden, readout)
+                cell.bias_ih_l0[n : 2 * n].fill_(cfg.forget)
+                cell.bias_hh_l0[n : 2 * n].zero_()
+        if cfg.tapered:
+            # A distinct post-recurrent projection for each resolution is also
+            # available to the single and the recurrent-weight-sharing controls.
+            self.projections = nn.ModuleList([nn.Linear(n, readout) for n in cfg.widths])
+        else:
+            self.tap = nn.Linear(hidden, readout)
         self.mix = nn.Sequential(nn.Linear(readout * 3, 64), nn.SiLU(), nn.Dropout(cfg.dropout))
         if cfg.fusion in {"gated", "local"}:
             self.gates = nn.Linear(readout * 3, 9)
@@ -94,10 +110,12 @@ class MultiRate(nn.Module):
         if cfg.rhythm:
             self.signal_projection = nn.Linear(RHYTHM_DIM, cfg.projection, bias=False)
 
-    def _mask_series(self, series):
+    def _mask_series(self, series, level=0):
         # One mask per example and stream, shared over time. Per-step
         # resampling can manufacture an apparent short-lived change.
         p = self.cfg.locked_dropout
+        if level == 2 and self.cfg.day_dropout is not None:
+            p = self.cfg.day_dropout
         if self.training and p:
             mask = F.dropout(torch.ones_like(series[:, :1]), p, training=True)
             return series * mask
@@ -120,8 +138,8 @@ class MultiRate(nn.Module):
             if signals is None or len(signals) != 3:
                 raise ValueError("Expected signals from all three observation windows")
             projected = [z + self.signal_projection(values) for z, values in zip(projected, signals)]
-        if self.cfg.locked_dropout:
-            projected = [self._mask_series(series) for series in projected]
+        if self.cfg.locked_dropout or self.cfg.day_dropout:
+            projected = [self._mask_series(series, k) for k, series in enumerate(projected)]
         if self.cfg.method == "single":
             # Chronologically within each scale, coarse to fine. One state is propagated
             # across boundaries. All three boundary readouts remain available to fusion.
@@ -134,7 +152,10 @@ class MultiRate(nn.Module):
             values = [self._last(self.streams[0], seq) for seq in projected]
         else:
             values = [self._last(module, seq) for module, seq in zip(self.streams, projected)]
-        taps = torch.tanh(self.tap(torch.stack(values, 1)))
+        if self.cfg.tapered:
+            taps = torch.tanh(torch.stack([f(z) for f, z in zip(self.projections, values)], 1))
+        else:
+            taps = torch.tanh(self.tap(torch.stack(values, 1)))
         if self.cfg.omit >= 0:
             if self.cfg.method == "single":
                 raise ValueError("The single state cannot be ablated by dropping a readout")
@@ -197,15 +218,16 @@ class MultiRate(nn.Module):
         macs = steps * cfg.projection * OBS + 6 * cfg.projection
         if cfg.rhythm:
             macs += steps * cfg.projection * RHYTHM_DIM
-        macs += 4 * hidden * (cfg.projection + hidden) * (steps if cfg.carry else 3)
-        macs += 3 * hidden * cfg.readout
+        for n, length in zip(cfg.widths, strides):
+            count = length if cfg.carry or cfg.method == "single" else 1
+            macs += 4 * n * (cfg.projection + n) * count + n * cfg.readout
         return dict(
             parameters=sum(p.numel() for p in self.parameters() if p.requires_grad),
             recurrent=sum(p.numel() for p in self.streams.parameters()),
             encoder_mac=macs,
             steps=strides,
             settings=asdict(cfg),
-            hidden=hidden,
+            hidden=hidden if len(set(cfg.widths)) == 1 else list(cfg.widths),
         )
 
 

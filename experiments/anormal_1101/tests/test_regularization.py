@@ -69,3 +69,36 @@ def test_equal_input_shapes_and_parameter_budget(name):
         dims.append(estimator(arch).describe(w.steps)["parameters"])
     assert max(dims) / min(dims) < 1.05
     assert len(set(windows)) == 1 and windows[0].rhythm
+
+
+def test_day_mask_does_not_apply_to_other_resolutions():
+    seed_all(37)
+    cfg = Architecture("single", locked_dropout=0, day_dropout=0.6)
+    model = estimator(cfg)
+    series = torch.ones(30, 5, 40)
+    for k in (0, 1):
+        assert torch.equal(series, model._mask_series(series, k))
+    masked = model._mask_series(series, 2)
+    assert not torch.equal(masked, series)
+    assert torch.equal(masked, masked[:, :1].expand_as(masked))
+    assert torch.equal(model.eval()._mask_series(series, 2), series)
+
+
+def test_longer_clock_has_smaller_state_but_controls_get_equivalent_budget():
+    seed_all(73)
+    params = []
+    for method in NEURAL:
+        cfg, win, _ = materialize_config(read_json(recipe_file("r09")), method)
+        net = estimator(cfg)
+        dims = cfg.widths
+        assert dims == ((40, 36, 12) if method == "independent" else (60, 60, 60))
+        assert [s.hidden_size for s in net.streams] == (
+            list(dims) if method == "independent" else [dims[0]]
+        )
+        assert [layer.in_features for layer in net.projections] == list(dims)
+        params.append(net.describe(win.steps)["parameters"])
+        vals = net(observations(win))
+        (vals["logits"].mean() + vals["ema"].mean()).backward()
+        assert all(s.weight_hh_l0.grad.abs().sum() > 0 for s in net.streams)
+        assert all(layer.weight.grad.abs().sum() > 0 for layer in net.projections)
+    assert max(params) / min(params) < 1.05
