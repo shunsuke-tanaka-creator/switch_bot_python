@@ -38,6 +38,7 @@ FIXED = (
     "inference.py",
     "metrics.py",
     "scoring.py",
+    "outcomes.py",
     "uncertainty.py",
 )
 
