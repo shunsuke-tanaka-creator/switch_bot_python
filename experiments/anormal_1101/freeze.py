@@ -44,6 +44,7 @@ FIXED = (
     "inference.py",
     "metrics.py",
     "scoring.py",
+    "ledger.py",
     "outcomes.py",
     "uncertainty.py",
 )
@@ -150,6 +151,10 @@ def seal(root, plan):
     if any((root / base / VERSION / name).exists() for name in FINALS for base in ("features", "corpus")):
         raise RuntimeError("A final branch already exists before selecting the models")
     winners, ranking, ratio = choices(root, plan["eligible"])
+    from .ledger import audit_selection
+    from .sweep import collect
+
+    audit_selection(collect(root), plan, winners)
     if ratio > 1.05 and not plan.get("parameter_exception"):
         raise ValueError("The parameter match is outside the registered tolerance")
     work = official_jobs(winners, plan["ablations"])
