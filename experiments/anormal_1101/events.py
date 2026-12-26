@@ -178,6 +178,19 @@ def expand(pid, split, stream, questions=None, *, first_hour=0, hours=24):
                     )
                 )
                 rows[-1]["payload"]["kind"] = "context_label"
+            if k == 5:
+                rows.append(
+                    event(
+                        "research_event",
+                        f"mood{i}",
+                        ask + after,
+                        lag,
+                        occurred_at=stamp(ask),
+                        payload=dict(weather=key),
+                        provenance=VERSION,
+                    )
+                )
+                rows[-1]["payload"]["kind"] = "weather_mood"
     return sorted(rows, key=lambda r: r["at"])
 
 

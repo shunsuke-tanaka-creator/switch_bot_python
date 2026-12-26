@@ -10,7 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .answers import axis_catalog
+from research.weather_mood import CLASSES
+
+from .answers import AXES, KINDS, axis_catalog
 from .common import (
     FINALS,
     HOURS,
@@ -26,6 +28,7 @@ from .common import (
     write_json,
 )
 from .generate import GENERATOR, require_lock, source_digest
+from .messages import read_threads
 from .scenario import (
     BEHAVIORS,
     FAMILIES,
@@ -34,10 +37,11 @@ from .scenario import (
     PLACES,
     SLEEP,
     TRAVEL,
+    identity,
 )
 
 FORBIDDEN = re.compile(
-    r"anormal|abnormal|異常検[出知]|シナリオ番号|合成データ|[{}／｜<>]|https?://|[\r\n]|[、,]$", re.I
+    r"anormal|abnormal|異常検[出知]|シナリオ番号|合成データ|[{}／｜<>◯]|https?://|[\r\n]|[、,]$", re.I
 )
 
 
@@ -103,7 +107,7 @@ def inspect_shard(root, pid, split, random):
     )
     cal = s["calendar"]
     require(
-        cal.shape == (days, 3, 2)
+        cal.shape == (days, 4, 2)
         and np.all(
             ((cal[:, :, 0] < cal[:, :, 1]) & (cal[:, :, 0] >= 0) & (cal[:, :, 1] <= 24))
             | (cal == -1).all(2)
@@ -124,7 +128,7 @@ def inspect_shard(root, pid, split, random):
     )
     require(not ((m[:, 0] == 0) & (m[:, 1] > 0)).any(), "Distance with no steps")
     require((s["walk_bin"][np.isfinite(m[:, 4])] <= b[np.isfinite(m[:, 4])]).all(), "Future walking data")
-    earlier = s["end_offset"] >= s["receipt_lag"]
+    earlier = (b + 1) * 300 - s["end_offset"] + s["receipt_lag"] <= (b // 12 + 1) * 3600
     # Door observations at a boundary are available only if the sensor was reporting.
     crossings = np.flatnonzero(np.diff((t["place"] == HOME).astype(int)) != 0) + 1
     around = s["door"][crossings[:, None] * 12 + np.arange(2)]
@@ -136,17 +140,31 @@ def inspect_shard(root, pid, split, random):
         "Invalid response clock",
     )
     require((a["hour"] >= 0).all() and (a["hour"] < hours).all(), "Question clock")
-    require(np.bincount(a["hour"] // 24).max() <= 8, "Question budget")
+    require(np.bincount(a["hour"] // 24).max() <= 7, "Question budget")
     require(np.bincount(a["hour"][np.isin(a["kind"], [2, 3])] // 24).max() <= 1, "Identity budget")
     require(
         not a["scores"][~answered].any() and (a["scores"] <= 5).all() and (a["scores"] >= 0).all(),
         "Questionnaire range",
     )
-    for k, axis in enumerate(("place", "task")):
+    require(np.isin(a["kind"], np.arange(len(KINDS))).all(), "Unknown question")
+    ask = (a["hour"] + 1) * 3600 + a["shift"]
+    require((np.diff(ask) > 0).all(), "Unordered question")
+    last = (b + 1) * 300 - s["end_offset"] + s["receipt_lag"]
+    for shift in (-600, 0):
+        mask = a["shift"] == shift
+        eligible = last <= (b // 12 + 1) * 3600 + shift
+        require(np.isin(a["hour"][mask], b[eligible] // 12).all(), "No available keyboard session")
+    require(not a["scores"][a["kind"] >= 2].any(), "Separate self-report channels")
+    require(set(a["choice"][a["kind"] == 5]) <= set(CLASSES) | {""}, "Weather category")
+    require(not np.any((a["choice"] != "") & ~answered), "Answer without a reply")
+    for k, axis in enumerate(AXES):
         allowed = set(axis_catalog(pid, axis)) | {"", "unknown"}
         if axis == "place":
             allowed.add("moving")
         require(set(a["choice"][a["kind"] == k + 2]) <= allowed, "Cross-axis ID")
+        selected = (a["kind"] == k + 2) & answered & (a["choice"] != "unknown")
+        ids = [identity(pid, axis, j) for j in t[axis][a["hour"][selected]]]
+        require(np.array_equal(a["choice"][selected], ids), "Confirmed ID is inconsistent with the moment")
     expected = np.zeros((hours, 3), bool)
     families = np.full((hours, 3), -1)
     bounds = ((1, 3), (4, 12), (360, 624))
@@ -174,6 +192,27 @@ def inspect_shard(root, pid, split, random):
     words = s["text"][use].tolist()
     require(not any(FORBIDDEN.search(text) for text in words), "Broken text or cause in a message")
     require(all(re.search("[ぁ-ゖァ-ヶ一-龥々]", text) for text in words), "No Japanese")
+    require(len(np.unique(b[use] // 12)) == len(words), "Multiple unrelated commitments in an hour")
+    pairs = t["reply_pairs"]
+    require(
+        pairs.ndim == 2 and pairs.shape[1] == 2 and (pairs >= 0).all() and (pairs < len(words)).all(),
+        "Pair IDs",
+    )
+    require(len(np.unique(pairs)) == pairs.size, "Duplicated reply index")
+    pair_hours = (b[use] // 12)[pairs]
+    require(
+        np.all((pair_hours[:, 0] // 24) == (pair_hours[:, 1] // 24))
+        and np.all((np.diff(pair_hours, axis=1) > 0) & (np.diff(pair_hours, axis=1) <= 6)),
+        "Broken reply chronology",
+    )
+    nouns = {token for scenarios in read_threads().values() for line in scenarios for token in line[0]}
+    for left, right in pairs:
+        require(any(noun in words[left] and noun in words[right] for noun in nouns), "Disjoint thread")
+    for j, h in enumerate(b[use] // 12):
+        if "おはよ" in words[j] or "今朝は" in words[j]:
+            require(4 <= h % 24 <= 11, "Morning greeting out of hours")
+        if "おやすみ" in words[j]:
+            require(h % 24 >= 19, "Bedtime greeting before evening")
     subset = []
     # Stratify a review sample by activity in every subject-year.
     for task in range(1, len(BEHAVIORS)):
@@ -201,6 +240,7 @@ def inspect_shard(root, pid, split, random):
         bins=len(s["door"]),
         sessions=len(b),
         messages=len(words),
+        reply_pairs=len(pairs),
         unique=len(set(words)),
         keys=len(gaps),
         deletions=int(s["deletions"].sum()),
@@ -291,6 +331,7 @@ def run(root, finals=False):
                 "bins",
                 "sessions",
                 "messages",
+                "reply_pairs",
                 "keys",
                 "deletions",
                 "prompts",
@@ -333,6 +374,7 @@ def run(root, finals=False):
                 "days",
                 "sessions",
                 "messages",
+                "reply_pairs",
                 "unique",
                 "duplicate_fraction",
                 "within_year_unique",

@@ -1,0 +1,241 @@
+"""Time-scale sharing is the experimental factor. Output spaces are shared across tasks, not IDs."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from research.data import TEXT_DIM
+from research.data import F as OBS
+
+from .common import PEOPLE
+from .features import COL, D
+
+NEURAL = ("single", "shared", "independent")
+MODES = (*NEURAL, "weekday")
+
+
+@dataclass(frozen=True)
+class Architecture:
+    method: str
+    width: int = 32
+    projection: int = 40
+    readout: int = 32
+    fusion: str = "concat"
+    dropout: float = 0.11
+    forget: float = 1.0
+    omit: int = -1
+    carry: bool = True
+
+    @property
+    def hidden(self):
+        # Match recurrent + tap weights. The rest of the model has identical dimensions.
+        if self.method == "independent":
+            return self.width
+
+        def size(hidden, n):
+            return n * 4 * hidden * (hidden + self.projection + 2) + hidden * self.readout
+
+        target = size(self.width, 3)
+        return min(range(8, 8 * self.width + 1, 4), key=lambda h: abs(target - size(h, 1)))
+
+
+class MultiRate(nn.Module):
+    def __init__(self, cfg: Architecture, day_counts):
+        super().__init__()
+        if cfg.method not in NEURAL or cfg.fusion not in {"concat", "gated"}:
+            raise ValueError("Invalid architecture")
+        self.cfg = cfg
+        counts = torch.as_tensor(day_counts, dtype=torch.int64)
+        self.register_buffer("day_counts", counts)
+        width, hidden, readout = cfg.projection, cfg.hidden, cfg.readout
+        self.project = nn.Linear(OBS, width)
+        self.person = nn.Embedding(len(PEOPLE), width)
+        self.phase = nn.Linear(6, width, bias=False)
+        self.resolution = nn.Parameter(torch.empty(3, width))
+        nn.init.normal_(self.resolution, std=0.1)
+        nn.init.normal_(self.person.weight, std=0.1)
+        self.streams = nn.ModuleList(
+            [
+                nn.LSTM(width, hidden, batch_first=True)
+                for _ in range(3 if cfg.method == "independent" else 1)
+            ]
+        )
+        for cell in self.streams:
+            with torch.no_grad():
+                cell.bias_ih_l0[hidden : 2 * hidden].fill_(cfg.forget)
+                cell.bias_hh_l0[hidden : 2 * hidden].zero_()
+        self.tap = nn.Linear(hidden, readout)
+        self.mix = nn.Sequential(nn.Linear(readout * 3, 64), nn.SiLU(), nn.Dropout(cfg.dropout))
+        if cfg.fusion == "gated":
+            self.gates = nn.Linear(readout * 3, 9)
+            with torch.no_grad():
+                self.gates.bias.copy_(torch.eye(3).flatten() * 1.5)
+            self.specialists = nn.Parameter(torch.randn(3, readout) * 0.15)
+        self.detect = nn.Linear(64, 3)
+        self.place, self.behavior = nn.Linear(64, 32), nn.Linear(64, 32)
+        # Proxies exist only for IDs discovered in training answers. Place and Task
+        # have no shared prototype or common numbering even at the same location.
+        self.proxies = nn.Parameter(torch.randn(len(PEOPLE), 2, counts.size(-1), 32) * 0.1)
+        self.condition = nn.Linear(40, 64, bias=False)
+        self.current = nn.Linear(64, 5)
+        self.daily = nn.Linear(64, 5)
+        self.reconstruct = nn.Linear(64, OBS)
+        self.forecast = nn.Linear(64, OBS)
+
+    def encode(self, x, person, phase):
+        context = self.person(person) + self.phase(phase)
+        projected = [
+            self.project(series) + (context + self.resolution[k]).unsqueeze(1)
+            for k, series in enumerate(x)
+        ]
+        if self.cfg.method == "single":
+            # Chronologically within each scale, coarse to fine. One state is propagated
+            # across boundaries. All three boundary readouts remain available to fusion.
+            series = torch.cat(projected[::-1], dim=1)
+            z = self.streams[0](series)[0]
+            lengths = [part.shape[1] for part in projected]
+            values = [z[:, -1], z[:, -lengths[0] - 1], z[:, lengths[2] - 1]]
+        elif self.cfg.method == "shared":
+            # Three zero-initialized state pairs. Only the recurrent parameters are tied.
+            values = [self._last(self.streams[0], seq) for seq in projected]
+        else:
+            values = [self._last(module, seq) for module, seq in zip(self.streams, projected)]
+        taps = torch.tanh(self.tap(torch.stack(values, 1)))
+        if self.cfg.omit >= 0:
+            if self.cfg.method == "single":
+                raise ValueError("The single state cannot be ablated by dropping a readout")
+            active = torch.arange(3, device=taps.device) != self.cfg.omit
+            taps = taps * active[None, :, None]
+        return taps
+
+    def _last(self, stream, seq):
+        if not self.cfg.carry:
+            seq = seq[:, -1:]
+        return stream(seq)[0][:, -1]
+
+    def forward(self, batch):
+        taps = self.encode(batch["x"], batch["person"], batch["phase"])
+        flat = taps.flatten(1)
+        z = self.mix(flat)
+        groups = batch["history"].reshape(-1, 2, 4, 10)
+        known = groups[..., 5:]
+        centered = torch.cat([(groups[..., :5] - 3) * known, known], -1).flatten(2)
+        context = self.condition(centered)
+        logits = self.detect(z + context.mean(1))
+        if self.cfg.fusion == "gated":
+            weight = torch.softmax(self.gates(flat).view(-1, 3, 3), -1)
+            logits = logits + ((weight @ taps) * self.specialists).sum(-1)
+        place = F.normalize(torch.tanh(self.place(z)), dim=1)
+        behavior = F.normalize(torch.tanh(self.behavior(z)), dim=1)
+        units = torch.stack([place, behavior], 1)
+        person = batch["person"]
+        prototypes = F.normalize(self.proxies, dim=-1)
+        sims = (prototypes[person] * units[:, :, None]).sum(-1)
+        sims = sims.masked_fill(self.day_counts[person] < 1, -2.0)
+        h = z[:, None] + context
+        residual = torch.stack([self.current(h[:, 0]), self.daily(h[:, 1])], 1)
+        mean = groups[:, :, 0, :5].clamp(1.1, 4.9)
+        ema = 1 + 4 * torch.sigmoid(residual + torch.logit((mean - 1) / 4))
+        return dict(
+            place=place,
+            behavior=behavior,
+            current=ema[:, 0],
+            daily=ema[:, 1],
+            next=self.forecast(units.flatten(1)),
+            reconstruction=self.reconstruct(z),
+            logits=logits,
+            similarity=sims,
+            ema=ema,
+            representation=z,
+        )
+
+    def describe(self, strides):
+        cfg = self.cfg
+        hidden = cfg.hidden
+        steps = sum(strides)
+        # Matrix multiplications in the encoder, excluding bias and elementwise ops.
+        macs = steps * cfg.projection * OBS + 6 * cfg.projection
+        macs += 4 * hidden * (cfg.projection + hidden) * (steps if cfg.carry else 3)
+        macs += 3 * hidden * cfg.readout
+        return dict(
+            parameters=sum(p.numel() for p in self.parameters() if p.requires_grad),
+            recurrent=sum(p.numel() for p in self.streams.parameters()),
+            encoder_mac=macs,
+            steps=strides,
+            settings=asdict(cfg),
+            hidden=hidden,
+        )
+
+
+def torch_batch(values):
+    return {
+        key: tuple(map(torch.from_numpy, x)) if isinstance(x, tuple) else torch.from_numpy(x)
+        for key, x in values.items()
+    }
+
+
+def mask_current(batch, prob):
+    """Mask measurements, their presence flags and text jointly. Return original target and mask."""
+    micro = batch["x"][0]
+    last = micro[:, -1].clone()
+    choose = torch.rand(len(last), D, device=last.device) < prob
+    ignore = [
+        COL[name]
+        for name in (
+            "hour_sin",
+            "hour_cos",
+            "weekday_sin",
+            "weekday_cos",
+            "elapsed",
+            "heartbeat_age",
+            "collection_enabled",
+        )
+    ]
+    choose[:, ignore] = False
+    choose &= last[:, D : 2 * D].bool()
+    text = choose[:, COL["text_chars"], None].expand(-1, TEXT_DIM)
+    mask = torch.cat([choose, torch.zeros_like(choose), text], 1)
+    micro[:, -1].masked_fill_(torch.cat([choose, choose, text], 1), 0)
+    return last, mask
+
+
+def masked_average(value, mask):
+    return (value * mask).sum() / mask.sum().clamp_min(1)
+
+
+def losses(output, y, weights, *, focal=0.0, aux=0.15, ssl=0.025, reconstruction=None):
+    logits = output["logits"]
+    truth = y["y"].float()
+    point = F.binary_cross_entropy_with_logits(logits, truth, reduction="none", pos_weight=weights)
+    if focal > 0:
+        point = point * (truth - logits.sigmoid()).abs().pow(focal)
+    alert = point.mean()
+    mask = y["ema"] > 0
+    ema = masked_average(F.smooth_l1_loss(output["ema"], y["ema"], reduction="none"), mask)
+    labels = y["ids"].long()
+    sims = output["similarity"].flatten(0, 1)
+    pair = F.cross_entropy(10 * sims, labels.clamp_min(0).flatten(), reduction="none")
+    identity = masked_average(pair, (labels >= 0).flatten())
+    value = alert + aux * (ema + 0.32 * identity)
+    extra = alert.new_zeros(())
+    if ssl and reconstruction is not None:
+        target, selected = reconstruction
+        values = y["future_mask"]
+        next_mask = torch.cat(
+            [values, torch.zeros_like(values), values[:, COL["text_chars"], None].expand(-1, TEXT_DIM)], 1
+        )
+        extra = masked_average((output["next"] - y["future"]).square(), next_mask) + masked_average(
+            (output["reconstruction"] - target).square(), selected
+        )
+        value = value + ssl * extra
+    return value, torch.stack([alert, ema, identity, extra]).detach()
+
+
+def decisions(sims):
+    """Closed-set candidate for evaluation; display gates are evaluated separately."""
+    top, pos = torch.topk(sims, 2, dim=-1)
+    return pos[..., 0], top[..., 0], top[..., 0] - top[..., 1]

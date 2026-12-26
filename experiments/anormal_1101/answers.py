@@ -7,6 +7,7 @@ from datetime import date
 import numpy as np
 
 from research.data import SCALES
+from research.weather_mood import CLASSES
 
 from .common import BRANCH_YEAR, rng_for
 from .scenario import (
@@ -23,12 +24,12 @@ from .scenario import (
     identity,
 )
 
-KINDS = ("currentState", "nightReflection", "placeCheck", "taskCheck", "activityCheck")
+KINDS = ("currentState", "nightReflection", "placeCheck", "taskCheck", "activityCheck", "weatherMood")
 AXES = ("place", "task")
 
 
 def pending(person, split, session_bins, end_offset, receipt_lag):
-    """At most 6 prompts per day. Place and behavior alternate, at most one in total."""
+    """At most 7 synthetic prompts per day. Place and behavior alternate."""
     rng = rng_for(person.pid, split, 41)
     days = int((date(BRANCH_YEAR[split] + 1, 1, 1) - date(BRANCH_YEAR[split], 1, 1)).days)
     available = (session_bins + 1) * 300 - end_offset + receipt_lag
@@ -48,9 +49,12 @@ def pending(person, split, session_bins, end_offset, receipt_lag):
                 if np.any(available[i:j] <= stop):
                     yield day * 24 + h, 4, -600
             yield day * 24 + h, scope, 0
-        start = int(rng.integers(6, 21))
+        mood_hour = int(rng.choice([11, 12, 15, 16]))
+        if have[mood_hour]:
+            yield day * 24 + mood_hour, 5, 0
+        start = int(rng.integers(7, 21))
         for h in range(start, min(23, start + 4)):
-            if have[h] and h not in (9, 14, 18, 21):
+            if have[h] and h not in (9, 14, 18, 21, mood_hour):
                 yield day * 24 + h, 2 + (first + day) % 2, 0
                 break
 
@@ -76,7 +80,8 @@ def responses(person, split, sensor, *, task, place, factors):
     state = baseline + offsets + np.repeat(rng.normal(0, 0.32, (len(task) // 24, 5)), 24, axis=0)
     out = []
     for hour, kind, shift in sorted(
-        pending(person, split, sensor["session_bin"], sensor["end_offset"], sensor["receipt_lag"])
+        pending(person, split, sensor["session_bin"], sensor["end_offset"], sensor["receipt_lag"]),
+        key=lambda row: (row[0], row[2]),
     ):
         accepted = rng.random() < 0.81 - 0.12 * busy[hour] - 0.07 * (kind == 1)
         scores = np.zeros(5, np.int8)
@@ -98,6 +103,17 @@ def responses(person, split, sensor, *, task, place, factors):
                 choice = ACTIVITY[task[hour]]
                 if person.pattern == "study" and task[hour] == WORK:
                     choice = "study"
+            elif kind == 5:
+                # A separate four-way self-report, never a conversion of EMA scores.
+                z = np.array(
+                    [
+                        focus[hour] + 0.5 * leisure[hour],
+                        0.64,
+                        -0.5 - 0.75 * focus[hour],
+                        -0.96 + 0.40 * busy[hour] - 0.48 * focus[hour] + 0.25 * use[hour],
+                    ]
+                )
+                choice = CLASSES[int(np.argmax(z + rng.gumbel(size=4)))]
         rt = int(rng.integers(7, 63) if kind in (0, 1) else rng.integers(2, 15)) if accepted else -1
         lag = int(rng.integers(1, 31) if rng.random() < 0.93 else rng.integers(3900, 27 * 3600))
         out.append((hour, kind, shift, rt, lag + rt if accepted else -1, choice, scores))
@@ -107,7 +123,7 @@ def responses(person, split, sensor, *, task, place, factors):
 
 
 def causal_histories(rows, n_hours):
-    """Two 40-d histories as in research.data.Timeline.baseline, strict t and received < t."""
+    """Two 40-dimensional histories as in Timeline.baseline. Both times must precede t."""
     hour, kind = rows["hour"], rows["kind"]
     at = (hour + 1) * 3600 + rows["shift"]
     receipt = at + rows["received_s"]

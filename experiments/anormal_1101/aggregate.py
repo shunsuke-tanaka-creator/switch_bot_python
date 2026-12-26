@@ -93,7 +93,10 @@ def year_phase(origin: date, hours: int):
     result = []
     for part in (year, month):
         elapsed = (day - part.astype("datetime64[D]")).astype(float)
-        duration = ((part + 1).astype("datetime64[D]") - part.astype("datetime64[D]")).astype(float)
+        duration = (
+            (part + np.timedelta64(1, "Y" if part is year else "M")).astype("datetime64[D]")
+            - part.astype("datetime64[D]")
+        ).astype(float)
         phase = 2 * np.pi * elapsed / duration
         result.extend([np.sin(phase), np.cos(phase)])
         if part is year:

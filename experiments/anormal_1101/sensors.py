@@ -53,12 +53,16 @@ def _keyboard(person, split, task, place, drives, phone, month):
     bins = np.flatnonzero((rng.random(len(phone)) < np.repeat(rate, 12)) & phone)
     hrs = bins // 12
     n = len(bins)
-    text_draw = rng.random(n) < (0.41 + 0.07 * work[hrs] + 0.10 * (task[hrs] == 9))
+    text_draw = rng.random(n) < (0.37 + 0.06 * work[hrs] + 0.09 * (task[hrs] == 9))
     messages = []
+    previous = -1
     for i in range(n):
         h = int(hrs[i])
-        if text_draw[i]:
+        # One committed conversation per hour. A second app launch does not invent
+        # a different lunch, meeting or journey in the middle of the same episode.
+        if text_draw[i] and h != previous:
             messages.append(lang(int(task[h]), int(place[h]), h % 24, month[h // 24], h // 24))
+            previous = h
         else:
             messages.append("")
     chars = np.fromiter(map(len, messages), dtype=np.int16)
@@ -90,7 +94,7 @@ def _keyboard(person, split, task, place, drives, phone, month):
         interval_ms=np.rint(gaps).astype(np.int16),
         deletions=ndelete,
         text=np.array(messages),
-    )
+    ), np.array(lang.pairs, dtype=np.int32).reshape(-1, 2)
 
 
 def _activity(person, split, task, place, drives, phone_carried, screen, initial_charge):
@@ -169,7 +173,7 @@ def generate_stream(person, split, *, task, place, factors, month, calendar, ini
         contact[outage | _bursts(rng, days, 0.21, 6, 75) | (rng.random(n) < 0.059)] = -1
         stream[name] = contact
     stream["periodic_lag"] = np.stack([_lag(rng, n, 0.016) for _ in range(3)], axis=1)
-    data = _keyboard(person, split, task, place, factors, phone, month)
+    data, pairs = _keyboard(person, split, task, place, factors, phone, month)
     bins = data["session_bin"]
     screen = np.zeros(n, bool)
     screen[bins] = True
@@ -187,6 +191,7 @@ def generate_stream(person, split, *, task, place, factors, month, calendar, ini
     data["schedule_known"] = (rng.random(len(bins)) > 0.09) & ~_bursts(rng, days, 0.08, 12, 180)[bins]
     stream.update(data)
     audit = dict(
+        reply_pairs=pairs,
         outage=outage.reshape(-1, 12).sum(1).astype(np.int8),
         uncarried=uncarried,
         actual_steps=true_steps,

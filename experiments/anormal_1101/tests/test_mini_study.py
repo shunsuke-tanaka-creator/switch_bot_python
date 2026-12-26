@@ -1,0 +1,153 @@
+"""Exercise trial I/O, checkpoint recovery and the readout on toy noise only."""
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+from experiments.anormal_1101 import runtime, trial, windows
+from experiments.anormal_1101.common import PEOPLE, corpus, read_json, write_json
+from experiments.anormal_1101.network import MODES
+from experiments.anormal_1101.prepare import features_dir
+from experiments.anormal_1101.runtime import Engine
+from experiments.anormal_1101.sweep import collect, grid
+from experiments.anormal_1101.windows import WindowBank
+
+FIT, CAL, DEV = 112, 160, 208
+
+
+@pytest.fixture
+def toy(tmp_path, monkeypatch):
+    """The only registered inputs are the fake arrays below, never an actual final year."""
+    rng = np.random.default_rng(139)
+    for module in (runtime, windows):
+        for name, n in [("FIT_END", FIT), ("WARMUP", 8), ("CAL_END", CAL)]:
+            monkeypatch.setattr(module, name, n)
+    monkeypatch.setattr(windows, "RANGES", dict(train=(8, FIT), cal=(FIT, CAL), dev=(CAL, DEV)))
+    monkeypatch.setattr(windows, "PREFIX", ("2031", "2032", "2033"))
+    for k in ["2031", "2032"]:
+        monkeypatch.setitem(windows.HOURS, k, FIT // 2)
+    path = features_dir(tmp_path)
+    catalog = {
+        pid: {axis: {axis + "_a": 5, axis + "_b": 3} for axis in ["place", "task"]} for pid in PEOPLE
+    }
+    write_json(path / "catalog.json", catalog)
+    write_json(path / "manifest.json", dict(source="toy"))
+    for key, shape in [
+        ("micro", (12, 98)),
+        ("hour", (98,)),
+        ("day", (98,)),
+        ("history", (2, 40)),
+        ("visibility", (6,)),
+    ]:
+        z = rng.normal(size=(len(PEOPLE), DEV, *shape)).astype(np.float32)
+        if key == "history":
+            z.reshape(-1, 10)[:, :5] = 3
+            z.reshape(-1, 10)[:, 5:] = 0
+        else:
+            z[..., 33:66] = 1
+        np.save(path / (key + ".npy"), z)
+    np.save(path / "stress.npy", np.zeros((len(PEOPLE), DEV), bool))
+    fresh = np.ones((len(PEOPLE), DEV), bool)
+    fresh[:, CAL] = False
+    np.save(path / "fresh.npy", fresh)
+    np.save(path / "phase.npy", rng.random((DEV, 6)).astype(np.float32))
+    for pid in PEOPLE:
+        for split, n in [("2031", FIT // 2), ("2032", FIT // 2), ("2033", DEV - FIT)]:
+            folder = corpus(tmp_path, pid, split)
+            folder.mkdir(parents=True)
+            np.savez(folder / "truth.npz", y=rng.random((n, 3)) < [0.2, 0.3, 0.4])
+            k = np.arange(n) % 6
+            choices = np.where(
+                k == 2,
+                rng.choice(["place_a", "place_b"], n),
+                np.where(
+                    k == 3,
+                    rng.choice(["task_a", "task_b"], n),
+                    rng.choice(["happy", "normal", "sad", "angry"], n),
+                ),
+            )
+            np.savez(
+                folder / "answers.npz",
+                hour=np.arange(n),
+                kind=k,
+                shift=np.zeros(n, int),
+                received_s=np.full(n, 4),
+                choice=choices,
+                scores=rng.integers(1, 6, (n, 5)),
+            )
+    return tmp_path
+
+
+@pytest.mark.parametrize("method", MODES)
+def test_fit_and_read_back(toy, method):
+    config = {
+        "name": "smoke",
+        "fit": {"epochs": 1, "batch": 128},
+        "windows": {"hours": 8, "days": 3},
+        "weekday": {"alpha": 0.1},
+    }
+    seed = 0 if method == "weekday" else 37
+    summary = trial.run(toy, config, method, seed)
+    assert 0 <= summary["dev"]["macro"] <= 1
+    assert trial.run(toy, config, method, seed)["dev"] == summary["dev"]
+    assert collect(toy)[0]["sha256"] == summary["sha256"]
+    folder = trial.experiment_folder(toy, config["name"], method, seed)
+    engine = Engine(folder)
+    bank = WindowBank(toy, engine.windows)
+    profile = engine.fit_support(toy, bank)
+    assert set(profile) == set(PEOPLE)
+    for key in ("place", "behavior"):
+        assert profile[PEOPLE[0]]["maps"][key]["axis"] == key
+    point, _ = engine.point(bank, PEOPLE[0], CAL)
+    assert point["status"] == "observation_unknown"
+    point, _ = engine.point(bank, PEOPLE[0], CAL + 1)
+    assert point["status"] == "ready" and point["task"] == point["behavior"]
+    assert point["weather_mood"]["label"] in ("happy", "normal", "sad", "angry")
+    scored, _ = engine.predict(bank, "dev")
+    assert np.array_equal(scored["prob"], np.load(folder / "dev.npz")["prob"])
+    with pytest.raises((RuntimeError, ValueError)):
+        trial.run(toy, dict(config, windows={"hours": 11}), method, seed)
+
+
+def test_recovery_has_identical_choices_after_interruption(toy, monkeypatch):
+    config = {
+        "name": "interrupted",
+        "fit": {"epochs": 2, "batch": 256},
+        "windows": {"hours": 7, "days": 2},
+    }
+    base = trial.train_epoch
+
+    def stop(*args):
+        if args[-1] == 2:
+            raise InterruptedError
+        return base(*args)
+
+    with monkeypatch.context() as context:
+        context.setattr(trial, "train_epoch", stop)
+        with pytest.raises(InterruptedError):
+            trial.run(toy, config, "independent", 37)
+    assert collect(toy)[0]["status"] == "incomplete"
+    a = trial.run(toy, config, "independent", 37)
+    b = trial.run(toy, dict(config, name="control"), "independent", 37)
+    assert a["epoch"] == b["epoch"] and a["dev"] == b["dev"]
+    folder = toy / "runs"
+    for name in ["interrupted", "control"]:
+        data = torch.load(
+            folder / name / "independent/s37/resume.pt", map_location="cpu", weights_only=True
+        )
+        assert len(data["logs"]) == 2
+        if name == "interrupted":
+            first = data["weights"]
+        else:
+            assert all(torch.equal(first[k], v) for k, v in data["weights"].items())
+
+
+def test_balanced_sweep_uses_statistic_once(tmp_path):
+    config = Path(tmp_path) / "job.json"
+    write_json(config, dict(name="a"))
+    assert read_json(config)["name"] == "a"
+    cells = list(grid([config], MODES, [37, 73, 127]))
+    assert len(cells) == 10
+    assert [v[-1] for v in cells if v[-2] == "weekday"] == [0]

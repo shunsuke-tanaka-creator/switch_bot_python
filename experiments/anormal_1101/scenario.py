@@ -212,13 +212,15 @@ def _plan(person: Person, split, dates, rng, settled):
         start + person.finish - person.start + rng.choice([-1, 0, 1], n, p=[0.14, 0.7, 0.16]), 13, 21
     )
     last = np.clip(wake + rng.choice([15, 16, 17], n, p=[0.20, 0.58, 0.22]), 20, 24)
+    last = np.where(on, np.maximum(last, finish + 2), last)
     lunch = np.clip(start + 3, 11, 14)
     walks = rng.random(n) < np.clip(
         0.48 + 0.18 * season + 0.13 * settled + (0.1 if person.hobby == "run" else 0), 0.15, 0.9
     )
     talk_at = np.clip(start + rng.integers(0, 4, n), 8, 17)
     talk = on & (rng.random(n) < (0.30 + 0.09 * (weekday == 1)))
-    cal = np.full((n, 3, 2), -1, np.int8)
+    cal = np.full((n, 4, 2), -1, np.int8)
+    occasion = np.zeros(n, np.int8)
     actions = np.full((n, 24), REST, np.int8)
     places = np.full_like(actions, HOME)
     for i in range(n):
@@ -245,20 +247,38 @@ def _plan(person: Person, split, dates, rng, settled):
             end = begin + int(rng.integers(2, 6))
             a[begin:end] = rng.choice([ERRAND, CHAT, HOBBY])
             p[begin:end] = {ERRAND: SHOP, CHAT: CAFE, HOBBY: HUB}[a[begin]]
+        dinner = min(22, max(18, v + 1 if on[i] else 19))
         if walks[i]:
             when = (
                 u - 2
                 if on[i] and u - w > 1 and rng.random() < 0.60
                 else (min(21, v + 1) if on[i] else int(rng.integers(10, 18)))
             )
-            a[when], p[when] = WALK, OUTSIDE
+            if when == dinner or when == lunch[i]:
+                when += 1
+            if when < last[i] and a[when] != TRAVEL:
+                a[when], p[when] = WALK, OUTSIDE
         if planned[i]:
             begin, end = int(rng.integers(8, 13)), int(rng.integers(16, 20))
             a[begin:end] = HOBBY if stay[i] else CHAT
             p[begin:end] = HOME if stay[i] else CAFE
             if booked[i]:
                 cal[i, 2] = begin, end
-        for when in (lunch[i], min(22, max(18, v + 1 if on[i] else 19))):
+        # Different benign commitments in the two locked calendars. They are
+        # independent of the three intervention schedules and may overlap them.
+        if split == "test" and not on[i] and not usual[i] and dates[i].day <= 10:
+            # A recurring neighbourhood workshop at a shared venue.
+            a[10:14], p[10:14] = [TRAVEL, HOBBY, CHAT, HOBBY], [MOVING, HUB, HUB, HUB]
+            cal[i, 3] = 11, 14
+            planned[i], occasion[i] = True, 1
+        elif split == "replication" and (i + 3 * idx) % 17 in (0, 1):
+            # Two days of shared errands every few weeks, sometimes not on the calendar.
+            k = min(19, max(15, v if on[i] else 15))
+            a[k : k + 3], p[k : k + 3] = [ERRAND, CHAT, CHORE], [SHOP, CAFE, HOME]
+            if i % 2 == 0:
+                cal[i, 3] = k, k + 2
+            planned[i], occasion[i] = True, 2
+        for when in (lunch[i], dinner):
             if a[when] not in (TRAVEL, SLEEP):
                 a[when] = MEAL
                 if p[when] in (OUTSIDE, SHOP):
@@ -268,6 +288,7 @@ def _plan(person: Person, split, dates, rng, settled):
         place=places,
         on=on,
         planned=planned,
+        occasion=occasion,
         cal=cal,
         month=month,
         weekday=weekday,
@@ -318,15 +339,29 @@ def simulate(person: Person, split, *, days=None):
             continue
         hrs = slice(e.start, e.stop)
         if e.kind in (0, 3):
-            place.ravel()[hrs] = rng.choice([SHOP, OUTSIDE, HUB], e.stop - e.start, p=[0.35, 0.35, 0.30])
+            routes = {
+                "test": [HUB, SHOP, HUB, OUTSIDE, SHOP, CAFE],
+                "replication": [SHOP, OUTSIDE, HUB, OUTSIDE, CAFE],
+            }
+            if split in routes:
+                route = routes[split]
+                path = np.roll(route, rng.integers(len(route)))
+                visits = np.tile(path, (e.stop - e.start + len(path) - 1) // len(path))
+                dwell = rng.integers(1, 4, len(visits))
+                place.ravel()[hrs] = np.repeat(visits, dwell)[: e.stop - e.start]
+            else:
+                place.ravel()[hrs] = rng.choice(
+                    [SHOP, OUTSIDE, HUB], e.stop - e.start, p=[0.35, 0.35, 0.30]
+                )
             task.ravel()[hrs] = np.select(
                 [place.ravel()[hrs] == SHOP, place.ravel()[hrs] == OUTSIDE], [ERRAND, WALK], default=CHAT
             )
         else:
             place.ravel()[hrs] = HOME
-            task.ravel()[hrs] = rng.choice(
-                [WORK, CHORE, CHAT, HOBBY], e.stop - e.start, p=[0.48, 0.16, 0.20, 0.16]
+            options = (
+                [WORK, CHORE, CHAT, HOBBY] if person.pattern != "shift" else [CHAT, CHORE, REST, HOBBY]
             )
+            task.ravel()[hrs] = rng.choice(options, e.stop - e.start, p=[0.48, 0.16, 0.20, 0.16])
     # Typing/attention shocks require an awake person, including on late shifts.
     # Keep the sampled duration and day. No observations or labels from a model are involved.
     for j, e in enumerate(episodes):
@@ -370,6 +405,7 @@ def simulate(person: Person, split, *, days=None):
         plan_place=plan["place"].ravel(),
         plan_task=plan["behavior"].ravel(),
         planned=plan["planned"],
+        occasion=plan["occasion"],
         workday=plan["on"],
         remote=plan["remote"],
         month=plan["month"].astype(np.int8),

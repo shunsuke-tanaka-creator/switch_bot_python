@@ -186,7 +186,15 @@ def _compute(root, pid, part, condition, embedding):
         ],
         axis=1,
     )
-    return dict(views, history=context, visibility=visibility, stress=np.concatenate(flags), stats=stats)
+    fresh = (raw[skip:, :, COL["observed_session"]] > 0).any(1)
+    return dict(
+        views,
+        history=context,
+        visibility=visibility,
+        fresh=fresh,
+        stress=np.concatenate(flags),
+        stats=stats,
+    )
 
 
 def build(root, part="prefix", condition="observed"):
