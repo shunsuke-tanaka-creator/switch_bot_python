@@ -16,3 +16,16 @@ python review/recheck.py review/evaluation/1101-v1 --save-influence influence.cs
 `raw_checked` は軽量版では `false` となる。正解ログと、モデルが閾値を適用する前の全予測値は含めていない。学習済みモデルからの再推論、閾値の適用前からの検算には、データとモデルを実験領域に展開して `reproduce` の `replay` を使う。
 
 表の `part=test, condition=observed` が本条件。 `replication` は別経路、`drop_context` と `block` は追加欠測の条件である。共通の人物と履歴を持つため、これらを主判定に合算しない。方式は `single` が単一、`shared` が階層間で再帰重みを共有、`independent` が独立、`weekday` が曜日・時刻統計。`seed=0` は決定的な統計モデルを表す。
+
+## 学習済みモデルから再推論した場合
+
+データとモデルの配布ファイルを別の空フォルダに展開し、`reproduce ... replay` が終わってから、本体リポジトリのルートで次のコマンドを使う。`REPLAY` は再推論先である。
+
+```bash
+python -m experiments.anormal_1101.replay_audit "$REPLAY" \
+    --compare experiments/anormal_1101/reports/replay.json
+```
+
+元の予測に含まれる閾値適用前の全配列を、ファイル単位の SHA-256 で照合する。主条件だけでなく別経路、追加欠測、補助比較も対象とする。評価に使ったデータ、採用した設計と重みの記録、評価表、図示した出来事の推移も照合する。評価表のうち、再推論時に測り直す `infer_s`、`with_maps_s`、`us_per_hour` の3列だけは除外する。測定時刻を含むログや別途行う速度計測は照合しない。
+
+この検査は同じバージョンのライブラリとCPU演算での厳密な一致を想定する。演算環境やデータの圧縮形式が変わると、分類が同じでもファイルが一致しない場合がある。異なる環境での学習結果が完全に一致することを保証しない。
