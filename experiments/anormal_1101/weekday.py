@@ -26,6 +26,7 @@ from .common import (
 from .features import COL, D
 from .metrics import choose_thresholds, rows_to_fields, summarize
 from .prepare import features_dir
+from .temporal_fit import change_weight
 from .trial import (
     TRAINER_FILES,
     bind_signals,
@@ -176,7 +177,7 @@ def statistics_input(obs, profile, group, detail):
     return np.concatenate(parts, 1).astype(np.float32, copy=False)
 
 
-def fit_logistic(x, y, alpha, power, max_iter):
+def fit_logistic(x, y, alpha, power, max_iter, *, edge=None):
     """Joint L-BFGS for three independent regularized binomial regressions."""
     mu = x.mean(0, dtype=np.float64).astype(np.float32)
     sd = np.maximum(x.std(0, dtype=np.float64).astype(np.float32), 0.08)
@@ -186,6 +187,8 @@ def fit_logistic(x, y, alpha, power, max_iter):
     y = y.astype(np.float32)
     prevalence = y.mean(0)
     w = 1 + y * (((1 - prevalence) / prevalence) ** power - 1)
+    if edge is not None:
+        w *= edge
     p = x.shape[1]
     start = np.zeros((p + 1, 3))
     start[p] = logit(prevalence) * (1 - power)
@@ -282,6 +285,8 @@ def run_weekday(root, config, dest):
         version=VERSION,
         pos_power=fit.pos_power,
     )
+    if fit.edge_strength:
+        spec["edge_strength"] = fit.edge_strength
     bind_signals(root, spec, windows)
     result, model = dest / "result.json", dest / "statistics.npz"
     if result.exists():
@@ -315,8 +320,9 @@ def run_weekday(root, config, dest):
         if i == 0:
             data = np.empty((len(codes), mat.shape[1]), np.float32)
         data[i : i + len(batch)] = mat
+    edge = change_weight(train["y"], fit.edge_strength).reshape(-1, 3) if fit.edge_strength else None
     logreg = fit_logistic(
-        data, train["y"].reshape(-1, 3), settings["alpha"], fit.pos_power, settings["max_iter"]
+        data, train["y"].reshape(-1, 3), settings["alpha"], fit.pos_power, settings["max_iter"], edge=edge
     )
     elapsed = perf_counter() - tick
     state = dict(**logreg, **profile)

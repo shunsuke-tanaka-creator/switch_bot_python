@@ -320,6 +320,8 @@ def losses(output, y, weights, *, focal=0.0, aux=0.15, ssl=0.025, reconstruction
     point = F.binary_cross_entropy_with_logits(logits, truth, reduction="none", pos_weight=weights)
     if focal > 0:
         point = point * (truth - logits.sigmoid()).abs().pow(focal)
+    if "edge" in y:
+        point = point * y["edge"]
     alert = point.mean()
     mask = y["ema"] > 0
     ema = masked_average(F.smooth_l1_loss(output["ema"], y["ema"], reduction="none"), mask)

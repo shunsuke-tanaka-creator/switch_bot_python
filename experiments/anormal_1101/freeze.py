@@ -129,7 +129,11 @@ def check_recipe(engine, recipe, method):
     if method == "weekday":
         from .weekday import options
 
-        if spec["settings"] != options(recipe) or fit.pos_power != spec["pos_power"]:
+        if (
+            spec["settings"] != options(recipe)
+            or fit.pos_power != spec["pos_power"]
+            or spec.get("edge_strength", 0.0) != fit.edge_strength
+        ):
             raise ValueError("Inconsistent statistical settings")
     elif spec["fit"] != vars(fit) or spec["arch"] != vars(arch) or engine.state.cfg != arch:
         raise ValueError("Inconsistent neural settings")

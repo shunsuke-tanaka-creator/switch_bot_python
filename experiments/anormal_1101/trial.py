@@ -29,9 +29,18 @@ from .network import (
     torch_batch,
 )
 from .prepare import features_dir
+from .temporal_fit import change_weight, recent_context
 from .windows import WindowBank, Windows, batch_targets, targets
 
-TRAINER_FILES = ("network.py", "windows.py", "metrics.py", "trial.py", "rhythm.py")
+TRAINER_FILES = (
+    "network.py",
+    "windows.py",
+    "metrics.py",
+    "trial.py",
+    "rhythm.py",
+    "temporal_fit.py",
+    "transitions.py",
+)
 FORMAT = "anormal-research-checkpoint-1"
 
 
@@ -47,6 +56,16 @@ class Fit:
     focal: float = 0.0
     pos_power: float = 0.55
     clip: float = 1.0
+    edge_strength: float = 0.0
+    shorten_days: float = 0.0
+
+    def __post_init__(self):
+        if (
+            not np.isfinite(self.edge_strength)
+            or self.edge_strength < 0
+            or not 0 <= self.shorten_days <= 1
+        ):
+            raise ValueError("Invalid temporal intervention")
 
 
 def environment():
@@ -124,10 +143,13 @@ def train_epoch(net, optimizer, training, obs, weights, fit, seed, epoch):
     begin = perf_counter()
     net.train()
     order = np.random.default_rng([seed, epoch]).permutation(obs.positions("train").ravel())
+    shorten_rng = np.random.default_rng([seed, epoch, 9917]) if fit.shorten_days else None
     totals = np.zeros(5)
     for j in range(0, len(order), fit.batch):
         codes = order[j : j + fit.batch]
         batch = torch_batch(obs.input(codes))
+        if fit.shorten_days:
+            recent_context(batch, shorten_rng, fit.shorten_days)
         data = batch_targets(training, codes)
         masked = None
         if fit.ssl:
@@ -238,6 +260,8 @@ def run_neural(root, config, method, seed, dest):
         )
     obs = WindowBank(root, windows)
     train = targets(root, "train", obs.catalog)
+    if fit.edge_strength:
+        train["edge"] = change_weight(train["y"], fit.edge_strength)
     cal = targets(root, "cal", obs.catalog)
     n = train["y"].sum(axis=(0, 1))
     weights = torch.from_numpy(((np.prod(train["y"].shape[:2]) - n) / n) ** fit.pos_power).float()

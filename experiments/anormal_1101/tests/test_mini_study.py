@@ -111,11 +111,12 @@ def test_fit_and_read_back(toy, method):
         trial.run(toy, dict(config, windows={"hours": 11}), method, seed)
 
 
-def test_recovery_has_identical_choices_after_interruption(toy, monkeypatch):
+@pytest.mark.parametrize("extra", [{}, {"edge_strength": 2.5, "shorten_days": 0.7}])
+def test_recovery_has_identical_choices_after_interruption(toy, monkeypatch, extra):
     config = {
         "name": "interrupted",
-        "fit": {"epochs": 2, "batch": 256},
-        "windows": {"hours": 7, "days": 2},
+        "fit": {"epochs": 2, "batch": 256, **extra},
+        "windows": {"hours": 7, "days": 7},
     }
     base = trial.train_epoch
 
@@ -199,3 +200,31 @@ def test_new_derived_signals_train_on_only_the_same_input(toy, monkeypatch, meth
         f.write(b"error")
     with pytest.raises(ValueError, match="Corrupt"):
         rhythm.verify(toy)
+
+
+@pytest.mark.parametrize("method", MODES)
+def test_change_weight_is_training_only_and_part_of_identity(toy, method):
+    from experiments.anormal_1101.freeze import check_recipe
+
+    config = {
+        "name": "edge",
+        "fit": {"epochs": 1, "batch": 128, "edge_strength": 2.5},
+        "windows": {"hours": 7, "days": 7},
+        "weekday": {"alpha": 0.1},
+    }
+    seed = 0 if method == "weekday" else 73
+    trial.run(toy, config, method, seed)
+    engine = Engine(trial.experiment_folder(toy, config["name"], method, seed))
+    check_recipe(engine, config, method)
+    bad = dict(config, fit=dict(config["fit"], edge_strength=0.0))
+    with pytest.raises(ValueError):
+        check_recipe(engine, bad, method)
+    with pytest.raises((RuntimeError, ValueError)):
+        trial.run(toy, bad, method, seed)
+    bank = WindowBank(toy, engine.windows)
+    assert not {"edge", "y"} & bank.input(bank.positions("dev").ravel()[:8]).keys()
+    scored, _ = engine.predict(bank, "dev")
+    assert np.array_equal(
+        scored["prob"],
+        np.load(trial.experiment_folder(toy, config["name"], method, seed) / "dev.npz")["prob"],
+    )
