@@ -54,3 +54,28 @@ def test_complete_contenders_cannot_disappear_from_the_ranking():
     rows.append(dict(rows[0], name="bogus", seed=211))
     with pytest.raises(ValueError, match="losing"):
         audit_selection(rows, plan, {m: "baseline" for m in MODES})
+
+
+def test_completed_time_is_union_including_neither_gaps_nor_cache():
+    from experiments.anormal_1101.ledger import activity
+
+    def row(a, b, status="done"):
+        return dict(
+            start=f"2030-08-02T{a:02d}:00:00+00:00", end=f"2030-08-02T{b:02d}:00:00+00:00", status=status
+        )
+
+    result = activity(
+        [
+            row(6, 8),
+            row(4, 7),
+            row(9, 12),
+            row(10, 11),
+            row(0, 22, "cached"),
+            row(8, 9, "failed"),
+            dict(status="incomplete"),
+        ]
+    )
+    assert result["done"] == 4 and result["hours"] == 7 and len(result["intervals"]) == 2
+    assert activity([row(5, 8), row(8, 10)])["hours"] == 5
+    with pytest.raises(ValueError):
+        activity([row(6, 4)])

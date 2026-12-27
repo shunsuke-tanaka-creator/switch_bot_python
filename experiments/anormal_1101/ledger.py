@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 
-from .common import PROTOCOL, digest, read_json
+from .common import PROTOCOL, digest, read_json, write_json
 from .network import MODES
 from .scoring import save_rows
 from .sweep import collect, recipe_file
@@ -76,6 +77,35 @@ def attempts(root):
                 config_sha256=request.get("digest"),
                 model_sha256=info.get("sha256"),
             )
+
+
+def activity(records):
+    """Elapsed time covered by completed, noncached fits, counting concurrent jobs once.
+
+    This measures wall time of the training subprocesses, including their data
+    loading, calibration, saving and development scoring. It is not CPU time.
+    """
+    windows = []
+    for row in records:
+        if row["status"] != "done":
+            continue
+        start, end = (datetime.fromisoformat(row[k]) for k in ("start", "end"))
+        if start.tzinfo is None or end.tzinfo is None or end < start:
+            raise ValueError("Invalid attempt clock")
+        windows.append((start, end))
+    merged = []
+    for a, b in sorted(windows):
+        if not merged or a > merged[-1][1]:
+            merged.append([a, b])
+        else:
+            merged[-1][1] = max(merged[-1][1], b)
+    seconds = sum((b - a).total_seconds() for a, b in merged)
+    return dict(
+        done=len(windows),
+        seconds=seconds,
+        hours=seconds / 3600,
+        intervals=[dict(start=a.isoformat(), end=b.isoformat()) for a, b in merged],
+    )
 
 
 def summarize_development(rows, eligible=None):
@@ -200,6 +230,7 @@ def export(root, dest):
         audit_selection(rows, lock["plan"], lock["winners"])
     summaries = list(summarize_development(rows, grid))
     records = list(attempts(root))
+    write_json(dest / "activity.json", activity(records))
     tables = {
         "fits": rows,
         "attempts": records,
