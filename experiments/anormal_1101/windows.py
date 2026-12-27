@@ -46,9 +46,15 @@ class Windows:
     history: bool = True
     rhythm: bool = False
     pooled: bool = False
+    micro_hours: int = 1
 
     def __post_init__(self):
-        if self.hours < 1 or self.days < 1 or (self.pooled and not self.rhythm):
+        if (
+            self.hours < 1
+            or self.days < 1
+            or not 1 <= self.micro_hours <= WARMUP
+            or (self.pooled and not self.rhythm)
+        ):
             raise ValueError("Positive window sizes and available rhythm summaries are required")
 
     def offsets(self):
@@ -63,7 +69,7 @@ class Windows:
     @property
     def steps(self):
         h, d = self.offsets()
-        return (12, len(h), len(d))
+        return (12 * self.micro_hours, len(h), len(d))
 
 
 def ids_for(part):
@@ -77,6 +83,22 @@ def unpack(codes):
 
 def _open(path, name):
     return np.load(path / (name + ".npy"), mmap_mode="r", allow_pickle=False)
+
+
+def recent_bins(data, previous, person, time, length):
+    """Complete, already released hours. Expected shape P × hours × 12 × features."""
+    if length == 1:
+        return data[person, time]
+    steps = time[:, None] - np.arange(length - 1, -1, -1)
+    recent = data[person[:, None], np.maximum(0, steps)]
+    start = steps < 0
+    if start.any():
+        if previous is None:
+            recent[start] = 0
+        else:
+            rows, cols = np.where(start)
+            recent[rows, cols] = previous[person[rows], steps[rows, cols]]
+    return recent.reshape(len(person), -1, data.shape[-1])
 
 
 class WindowBank:
@@ -136,6 +158,12 @@ class WindowBank:
                     extra = _open(directory(root), "hour")[:, -self.pad - 23 : -self.pad]
                     h = np.concatenate([extra, h], axis=1)
                 self.rhythm["day"] = pooled_innovations(h)[:, -self.rhythm["hour"].shape[1] :]
+        self.preceding = {}
+        if self.base and windows.micro_hours > 1:
+            previous = windows.micro_hours - 1
+            self.preceding["x"] = _open(prefix, "micro")[:, -previous:]
+            if windows.rhythm:
+                self.preceding["signals"] = _open(directory(root), "micro")[:, -previous:]
         self.phase = _open(path, "phase")
         self.condition_mask = _open(path, "stress")
 
@@ -144,10 +172,12 @@ class WindowBank:
         t = hour - self.base
         if (t < 0).any() or (t >= self.micro.shape[1]).any():
             raise IndexError("Input timestamps outside this partition")
-        states = [self.micro[person, t]]
+        length = self.windows.micro_hours
+        states = [recent_bins(self.micro, self.preceding.get("x"), person, t, length)]
         signals = []
         if self.rhythm:
-            signals.append(self.rhythm["micro"][person, t].astype(np.float32))
+            v = recent_bins(self.rhythm["micro"], self.preceding.get("signals"), person, t, length)
+            signals.append(v.astype(np.float32))
         for k, lag in (("hour", self.offset_h), ("day", self.offset_d)):
             times = (t + self.pad)[:, None] - lag
             strip = self.source[k][person[:, None], np.maximum(0, times)]

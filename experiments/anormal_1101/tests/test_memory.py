@@ -38,3 +38,24 @@ def test_gradient_mass_includes_derived_observations_and_is_never_mix_of_people(
     results = trace(Direct(), bank, np.arange(17), 6)
     np.testing.assert_allclose(np.stack([v[:, -1] for v in results]), np.eye(3) * 5)
     assert all(np.all(v[:, :-1] == 0) for v in results)
+
+
+def test_multi_hour_micro_window_respects_release_and_partition():
+    from experiments.anormal_1101.windows import recent_bins
+
+    win = Windows(micro_hours=3)
+    assert win.steps[0] == 36
+    assert lags(win)[0][0] == 175 / 60
+    x = np.arange(3 * 10 * 12 * 2).reshape(3, 10, 12, 2)
+    rows = np.array([0, 1, 2, 2])
+    hour = np.array([3, 4, 5, 6])
+    complete = recent_bins(x, None, rows, hour, 3)
+    resumed = recent_bins(x[:, 3:], x[:, 1:3], rows, hour - 3, 3)
+    np.testing.assert_array_equal(complete, resumed)
+    np.testing.assert_array_equal(complete[0], x[0, 1:4].reshape(36, 2))
+    padded = recent_bins(x[:, 3:], None, rows, hour - 3, 3)
+    assert not padded[0, :24].any()
+    assert not padded[1, :12].any()
+    np.testing.assert_array_equal(padded[2:], complete[2:])
+    x[:, 7:] = 0
+    np.testing.assert_array_equal(recent_bins(x, None, rows, hour, 3), complete)

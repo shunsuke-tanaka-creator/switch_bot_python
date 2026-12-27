@@ -156,12 +156,17 @@ def statistics_input(obs, profile, group, detail):
         for q, n in [(m, 7), (a, 12)]:
             u = q[:, -n:]
             parts.extend((np.abs(u).mean(1), np.abs(u).max(1), np.abs(u[:, -1] - u[:, 0])))
+    if short.shape[1] > 12:
+        parts.extend([short[:, -12:, MEASURES].std(1), short[:, :-12, MEASURES].mean(1)])
     if "signals" in obs:
         b, m, a = obs["signals"]
         n = m.shape[-1] // 3
         parts.append(m[:, -1])
         # Mask-aware departures pooled over the same observational inputs.
-        for sequence, length in ((b, 12), (m, 6), (m, 24), (a, 7), (a, 14)):
+        windows = [(b, 12), (m, 6), (m, 24), (a, 7), (a, 14)]
+        if b.shape[1] > 12:
+            windows.append((b, b.shape[1]))
+        for sequence, length in windows:
             v = sequence[:, -length:]
             mass = v[..., -n:].sum(1)
             z = v[..., :n].sum(1) / np.maximum(1, mass)

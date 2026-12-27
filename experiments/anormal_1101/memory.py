@@ -30,7 +30,7 @@ def uniform_sample(n):
 
 def lags(windows):
     h, d = windows.offsets()
-    return np.arange(11, -1, -1) * 5 / 60, h, d
+    return np.arange(windows.steps[0] - 1, -1, -1) * 5 / 60, h, d
 
 
 def quantile(lag, mass, probability):
