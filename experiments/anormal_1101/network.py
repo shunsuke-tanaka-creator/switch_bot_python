@@ -36,6 +36,7 @@ class Architecture:
     tapered: bool = False
     raw_day_weight: float = 1.0
     separate_gradients: bool = False
+    bridge: str = "none"
 
     @property
     def hidden(self):
@@ -71,6 +72,10 @@ class MultiRate(nn.Module):
             raise ValueError("The daily dropout probability must be in [0, 1)")
         if not 0 < cfg.raw_day_weight <= 1 or (cfg.raw_day_weight != 1 and not cfg.rhythm):
             raise ValueError("Day reweighting needs both original and derived signals")
+        if cfg.bridge not in {"none", "state", "bias"}:
+            raise ValueError("Invalid recurrent bridge")
+        if cfg.separate_gradients and cfg.bridge != "none":
+            raise ValueError("A bridge creates an indirect path to the slower stream")
         if cfg.separate_gradients and cfg.fusion in {"gated", "local"}:
             raise ValueError("A direct tap shortcut would bypass gradient separation")
         self.cfg = cfg
@@ -123,6 +128,17 @@ class MultiRate(nn.Module):
             )
             nn.init.zeros_(self.modulator[-1].weight)
 
+        if cfg.bridge != "none":
+            # Index by destination: hour to micro, day to hour.
+            self.links = nn.ModuleList()
+            for n in cfg.widths[:2]:
+                output = 2 * n if cfg.bridge == "state" else width
+                adapter = nn.Sequential(
+                    nn.Linear(readout, 6, bias=False), nn.Tanh(), nn.Linear(6, output, bias=False)
+                )
+                nn.init.zeros_(adapter[-1].weight)
+                self.links.append(adapter)
+
     def _mask_series(self, series, level=0):
         # One mask per example and stream, shared over time. Per-step
         # resampling can manufacture an apparent short-lived change.
@@ -155,6 +171,8 @@ class MultiRate(nn.Module):
             projected = [z + self.signal_projection(values) for z, values in zip(projected, signals)]
         if self.cfg.locked_dropout or self.cfg.day_dropout:
             projected = [self._mask_series(series, k) for k, series in enumerate(projected)]
+        if self.cfg.bridge != "none":
+            return self.linked(projected)
         if self.cfg.method == "single":
             # Chronologically within each scale, coarse to fine. One state is propagated
             # across boundaries. All three boundary readouts remain available to fusion.
@@ -177,6 +195,39 @@ class MultiRate(nn.Module):
             active = torch.arange(3, device=taps.device) != self.cfg.omit
             taps = taps * active[None, :, None]
         return taps
+
+    def linked(self, projected):
+        """Condition the next-finer recurrence using the slower terminal representation.
+
+        All three windows end by the same decision clock. Fine-scale states are
+        recomputed for this clock only, never used as predictions at earlier times.
+        A single-cell model keeps its state across the two boundaries. Both
+        hierarchical models start from zero, plus any learned state correction.
+        """
+        if self.cfg.omit >= 0 and self.cfg.method == "single":
+            raise ValueError("The single state cannot be ablated by dropping a readout")
+        outputs = []
+        previous = None
+        for i in (2, 1, 0):
+            stream = self.streams[i if self.cfg.method == "independent" else 0]
+            sequence = projected[i]
+            state = previous if self.cfg.method == "single" else None
+            if not self.cfg.carry and self.cfg.method != "single":
+                sequence = sequence[:, -1:]
+            if i < 2:
+                value = torch.tanh(self.links[i](outputs[-1]))
+                if self.cfg.bridge == "state":
+                    h, c = value.unsqueeze(0).chunk(2, -1)
+                    delta = (0.5 * h.contiguous(), c.contiguous())
+                    state = delta if state is None else (state[0] + delta[0], state[1] + delta[1])
+                else:
+                    sequence = sequence + 0.5 * value[:, None, :]
+            encoded, previous = stream(sequence, state)
+            layer = self.projections[i] if self.cfg.tapered else self.tap
+            tap = torch.tanh(layer(encoded[:, -1]))
+            # Multiplying here (and using bias-free links) removes both paths.
+            outputs.append(tap * 0.0 if self.cfg.omit == i else tap)
+        return torch.stack(outputs[::-1], 1)
 
     def _last(self, stream, seq):
         if not self.cfg.carry:
@@ -265,6 +316,8 @@ class MultiRate(nn.Module):
         macs = steps * cfg.projection * OBS + 6 * cfg.projection
         if cfg.rhythm:
             macs += steps * cfg.projection * RHYTHM_DIM
+        if cfg.bridge != "none":
+            macs += sum(p.numel() for p in self.links.parameters())
         for n, length in zip(cfg.widths, strides):
             count = length if cfg.carry or cfg.method == "single" else 1
             macs += 4 * n * (cfg.projection + n) * count + n * cfg.readout
