@@ -568,6 +568,85 @@ def examples_plot(records, dest):
     emit(fig, dest, "examples")
 
 
+def recovery_plot(people, timings, dest):
+    """Report baseline burden and non-recoveries alongside the restricted time to recovery."""
+    table_keys = ("base_fpr", "week_one_fpr", "week_four_fpr")
+    summaries = []
+    support = None
+    for method in METHODS:
+        records = subset(people, method=method)
+        if len(records) != 12 or len({row["person"] for row in records}) != 12:
+            raise ValueError("Expected 12 distinct people for the annual adaptation figure")
+        valid = [row for row in records if float(row["assessable"]) == 1]
+        if not valid:
+            raise ValueError("No assessable people")
+        cells = []
+        for key in table_keys:
+            vals = [float(r[key]) for r in valid if r[key] != ""]
+            cells.append((np.mean(vals) if vals else None, len(vals)))
+        count = [x[1] for x in cells]
+        if support is not None and count != support:
+            raise ValueError("Recovery week support differs by method")
+        support = count
+        summaries.append(cells)
+    fig, axes = plt.subplots(1, 3, figsize=(8.4, 3.1), gridspec_kw={"width_ratios": [1.25, 1.05, 1.0]})
+    fig.subplots_adjust(left=0.152, right=0.971, top=0.75, bottom=0.265, wspace=0.26)
+    for ax in axes:
+        axes_style(ax)
+        ax.set_ylim(3.55, -0.56)
+        ax.set_yticks([])
+    table = axes[0]
+    table.set_xlim(-0.5, 2.5)
+    table.set_xticks([])
+    table.set_yticks(range(len(METHODS)), [NAMES[m] for m in METHODS], fontsize=9.1)
+    for i, label in enumerate(("変化前", "第1週", "第4週")):
+        table.text(i, -0.75, label, fontsize=9.0, va="bottom", ha="center", color=SUB)
+    table.set_title("逸脱がない時間の偽陽性率", loc="left", fontsize=10.2, pad=24)
+    for i, cells in enumerate(summaries):
+        if i % 2 == 0:
+            table.axhspan(i - 0.49, i + 0.49, facecolor=FILL)
+        for j, (value, n) in enumerate(cells):
+            table.text(
+                j,
+                i,
+                f"{value * 100:.1f}%" if n else "—",
+                fontsize=9.5,
+                ha="center",
+                va="center",
+                color=COLORS[METHODS[i]],
+            )
+    for ax, (metric, label, factor, ticks, limits) in zip(
+        axes[1:],
+        [
+            ("capped_d", "回復までの日数", 1, [7, 14, 21, 28], (6.35, 28.65)),
+            ("censored", "未回復の割合（%）", 100, [0, 25, 50, 75, 100], (-3, 103)),
+        ],
+    ):
+        ax.set_title(label, loc="left", fontsize=10.2, pad=24)
+        ax.set_xlim(*limits)
+        ax.set_xticks(ticks, fontsize=8.8, labels=[str(t) for t in ticks])
+        for pos, method in enumerate(METHODS):
+            row = pick(timings, scope="change", metric=metric, contrast=method)
+            if int(row["people"]) != support[0]:
+                raise ValueError("Recovery support inconsistent with timing intervals")
+            mark(ax, row, pos, method=method, scale=factor, marker_size=6.8)
+    fig.text(
+        0.018,
+        0.105,
+        f"左表は全尺度が陰性の時間を対象とし、変化前・第1週・第4週の順に{support[0]}人、{support[1]}人、{support[2]}人の平均。",
+        fontsize=9,
+        color=SUB,
+    )
+    fig.text(
+        0.018,
+        0.034,
+        "回復は変化前の偽陽性率＋2ポイント以内に戻った最初の7日移動窓で判定。未回復は28日で打ち切り。線は95%区間。",
+        fontsize=8.9,
+        color=SUB,
+    )
+    emit(fig, dest, "recovery")
+
+
 def render(source, dest, plan, development_only=False):
     setup()
     dev = source / "development"
@@ -582,6 +661,11 @@ def render(source, dest, plan, development_only=False):
     case_plot(final, dest)
     transitions_plot(subset(load(evaluation, "transitions_mean"), part="test", condition="observed"), dest)
     strata_plots(load(evaluation, "strata_mean"), dest)
+    recovery_plot(
+        subset(load(evaluation, "adaptation_mean"), part="test", condition="observed"),
+        subset(load(evaluation, "timing_intervals"), part="test", condition="observed"),
+        dest,
+    )
     if (evaluation / "examples.csv").is_file():
         examples_plot(load(evaluation, "examples"), dest)
     by_name = {r["name"]: r for r in load(evaluation, "contrasts")}
