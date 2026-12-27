@@ -2,20 +2,25 @@
 
 ある人の普段の生活に照らして、いつもと異なる時間が続いているかを調べる。文中の *anormal* はこの意味で使う。架空の12人に対し、入力直後の1〜3時間、外出経路や日中の過ごし方が変わる4〜12時間、移動量や生活時間が変わる15〜26日を別々に判定する。複数の時間尺度で同時に変化が起きることもある。
 
-**開発中の比較　r00〜r24**　2033年後半の独立型の最高Macro-F1は0.6732（r17）、最良対照は単一LSTMの0.6671（r17）だった。差は+0.61ポイント（人物とシードを対応させた95%区間−1.37〜+1.65）で、5ポイントには届いていない。図の右はそれぞれの設定の中だけで比較した差。設定を選んだ後の独立した評価とは区別する。
+**開発比較 r00〜r38**　2033年後半の52,992人時間で、39条件・390試行を集計した。独立型の最高値は0.6792、最良対照は単一LSTMの0.6712で、差は+0.80ポイント。条件 r35 での差の95%区間は−1.29〜+2.58ポイントであり、開発目標の+5ポイントにも達していない。これらは設定を選ぶための開発成績である。未使用の2034年での判定は未完了。
 
-![r15〜r24の開発比較](reports/figures/development-2.png)
+| 方式 | 開発で最良の条件 | 開発Macro-F1 |
+|---|---|---:|
+| 単一LSTM | r35 | 0.6712 |
+| 三階層・再帰重み共有 | r38 | 0.6660 |
+| 三階層・再帰重み独立 | r35 | 0.6792 |
+| 曜日・時刻統計 | r24 | 0.5721 |
+
+[39条件のMacro-F1と区間](reports/development/r00-r38.md) ／ [仮説・未達の結果と改善過程](docs/development.md) ／ [修論用の開発実験原稿](docs/thesis-development.tex) ／ [文献情報](docs/related.bib)
 
 <details>
-<summary>初期条件から r14 までの結果</summary>
+<summary>4方式の精度と対照との差を図で確認する</summary>
 
-![r00〜r14の開発比較](reports/figures/development-1.png)
+![左は4方式の開発Macro-F1、右は同じ行の独立型と最良対照との差と95%区間](reports/figures/development-39.svg)
+
+[初期の条件別図](reports/figures/development-1.png) ／ [r15〜r24](reports/figures/development-2.png) ／ [r24までの数値](reports/development/conditions.csv) ／ [r24までの区間](reports/development/development_intervals.csv)
 
 </details>
-
-[条件別の数値](reports/development/conditions.csv) ／ [95%区間](reports/development/development_intervals.csv) ／ [設計の変遷と採否](docs/development.md)
-
-最終年と再現条件は重み、閾値、設定と解析仕様の固定後に生成する。
 
 ## どこに何があるか
 
@@ -49,13 +54,7 @@ python -m pytest -q "$A/tests"
 ```bash
 if [ ! -d "$ENCODER" ]; then python -m research.text_setup --output "$ENCODER"; fi
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
-python -m "$P.generate" "$LAB" --jobs 3
-python -m "$P.quality" "$LAB"
-python -m "$P.audit" "$LAB"
-OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -m "$P.encode" "$LAB" "$ENCODER"
-python -m "$P.prepare" "$LAB"
-python -m "$P.contract" "$LAB"
-python -m "$P.rhythm" "$LAB"
+python -m "$P.reproduce" "$LAB" prefix --encoder "$ENCODER" --jobs 4
 python -m "$P.signals" "$LAB"
 python -m "$P.span" "$LAB"
 ```
@@ -70,6 +69,43 @@ python -m "$P.memory" "$LAB" r00 --seeds 37 73 127
 python -m "$P.gradient" "$LAB" r00
 python -m "$P.preflight" "$LAB" --variants r00
 python -m "$P.ledger" "$LAB"
+```
+
+## 50条件の学習と中断後の再開
+
+以下は全比較の手順。上の小規模な検査で使った領域でもそのまま続けられる。途中から再開する場合は、以前の学習プロセスが終了済みか確認し、同じ `LAB` と保存済みの入力を使う。
+
+```bash
+python -m "$P.planning" "$LAB" status
+python -m "$P.planning" "$LAB" develop --jobs 4
+python -m "$P.planning" "$LAB" plan
+python -m "$P.planning" "$LAB" extra --jobs 4
+```
+
+- `status` は開発500試行を確認し、完了数と残数を表示する。完了済みの試行は入力版、条件名、方式、シード、重みのハッシュを照合する。
+- `develop` は未完了の試行のみを実行する。ニューラル方式は保存済みの重み、最適化器、学習率のスケジュール、乱数状態から再開する。
+- `plan` は全条件の完了後に各方式の開発平均を比較し、選んだ独立型から各要素を外す条件と、長期入力と構造の効果を分ける比較を作る。`plan.json` と追加の条件ファイルはこの実験用ディレクトリだけに作成する。異なる既存の計画や設定を上書きしない。
+- `extra` は同じ計画を再確認して、最終評価用の追加シードと、未学習の補助比較を実行する。開発データの校正結果と、読み直したモデルによる推論を照合する。
+
+## 最終評価と検算
+
+設定、重み、閾値、解析手順を固定してから初めて2034年の2経路を生成する。手順を分けて、評価に使うモデルが確定した時点の `selection.json` を保存する。2経路は同じ過去を共有するため、主比較には本条件だけを用いる。
+
+```bash
+python -m "$P.reproduce" "$LAB" seal
+python -m "$P.reproduce" "$LAB" evaluate --encoder "$ENCODER" --jobs 4
+python -m "$P.tables" "$LAB" "$LAB/tables"
+python -m pip install -r "$A/requirements-figures.txt"
+python -m "$P.figures" "$LAB/tables" "$LAB/graphics" --plan "$A/plan.json"
+python -m "$P.replay_audit" "$LAB" --record "$LAB/replay-reference.json"
+python -m "$P.release" "$LAB" "$LAB/distribution" --figures "$LAB/graphics"
+```
+
+`tables` と `release` は新しい出力先を指定する。配布した重みから再推論するときは、データとモデルのZIPを同じ空のディレクトリに展開する。以下では展開したディレクトリを `REPLAY` とする。文章ベクトルを再利用するため、エンコーダーのダウンロードは不要。軽量な主比較の検算には [review.md](docs/review.md) を参照する。
+
+```bash
+python -m "$P.reproduce" "$REPLAY" replay --jobs 3
+python -m "$P.replay_audit" "$REPLAY" --compare "$LAB/replay-reference.json"
 ```
 
 ## 本人確認の再生
