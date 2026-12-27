@@ -149,10 +149,19 @@ def show(rows, seeds):
 
 
 def launch(root, recipes, methods, seeds, jobs):
+    launch_jobs(root, grid(recipes, methods, seeds), jobs)
+
+
+def launch_jobs(root, tasks, jobs):
+    """Run a grid or an exact registered list, preserving every attempt."""
     root = Path(root)
     if (root / "selection.json").exists():
         raise ValueError("Model selection in this workspace is already frozen")
-    work = list(grid(recipes, methods, seeds))
+    work = list(tasks)
+    if not work:
+        return
+    if jobs < 1 or len({item[1:] for item in work}) != len(work):
+        raise ValueError("Positive worker count and distinct trials required")
     tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     log = root / "attempts" / tag
     log.mkdir(parents=True, exist_ok=False)
