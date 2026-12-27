@@ -492,6 +492,82 @@ def transitions_plot(records, dest, name="transitions"):
     emit(fig, dest, name)
 
 
+def examples_plot(records, dest):
+    """Show all selected cases, including missed or ambiguous events."""
+    participants = list(dict.fromkeys(r["person"] for r in records))
+    if len(participants) != 4:
+        raise ValueError("All four prespecified cases are required")
+    fig, axes = plt.subplots(4, 1, figsize=(8.4, 8.8))
+    fig.subplots_adjust(left=0.16, right=0.98, top=0.941, bottom=0.12, hspace=0.58)
+    heading = dict(short="短期", medium="中期", long="長期", any="いずれかの逸脱")
+    fields = ("target", "session", *METHODS)
+    colors = (INK, "#737D84", *(COLORS[k] for k in METHODS))
+    labels = ["正解", "入力あり", "単一LSTM", "三階層・共有", "三階層・独立", "曜日時刻統計"]
+    for ax, p in zip(axes, participants):
+        subset_rows = [r for r in records if r["person"] == p]
+        first = subset_rows[0]
+        unit = "日" if first["step_h"] == "24" else "時間"
+        span = int(first["duration_h"]) // int(first["step_h"])
+        left = int(subset_rows[0]["offset"])
+        stop = int(subset_rows[-1]["offset"]) + 1
+        if [int(r["offset"]) for r in subset_rows] != list(range(left, stop)):
+            raise ValueError("Timeline is not consecutive")
+        for i, (k, col) in enumerate(zip(fields, colors)):
+            cmap = LinearSegmentedColormap.from_list("alert", [FILL, col])
+            for r in subset_rows:
+                ax.add_patch(
+                    plt.Rectangle(
+                        (int(r["offset"]), i),
+                        1,
+                        1,
+                        facecolor=cmap(float(r[k])),
+                        edgecolor="white",
+                        lw=0.65,
+                    )
+                )
+        if first["horizon"] != "any":
+            for t in (0, span):
+                ax.axvline(t, color=INK, lw=0.95, ls="--")
+        ax.set_xlim(left, stop)
+        ax.set_ylim(6, 0)
+        ax.set_yticks(np.arange(6) + 0.5, labels, fontsize=9.2)
+        gap = 1 if stop - left <= 10 else 3 if stop - left <= 25 else 5
+        ticks = list(range(0, stop + 1, gap)) + list(range(-gap, left - 1, -gap))
+        ax.set_xticks(sorted(ticks))
+        ax.tick_params(axis="x", labelsize=8.5, pad=3)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        time = first["start"].split("T")
+        date = f"{int(time[0][5:7])}月{int(time[0][8:])}日{int(time[1])}時"
+        title = f"{p}　{heading[first['horizon']]}　{first['event']}"
+        ax.text(0, 1.07, title, transform=ax.transAxes, ha="left", va="bottom", fontsize=10.6)
+        ax.text(
+            1,
+            1.07,
+            f"{date}からの{unit}数",
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=9.2,
+            color=SUB,
+        )
+    fig.text(
+        0.025,
+        0.046,
+        "色が濃いほど、正解が陽性、入力あり、各方式が警報を出した割合が高い。破線は対象区間の両端。",
+        fontsize=9,
+        color=SUB,
+    )
+    fig.text(
+        0.025,
+        0.021,
+        "長期は1日ごと、それ以外は1時間ごと。ニューラル方式は7シード平均。例の選定にモデルの判定は使わない。",
+        fontsize=9,
+        color=SUB,
+    )
+    emit(fig, dest, "examples")
+
+
 def render(source, dest, plan, development_only=False):
     setup()
     dev = source / "development"
@@ -506,6 +582,8 @@ def render(source, dest, plan, development_only=False):
     case_plot(final, dest)
     transitions_plot(subset(load(evaluation, "transitions_mean"), part="test", condition="observed"), dest)
     strata_plots(load(evaluation, "strata_mean"), dest)
+    if (evaluation / "examples.csv").is_file():
+        examples_plot(load(evaluation, "examples"), dest)
     by_name = {r["name"]: r for r in load(evaluation, "contrasts")}
     for group in plan.get("contrast_charts", []):
         rows = [(label, by_name[key], "difference") for key, label in group["rows"]]
