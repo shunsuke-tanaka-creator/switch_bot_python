@@ -259,7 +259,7 @@ def groups(root, part, condition, audit):
             yield "family_" + clock, str(kind), (f == -1) | (f == kind)
 
 
-def stratified(truth, flags, masks):
+def stratified(truth, flags, masks, *, per_person=None):
     """Positive F1 is a mean over represented persons. FPR/recall omit zero denominators."""
     counts = []
     y = np.concatenate([truth, truth.any(-1, keepdims=True)], -1)
@@ -270,6 +270,8 @@ def stratified(truth, flags, masks):
         if not present.any():
             continue
         reduced = confusions(y, hit, valid[:, :, None])[present]
+        if per_person is not None:
+            per_person[feature, level] = reduced
         scores = statistics(reduced)
         total = reduced.sum(0)
         for i, key in enumerate((*CLOCK, "any")):

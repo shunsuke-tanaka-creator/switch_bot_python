@@ -40,6 +40,7 @@ from .outcomes import (
     stratified,
 )
 from .prepare import features_dir
+from .supplement import group_intervals, side_components, side_intervals
 from .transitions import intervals, profile
 from .trial import experiment_folder
 from .uncertainty import comparisons, paired_effect
@@ -114,7 +115,7 @@ def score_one(root, job, part, condition, truth):
 
 def score_condition(root, lock, part, condition, truth, audit, store):
     primary = {}
-    all_counts = {}
+    all_counts, per_group, other = {}, {}, {}
     masks = list(groups(root, part, condition, audit))
     timeline = list(intervals(truth["y"]))
     for job in lock["jobs"]:
@@ -132,7 +133,9 @@ def score_condition(root, lock, part, condition, truth, audit, store):
             for horizon, matrix in zip(CLOCK, panel):
                 fields = dict(zip(("tp", "fp", "fn", "tn"), map(int, matrix)))
                 store["person_counts"].append(dict(key, person=person, horizon=horizon, **fields))
-        strata = stratified(truth["y"], flags, masks)
+        per_group[method, seed] = {}
+        strata = stratified(truth["y"], flags, masks, per_person=per_group[method, seed])
+        other[method, seed] = side_components(truth, data, flags)
         events = event_outcomes(audit.episodes, flags)
         delays = delay_summary(events)
         recovery = adaptation(truth["y"], flags, audit.change)
@@ -167,6 +170,12 @@ def score_condition(root, lock, part, condition, truth, audit, store):
     # Replicated array positions are for shared bootstrap indexing only, never a source of
     # degrees of freedom for the deterministic statistical estimator.
     seeds = PROTOCOL["locked_seeds"]
+    reps = PROTOCOL["bootstrap"]["replicates"]
+    for label, rows in (
+        ("group_intervals", group_intervals(per_group, seeds, reps)),
+        ("side_intervals", side_intervals(other, seeds, reps)),
+    ):
+        store[label].extend(dict(part=part, condition=condition, **r) for r in rows)
     full = np.stack([[primary[(m, 0 if m == "weekday" else s)] for s in seeds] for m in MODES])
     return full, all_counts
 
