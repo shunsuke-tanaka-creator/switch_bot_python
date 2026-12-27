@@ -35,6 +35,7 @@ class Architecture:
     day_dropout: float | None = None
     tapered: bool = False
     raw_day_weight: float = 1.0
+    separate_gradients: bool = False
 
     @property
     def hidden(self):
@@ -62,7 +63,7 @@ class Architecture:
 class MultiRate(nn.Module):
     def __init__(self, cfg: Architecture, day_counts):
         super().__init__()
-        if cfg.method not in NEURAL or cfg.fusion not in {"concat", "gated", "local"}:
+        if cfg.method not in NEURAL or cfg.fusion not in {"concat", "gated", "local", "modulated"}:
             raise ValueError("Invalid architecture")
         if not 0 <= cfg.locked_dropout < 1:
             raise ValueError("The locked dropout probability must be in [0, 1)")
@@ -70,6 +71,8 @@ class MultiRate(nn.Module):
             raise ValueError("The daily dropout probability must be in [0, 1)")
         if not 0 < cfg.raw_day_weight <= 1 or (cfg.raw_day_weight != 1 and not cfg.rhythm):
             raise ValueError("Day reweighting needs both original and derived signals")
+        if cfg.separate_gradients and cfg.fusion in {"gated", "local"}:
+            raise ValueError("A direct tap shortcut would bypass gradient separation")
         self.cfg = cfg
         counts = torch.as_tensor(day_counts, dtype=torch.int64)
         self.register_buffer("day_counts", counts)
@@ -112,6 +115,13 @@ class MultiRate(nn.Module):
 
         if cfg.rhythm:
             self.signal_projection = nn.Linear(RHYTHM_DIM, cfg.projection, bias=False)
+        if cfg.fusion == "modulated":
+            # Coarse history determines a bounded shift and gain for each of the
+            # two faster streams. Zero initialization starts at concatenation.
+            self.modulator = nn.Sequential(
+                nn.Linear(readout, 8, bias=False), nn.SiLU(), nn.Linear(8, 4 * readout, bias=False)
+            )
+            nn.init.zeros_(self.modulator[-1].weight)
 
     def _mask_series(self, series, level=0):
         # One mask per example and stream, shared over time. Per-step
@@ -173,15 +183,47 @@ class MultiRate(nn.Module):
             seq = seq[:, -1:]
         return stream(seq)[0][:, -1]
 
+    def _join(self, taps):
+        if self.cfg.fusion != "modulated":
+            return taps.flatten(1)
+        shape = (-1, 2, 2, self.cfg.readout)
+        shift, gain = torch.tanh(self.modulator(taps[:, 2])).view(*shape).unbind(1)
+        adjusted = (taps[:, :2] - 0.5 * shift) * (1 + 0.5 * gain)
+        if self.cfg.omit in (0, 1):
+            adjusted = adjusted.clone()
+            adjusted[:, self.cfg.omit] = 0
+        return torch.cat([adjusted.flatten(1), taps[:, 2]], dim=1)
+
+    def representations(self, taps):
+        flat = self._join(taps)
+        if not (self.training and self.cfg.separate_gradients):
+            z = self.mix(flat)
+            return flat, z, z, z
+        # All tasks have access to the same information, even during fitting.
+        # Only the backward flow to the taps changes. Reuse one dropout mask
+        # so that the three routes have identical forward values.
+        mask = self.mix[2](flat.new_ones((len(flat), self.mix[0].out_features)))
+
+        def project(x):
+            return self.mix[1](self.mix[0](x)) * mask
+
+        fast, slow = taps[:, :2], taps[:, 2:]
+        focus_fast = self._join(torch.cat([fast, slow.detach()], 1))
+        focus_slow = self._join(torch.cat([fast.detach(), slow], 1))
+        return flat, project(flat), project(focus_fast), project(focus_slow)
+
     def forward(self, batch):
         taps = self.encode(batch["x"], batch["person"], batch["phase"], batch.get("signals"))
-        flat = taps.flatten(1)
-        z = self.mix(flat)
+        flat, z, fast, slow = self.representations(taps)
         groups = batch["history"].reshape(-1, 2, 4, 10)
         known = groups[..., 5:]
         centered = torch.cat([(groups[..., :5] - 3) * known, known], -1).flatten(2)
         context = self.condition(centered)
-        if self.cfg.fusion == "local":
+        if self.training and self.cfg.separate_gradients:
+            current = self.detect(fast + context.mean(1))
+            habitual = self.detect(slow + context.mean(1))
+            logits = torch.cat([current[:, :2], habitual[:, 2:]], 1)
+        elif self.cfg.fusion == "local":
             # The common nonlinear path still supports all auxiliary tasks.
             # Do not allow it to bypass the routing constraint for the alarms.
             logits = self.detect(context.mean(1))

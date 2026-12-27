@@ -102,3 +102,39 @@ def test_longer_clock_has_smaller_state_but_controls_get_equivalent_budget():
         assert all(s.weight_hh_l0.grad.abs().sum() > 0 for s in net.streams)
         assert all(layer.weight.grad.abs().sum() > 0 for layer in net.projections)
     assert max(params) / min(params) < 1.05
+
+
+@pytest.mark.parametrize("fusion", ["concat", "modulated"])
+def test_task_gradient_separation_preserves_forward_routes(fusion):
+    seed_all(73)
+    cfg = Architecture("independent", fusion=fusion, separate_gradients=True)
+    net = estimator(cfg)
+    if fusion == "modulated":
+        torch.nn.init.normal_(net.modulator[-1].weight, std=0.2)
+    x = torch.randn(5, 3, 32, requires_grad=True)
+    _, auxiliary, near, slow = net.representations(x)
+    assert torch.equal(auxiliary, near) and torch.equal(near, slow)
+    for vec, zeros in ((near, [2]), (slow, [0, 1]), (auxiliary, [])):
+        grad = torch.autograd.grad(vec.sum(), x, retain_graph=True)[0]
+        active = grad.abs().sum((0, 2)) > 0
+        assert active.tolist() == [k not in zeros for k in range(3)]
+    _, z, a, b = net.eval().representations(x)
+    assert z is a and a is b
+
+
+def test_day_modulation_starts_as_identity_and_respects_ablations():
+    seed_all(37)
+    data = torch.randn(10, 3, 32)
+    model = estimator(Architecture("independent", fusion="modulated"))
+    assert torch.equal(model._join(data), data.flatten(1))
+    for j in range(3):
+        model = estimator(Architecture("independent", fusion="modulated", omit=j))
+        torch.nn.init.normal_(model.modulator[-1].weight)
+        x = data.clone()
+        x[:, j] = 0
+        viewed = model._join(x).view_as(x)
+        assert not viewed[:, j].any()
+        if j == 2:
+            assert torch.equal(viewed, x)
+        else:
+            assert not torch.equal(viewed, x)
