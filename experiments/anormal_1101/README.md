@@ -95,13 +95,14 @@ python -m "$P.planning" "$LAB" extra --jobs 4
 python -m "$P.reproduce" "$LAB" seal
 python -m "$P.reproduce" "$LAB" evaluate --encoder "$ENCODER" --jobs 4
 python -m "$P.tables" "$LAB" "$LAB/tables"
+python -m "$P.paper_tables" "$LAB/tables" "$LAB/manuscript"
 python -m pip install -r "$A/requirements-figures.txt"
 python -m "$P.figures" "$LAB/tables" "$LAB/graphics" --plan "$A/plan.json"
 python -m "$P.replay_audit" "$LAB" --record "$LAB/replay-reference.json"
 python -m "$P.release" "$LAB" "$LAB/distribution" --figures "$LAB/graphics"
 ```
 
-`tables` と `release` は新しい出力先を指定する。配布した重みから再推論するときは、データとモデルのZIPを同じ空のディレクトリに展開する。以下では展開したディレクトリを `REPLAY` とする。文章ベクトルを再利用するため、エンコーダーのダウンロードは不要。軽量な主比較の検算には [review.md](docs/review.md) を参照する。
+`tables`、`paper_tables`、`release` は新しい出力先を指定する。`paper_tables` は主判定、最終評価の対象時間数、各方式のシード数、検算済みの差と区間を照合してから、修論用の5表をMarkdownとLaTeXに出力する。配布した重みから再推論するときは、データとモデルのZIPを同じ空のディレクトリに展開する。以下では展開したディレクトリを `REPLAY` とする。文章ベクトルを再利用するため、エンコーダーのダウンロードは不要。軽量な主比較の検算には [review.md](docs/review.md) を参照する。
 
 ```bash
 python -m "$P.reproduce" "$REPLAY" replay --jobs 3
