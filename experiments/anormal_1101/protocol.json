@@ -1,0 +1,101 @@
+{
+  "dataset": "1101-v1",
+  "participants": [
+    "1101",
+    "1102",
+    "1103",
+    "1104",
+    "1105",
+    "1106",
+    "1107",
+    "1108",
+    "1109",
+    "1110",
+    "1111",
+    "1112"
+  ],
+  "timezone": "Asia/Tokyo",
+  "bins_per_hour": 12,
+  "years": {
+    "train": [
+      2031,
+      2032
+    ],
+    "calibrate": [
+      2033,
+      1,
+      6
+    ],
+    "development": [
+      2033,
+      7,
+      12
+    ],
+    "test": [
+      2034
+    ],
+    "replication": [
+      2034
+    ]
+  },
+  "simulation_seeds": {
+    "2031": 465719,
+    "2032": 877773,
+    "2033": 394679,
+    "test": 836751,
+    "replication": 204517
+  },
+  "lookback_warmup_days": 28,
+  "eligible_hours_end": [
+    1,
+    24
+  ],
+  "horizons": [
+    "short",
+    "medium",
+    "long"
+  ],
+  "primary": "equal mean of positive F1 per participant and horizon, then mean of seeds",
+  "threshold_grid": {
+    "low": 0.01,
+    "high": 0.99,
+    "step": 0.01,
+    "per_horizon": true,
+    "where": "calibrate",
+    "ties": "largest"
+  },
+  "development_seeds": [
+    37,
+    73,
+    127
+  ],
+  "locked_seeds": [
+    37,
+    73,
+    127,
+    211,
+    317,
+    419,
+    521
+  ],
+  "bootstrap": {
+    "replicates": 5000,
+    "seed": 83771,
+    "units": [
+      "participant",
+      "seed"
+    ]
+  },
+  "target_absolute": 0.05,
+  "controls": [
+    "single",
+    "shared",
+    "weekday"
+  ],
+  "proposal": "independent",
+  "stress": {
+    "drop_context": 0.5,
+    "block_hours": 6,
+    "seed": 176881
+  }
+}

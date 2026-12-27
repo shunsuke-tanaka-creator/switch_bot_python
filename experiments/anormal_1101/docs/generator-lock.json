@@ -1,0 +1,30 @@
+{
+  "code": {
+    "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+    "assets/calendar.txt": "5718a479e63b62764a55f6169660bd3f523aff31998c18eb75fc5c9f89b74529",
+    "assets/everyday.txt": "4fb9cab89907d4111773a9713495e2c1c354eaa1123e33f717d16faa245bfcf3",
+    "assets/interests.txt": "0228e58aad2aa3bbe23367a00d7e3375ce95fe23be47a06f0af727d0de02ba62",
+    "assets/notes.txt": "6a756eac22762999033dd53f9d7fbc47947c232bac7535ced3713aabeb50d759",
+    "assets/people.csv": "d093586a9e36f8ac4b4726f2d779e3c4dbfd1dee411ca267afa2e3d7cb2586a9",
+    "assets/projects.txt": "b72425496c6ab6361ccd780cf82ec9acfc5780cd3a161c89bfe50f0efbb2ca44",
+    "assets/threads.txt": "a4b961b2621977b7586371b33045780197e7cf81cab66e7bd37652655ffa0e9d",
+    "assets/turns.txt": "ec52a5b647f23fe4b454db5f1a58ce378211ab54414139d24f22047d45d83a5a",
+    "common.py": "c05a18a8484d6aaec6e6f18c6a7b32eac2042d3b3b78e412e4bcb90ebb7b8db1",
+    "events.py": "1987e0a947c8fce624434fb0fcb68dfe5c3ccf98547045798a9ef6c32951502e",
+    "generate.py": "e910e31ab49197b994d88415b9901c880d4efa0f2b004e4b53f994940e6c5a74",
+    "messages.py": "878a3f05b5c0969e61486260ff885ac500d360225754979fc50f5f3efd3aa95f",
+    "protocol.json": "75a51db96a674b34ff94b8d75cad8af19523071aa821572476e92d85478c8b94",
+    "scenario.py": "0d4ccc5e915167a2385536370063b27bcc657c8e3f33a2d5fadb0d10bd46fbf6",
+    "sensors.py": "93f49aae87f32bd50c59e9b488e76b42eea6ada2fb43ffd3f4afb2452ebb65fe"
+  },
+  "inputs": {
+    "aggregate.py": "62a58931bc4e29a6630fe7dda324fc231f7f89cb718bd03e94242b86838cb282",
+    "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+    "encode.py": "7c14363d80e97f425a5cc95e885dba8b88f0fb450bcf64b1f7832b398790ca3a",
+    "features.py": "ab0fbf438e8871962da0752ec1f43ded62113b3536001ed33d943ea94b25ccdc",
+    "prepare.py": "7715c20c0cea3ebe736c51c507764c8286b898cf69413ca8473734b2d581ae51"
+  },
+  "phase": "before prefix generation",
+  "recorded": "2026-12-26T16:38:44+00:00",
+  "version": "1101-v1"
+}

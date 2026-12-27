@@ -1,0 +1,40 @@
+{
+  "name": "r01",
+  "arch": {
+    "width": 32,
+    "projection": 40,
+    "readout": 32,
+    "fusion": "concat",
+    "dropout": 0.11,
+    "forget": 1,
+    "carry": true
+  },
+  "windows": {
+    "hours": 24,
+    "days": 28,
+    "annual": true,
+    "residual": false,
+    "text": true,
+    "history": true
+  },
+  "fit": {
+    "epochs": 12,
+    "batch": 256,
+    "lr": 0.002,
+    "weight_decay": 0.003,
+    "auxiliary": 0.16,
+    "ssl": 0.025,
+    "masking": 0.2,
+    "focal": 0,
+    "pos_power": 0.55,
+    "clip": 1
+  },
+  "weekday": {
+    "alpha": 0.002,
+    "shrink": 6,
+    "detail": 1,
+    "prior": 0.14,
+    "distance": 0.065,
+    "max_iter": 160
+  }
+}
