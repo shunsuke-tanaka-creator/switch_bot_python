@@ -2,7 +2,13 @@
 
 ある人の普段の生活に照らして、いつもと異なる時間が続いているかを調べる。文中の *anormal* はこの意味で使う。架空の12人に対し、入力直後の1〜3時間、外出経路や日中の過ごし方が変わる4〜12時間、移動量や生活時間が変わる15〜26日を別々に判定する。複数の時間尺度で同時に変化が起きることもある。
 
-**開発段階の結果**　初回の開発Macro-F1は独立型0.5502、共有型0.5344、単一0.5291、曜日時刻統計0.4357だった。独立型と最良の対照との差は1.58ポイント、対応付き95%区間は−0.89〜+3.25ポイント。5ポイントの目標には届いていない。以降の結果と判断は[開発記録](docs/development.md)に追記する。最終評価用の年は、選択する設定、重み、閾値と解析仕様の固定後に生成する。
+**開発中の比較　r00〜r11**　2033年後半での独立型の最高Macro-F1は0.6588（r10）、最良対照は単一LSTMの0.6468（r08）だった。各方式の開発最高値の差は+1.20ポイントで、5ポイントには届いていない。図の右はそれぞれの設定の中だけで比較した差。設定を選んだ後の独立した評価とは区別する。
+
+![開発段階の4方式の比較と、各条件内での独立型と最良対照との差](reports/figures/development-1.png)
+
+[条件別の数値](reports/development/conditions.csv) ／ [95%区間](reports/development/development_intervals.csv) ／ [設計の変遷と採否](docs/development.md)
+
+最終年と再現条件は重み、閾値、設定と解析仕様の固定後に生成する。
 
 ## どこに何があるか
 
@@ -43,6 +49,7 @@ python -m "$P.prepare" "$LAB"
 python -m "$P.contract" "$LAB"
 python -m "$P.rhythm" "$LAB"
 python -m "$P.signals" "$LAB"
+python -m "$P.span" "$LAB"
 ```
 
 最初に条件 `r00` の4方式を試す場合は次のように実行する。条件ごとにデータ、設定、重みを照合してから既存の試行を再利用する。別の設定を使う場合は別名で保存する。プロセス数はメモリに応じて減らせる。
@@ -52,6 +59,8 @@ python -m "$P.sweep" "$LAB" r00 --seeds 37 73 127 --jobs 4
 python -m "$P.diagnose" "$LAB" r00
 python -m "$P.gaps" "$LAB" r00 independent 37
 python -m "$P.memory" "$LAB" r00 --seeds 37 73 127
+python -m "$P.gradient" "$LAB" r00
+python -m "$P.preflight" "$LAB" --variants r00
 python -m "$P.ledger" "$LAB"
 ```
 

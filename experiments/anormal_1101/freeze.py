@@ -122,6 +122,41 @@ def official_jobs(winners, extras):
     return list(jobs.values())
 
 
+def check_cells(plan, work):
+    """Fail before generating the held-out inputs if any comparison lacks a fitted cell."""
+    roster = {(r["method"], r["variant"], r["seed"]) for r in work}
+    used = set()
+    for section in ("contrasts", "interactions"):
+        for row in plan.get(section, []):
+            if not row["name"] or row["name"] in used:
+                raise ValueError("Comparison names must be unique")
+            used.add(row["name"])
+            seeds = row.get("seeds", PROTOCOL["development_seeds"])
+            if (
+                not seeds
+                or len(seeds) != len(set(seeds))
+                or not set(seeds) <= set(PROTOCOL["locked_seeds"])
+            ):
+                raise ValueError("Unregistered or duplicate comparison seeds")
+            if section == "contrasts":
+                cells = [tuple(row[k]) for k in ("full", "reduced")]
+            else:
+                if row["control"] not in PROTOCOL["controls"]:
+                    raise ValueError("Choose a control for the interaction")
+                cells = [
+                    (m, row[k]) for m in ("independent", row["control"]) for k in ("base", "augmented")
+                ]
+            if len(set(cells)) != len(cells):
+                raise ValueError("Repeated cell in a comparison")
+            for m, v in cells:
+                for seed in [0] if m == "weekday" else seeds:
+                    if (m, v, seed) not in roster:
+                        raise ValueError(f"Missing locked comparison cell {m} {v} {seed}")
+    known = {r["name"] for r in plan.get("contrasts", [])}
+    if any(item[0] not in known for chart in plan.get("contrast_charts", []) for item in chart["rows"]):
+        raise ValueError("Comparison figure has an unknown reference")
+
+
 def check_recipe(engine, recipe, method):
     """Recipes must recreate what was actually trained, including earlier default values."""
     arch, windows, fit = materialize_config(recipe, method)
@@ -166,6 +201,7 @@ def seal(root, plan):
     if ratio > 1.05 and not plan.get("parameter_exception"):
         raise ValueError("The parameter match is outside the registered tolerance")
     work = official_jobs(winners, plan["ablations"])
+    check_cells(plan, work)
     if len(plan.get("improvement_rounds", [])) < 3:
         raise ValueError("Document three or more cycles of hypotheses and results")
     dev_index = root / "corpus" / VERSION / "prefix.json"

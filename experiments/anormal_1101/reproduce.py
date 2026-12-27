@@ -123,6 +123,7 @@ def fit(root, plan, jobs):
     winners, _, _ = choices(root, plan["eligible"])
     print("development winners", winners, flush=True)
     launch_jobs(root, extra_jobs(plan, winners, primary), jobs)
+    run_step(root, "preflight")
     run_step(root, "ledger")
 
 

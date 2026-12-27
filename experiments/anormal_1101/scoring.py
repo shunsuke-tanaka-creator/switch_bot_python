@@ -43,7 +43,7 @@ from .prepare import features_dir
 from .supplement import group_intervals, side_components, side_intervals
 from .transitions import intervals, profile
 from .trial import experiment_folder
-from .uncertainty import comparisons, paired_effect
+from .uncertainty import comparisons, interaction, paired_effect
 from .windows import targets
 
 
@@ -212,6 +212,23 @@ def ablate(plan, counts):
     return rows
 
 
+def input_by_topology(plan, counts):
+    """Separate a shared input change from an additional gain due to independent cells."""
+    for row in plan.get("interactions", []):
+        seeds = row.get("seeds", PROTOCOL["development_seeds"])
+        other = row["control"]
+        full, base = row["augmented"], row["base"]
+        arrays = [
+            np.stack([counts[method, variant, 0 if method == "weekday" else seed] for seed in seeds])
+            for method in ("independent", other)
+            for variant in (full, base)
+        ]
+        for estimate in interaction(*arrays):
+            yield dict(
+                name=row["name"], control=other, augmented=full, base=base, seeds=len(seeds), **estimate
+            )
+
+
 def verdict(rows):
     scores = [
         r
@@ -259,6 +276,7 @@ def compute(root, folder, lock):
         if (part, condition) == CASES[0]:
             baseline = full
             store["contrasts"] = ablate(lock["plan"], counts)
+            store["interactions"] = list(input_by_topology(lock["plan"], counts))
         elif part == "test":
             for m, method in enumerate(MODES):
                 delta = paired_effect(baseline[m], full[m])

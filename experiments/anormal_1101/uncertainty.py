@@ -142,4 +142,34 @@ def paired_effect(reference, ablated, *, seed=None, replicates=None):
         difference=float(diff.mean()),
         **percentile(boot.mean(-1)),
         **dict(zip(CLOCK, map(float, diff))),
+        **{f"{c}_{tail}": v for k, c in enumerate(CLOCK) for tail, v in percentile(boot[:, k]).items()},
     )
+
+
+def interaction(
+    proposal_augmented, proposal_base, other_augmented, other_base, *, seed=None, replicates=None
+):
+    """2 by 2 paired change in the architecture gap across two ways to encode the data.
+
+    All four fits share the person, seed and evaluation-time positions in each draw.
+    Indices 0,1,2,3 respectively denote proposal+, proposal, control+, control.
+    """
+    cells = np.stack([proposal_augmented, proposal_base, other_augmented, other_base])
+    point, draws = bootstrap(cells, seed=seed, replicates=replicates)
+    result = []
+    for i, label in enumerate(("macro", *CLOCK)):
+        means = point.mean(-1) if i == 0 else point[:, i - 1]
+        sampled = draws.mean(-1) if i == 0 else draws[:, :, i - 1]
+        delta = sampled[:, 0] - sampled[:, 1] - sampled[:, 2] + sampled[:, 3]
+        result.append(
+            dict(
+                scope=label,
+                proposal_gain=float(means[0] - means[1]),
+                control_gain=float(means[2] - means[3]),
+                gap_base=float(means[1] - means[3]),
+                gap_augmented=float(means[0] - means[2]),
+                difference=float(means[0] - means[1] - means[2] + means[3]),
+                **percentile(delta),
+            )
+        )
+    return result
