@@ -22,6 +22,7 @@ from .network import MODES
 from .outcomes import ranking_metrics, stratified
 from .prepare import features_dir
 from .scoring import save_rows
+from .transitions import intervals, profile
 from .trial import experiment_folder
 from .windows import targets
 
@@ -69,6 +70,9 @@ def masks(root):
         yield "person", pid, np.arange(len(PEOPLE))[:, None] == k
     for pattern in sorted({p.pattern for p in PROFILES.values()}):
         yield "pattern", pattern, np.array([PROFILES[pid].pattern == pattern for pid in PEOPLE])[:, None]
+    hour = np.arange(fresh.shape[1])[None, :] % 24
+    for start, stop in [(0, 6), (6, 11), (11, 15), (15, 20), (20, 24)]:
+        yield "hour", f"{start:02d}-{stop - 1:02d}", (hour >= start) & (hour < stop)
     for m in range(7, 13):
         yield "month", str(m), meta["month"] == m
 
@@ -76,8 +80,9 @@ def masks(root):
 def inspect(root, recipes, seeds):
     truth = targets(root, "dev", read_json(features_dir(root) / "catalog.json"))["y"]
     selected = list(masks(root))
+    timeline = list(intervals(truth))
     for variant in recipes:
-        entries, strata = [], []
+        entries, strata, history = [], [], []
         for method in MODES:
             for seed in [0] if method == "weekday" else seeds:
                 folder = experiment_folder(root, variant, method, seed)
@@ -107,6 +112,7 @@ def inspect(root, recipes, seeds):
                             recall=result["dev"]["recall"][i],
                         )
                     )
+                history.extend(dict(label, **row) for row in profile(timeline, flags))
                 for row in stratified(truth, flags, selected):
                     strata.append(dict(label, **row))
                 print(
@@ -130,6 +136,7 @@ def inspect(root, recipes, seeds):
         path.mkdir(exist_ok=True, parents=True)
         save_rows(path / "scores.csv", entries)
         save_rows(path / "groups.csv", strata)
+        save_rows(path / "transitions.csv", history)
 
 
 if __name__ == "__main__":

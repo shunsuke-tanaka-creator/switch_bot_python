@@ -39,6 +39,7 @@ from .outcomes import (
     stratified,
 )
 from .prepare import features_dir
+from .transitions import intervals, profile
 from .trial import experiment_folder
 from .uncertainty import comparisons, paired_effect
 from .windows import targets
@@ -114,6 +115,7 @@ def score_condition(root, lock, part, condition, truth, audit, store):
     primary = {}
     all_counts = {}
     masks = list(groups(root, part, condition, audit))
+    timeline = list(intervals(truth["y"]))
     for job in lock["jobs"]:
         if (part, condition) not in cases(job):
             continue
@@ -147,6 +149,7 @@ def score_condition(root, lock, part, condition, truth, audit, store):
         store["primary_runs"].append(record)
         for name, entries in [
             ("strata", strata),
+            ("transitions", profile(timeline, flags)),
             ("events", events),
             ("adaptation", recovery),
             ("identification", identities),
@@ -249,6 +252,7 @@ def compute(root, folder, lock):
     for result, fields in [
         ("primary_runs", []),
         ("strata", ["group", "level", "horizon"]),
+        ("transitions", ["horizon", "phase", "first_hour", "last_hour"]),
         ("identification", ["truth", "axis"]),
         ("latency", ["horizon"]),
         ("answers", ["scope", "scale"]),

@@ -47,6 +47,7 @@ FIXED = (
     "ledger.py",
     "wording.py",
     "outcomes.py",
+    "transitions.py",
     "uncertainty.py",
 )
 
