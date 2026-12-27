@@ -1,0 +1,201 @@
+"""Prepare auditable offline study archives. Never traverse a production data directory."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import shutil
+import tempfile
+import zipfile
+from pathlib import Path
+
+from .common import HERE, PEOPLE, VERSION, corpus, digest, read_json, verify_files
+
+COMPRESSED = {".npz", ".png", ".pdf", ".gz", ".zip"}
+RUN_FILES = ("best.pt", "statistics.npz", "settings.json", "result.json", "epochs.json")
+CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".in"}
+
+
+def tree(folder, allowed):
+    """Allow-list files by extension. No scratch, user-input or model-upload directories."""
+    for path in sorted(folder.rglob("*")):
+        if (
+            path.is_file()
+            and path.suffix in allowed
+            and not any(p.startswith(".") or p == "__pycache__" for p in path.relative_to(folder).parts)
+        ):
+            yield path
+
+
+def dataset_files(root):
+    """Walk the signed-off manifest set, not the entire workspace."""
+    for name, parts in (("prefix", ("2031", "2032", "2033")), ("final", ("test", "replication"))):
+        index = root / "corpus" / VERSION / (name + ".json")
+        shards = read_json(index)
+        want = {
+            str((corpus(root, pid, part) / "manifest.json").relative_to(root))
+            for pid in PEOPLE
+            for part in parts
+        }
+        if set(shards) != want:
+            raise ValueError("Unexpected corpus index")
+        verify_files(root, shards)
+        yield index
+        for leaf in sorted(shards):
+            meta = root / leaf
+            entries = read_json(meta)["files"]
+            if set(entries) != {"stream.npz", "answers.npz", "truth.npz", "episodes.json"}:
+                raise ValueError("Unexpected shard contents")
+            verify_files(meta.parent, entries)
+            yield meta
+            for key in entries:
+                yield meta.parent / key
+        for ext in ("json", "npz"):
+            yield root / "vectors" / VERSION / (name + "." + ext)
+        yield from tree(root / "checks" / name, {".json", ".csv"})
+
+
+def selected_weights(root, lock):
+    yield root / "selection.json"
+    for row in lock["jobs"]:
+        statistical = row["method"] == "weekday"
+        name = "statistics.npz" if statistical else "best.pt"
+        base = root / "runs" / row["variant"] / row["method"] / f"s{row['seed']}"
+        files = [name, "result.json", "settings.json"]
+        if "primary" in row["groups"]:
+            files.append("support.json")
+        for f in files:
+            path = base / f
+            if lock["frozen_files"].get(str(path.relative_to(root))) != digest(path):
+                raise ValueError("Mismatched or unlocked model file")
+            yield path
+
+
+def trace_files(root, lock):
+    """The training diary and all completed candidates, including unsuccessful designs."""
+    represented = {(j["variant"], j["method"], j["seed"]) for j in lock["jobs"]}
+    for record in sorted((root / "runs").glob("*/*/s*/settings.json")):
+        folder = record.parent
+        recipe, method, seed = folder.parts[-3:]
+        official = (recipe, method, int(seed[1:])) in represented
+        result = folder / "result.json"
+        if result.is_file():
+            weights = folder / ("statistics.npz" if method == "weekday" else "best.pt")
+            if read_json(result)["sha256"] != digest(weights):
+                raise ValueError("Invalid candidate weights")
+        for key in RUN_FILES:
+            # The model archive already has the official weights and metadata.
+            if official and key != "epochs.json":
+                continue
+            if (folder / key).is_file():
+                yield folder / key
+    for name in ("ledger", "diagnostics", "attempts", "benchmarks"):
+        yield from tree(root / name, {".csv", ".json"})
+    yield from tree(root / "evaluation" / VERSION, {".npz", ".csv", ".json"})
+
+
+def attach(members, root, files, subdir=""):
+    root = root.resolve()
+    for f in files:
+        path = f.resolve(strict=True)
+        relative = path.relative_to(root)
+        name = (Path(subdir) / relative).as_posix()
+        if (
+            f.is_symlink()
+            or not path.is_file()
+            or name.startswith("/")
+            or ".." in Path(name).parts
+            or name in members
+            or name.endswith("SHA256SUMS")
+        ):
+            raise ValueError("Unexpected archive path or duplicate")
+        members[name] = path
+
+
+def check_zip(path, signatures):
+    inventory = path.stem + ".SHA256SUMS"
+    with zipfile.ZipFile(path) as saved:
+        items = saved.namelist()
+        if len(items) != len(signatures) + 1 or set(items) != set(signatures) | {inventory}:
+            raise ValueError("Archive membership mismatch")
+        for key, value in signatures.items():
+            with saved.open(key) as f:
+                if hashlib.file_digest(f, "sha256").hexdigest() != value:
+                    raise ValueError(f"Release verification failed for {key}")
+        manifest = "".join(f"{value}  {name}\n" for name, value in signatures.items())
+        if saved.read(inventory).decode("utf-8") != manifest:
+            raise ValueError("Corrupt checksum manifest")
+
+
+def write_zip(path, members):
+    """Stable member order, metadata and digests. Existing inconsistent files are not overwritten."""
+    signatures = {name: digest(members[name]) for name in sorted(members)}
+    if path.exists():
+        check_zip(path, signatures)
+        return
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        temp = Path(tmp) / path.name
+        with zipfile.ZipFile(temp, "x") as bundle:
+            for name in signatures:
+                src = members[name]
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                entry.compress_type = (
+                    zipfile.ZIP_STORED if src.suffix in COMPRESSED else zipfile.ZIP_DEFLATED
+                )
+                with (
+                    src.open("rb") as source,
+                    bundle.open(entry, "w", force_zip64=src.stat().st_size >= 2**31) as target,
+                ):
+                    shutil.copyfileobj(source, target, 1024 * 1024)
+            manifest = "".join(f"{value}  {name}\n" for name, value in signatures.items())
+            bundle.writestr(zipfile.ZipInfo(path.stem + ".SHA256SUMS"), manifest.encode("utf-8"))
+        check_zip(temp, signatures)
+        temp.replace(path)
+
+
+def publish(root, output, figures=None):
+    from .inference import _verify_archive
+    from .recheck import verify
+
+    root = root.resolve()
+    lock = _verify_archive(root)
+    results = root / "evaluation" / VERSION
+    verify_files(results, read_json(results / "manifest.json")["files"])
+    verify(results, lab=root)
+    sets = {k: {} for k in ("data", "models", "study")}
+    attach(sets["data"], root, dataset_files(root))
+    baseline = read_json(HERE / "docs" / "generator-lock.json")
+    references = list(baseline["code"]) + [
+        "__init__.py",
+        "quality.py",
+        "audit.py",
+        "wording.py",
+        "docs/dataset.md",
+        "docs/wording.md",
+        "docs/protocol.md",
+        "docs/generator-lock.json",
+        "docs/prefix-sample.csv",
+    ]
+    attach(sets["data"], HERE, [HERE / f for f in references], "reference")
+    attach(sets["models"], root, selected_weights(root, lock))
+    attach(sets["study"], root, trace_files(root, lock))
+    attach(sets["study"], HERE, tree(HERE, CODE_SUFFIXES), "experiments/anormal_1101")
+    if figures:
+        attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")
+    for label, members in sets.items():
+        path = output / f"anormal-{VERSION}-{label}.zip"
+        # Separate checksum manifests allow extraction of several archives into one folder.
+        write_zip(path, members)
+        print(path.name, len(members), path.stat().st_size, digest(path), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--figures", type=Path)
+    args = parser.parse_args()
+    publish(args.root, args.output, args.figures)
