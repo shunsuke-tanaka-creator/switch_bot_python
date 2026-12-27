@@ -44,6 +44,7 @@ FIXED = (
     "inference.py",
     "metrics.py",
     "scoring.py",
+    "recheck.py",
     "ledger.py",
     "wording.py",
     "outcomes.py",

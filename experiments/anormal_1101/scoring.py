@@ -13,6 +13,7 @@ import numpy as np
 
 from .common import (
     CLOCK,
+    PEOPLE,
     PROTOCOL,
     VERSION,
     digest,
@@ -127,6 +128,10 @@ def score_condition(root, lock, part, condition, truth, audit, store):
         if "primary" not in job["groups"]:
             continue
         primary[(method, seed)] = counts
+        for person, panel in zip(PEOPLE, counts.sum(1)):
+            for horizon, matrix in zip(CLOCK, panel):
+                fields = dict(zip(("tp", "fp", "fn", "tn"), map(int, matrix)))
+                store["person_counts"].append(dict(key, person=person, horizon=horizon, **fields))
         strata = stratified(truth["y"], flags, masks)
         events = event_outcomes(audit.episodes, flags)
         delays = delay_summary(events)

@@ -144,6 +144,7 @@ def evaluate(root, jobs, model, replay=False):
     run_step(root, "inference", "--jobs", min(3, jobs))
     run_step(root, "wording", "--final")
     run_step(root, "scoring")
+    run_step(root / "evaluation" / VERSION, "recheck", "--lab", root)
     if not (root / "benchmarks" / "run.json").is_file():
         run_step(root, "benchmark")
 
