@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict, dataclass
 
 import torch
@@ -12,8 +13,11 @@ from research.data import TEXT_DIM
 from research.data import F as OBS
 
 from .common import PEOPLE
+from .daily_update import UPDATE_MODES, UpdateGate, recent_writes
 from .features import COL, D
+from .objectives import mask_deviations, soft_f1_loss
 from .rhythm import DIM as RHYTHM_DIM
+from .temporal_readout import READOUTS, TemporalReadout
 
 NEURAL = ("single", "shared", "independent")
 MODES = (*NEURAL, "weekday")
@@ -37,11 +41,16 @@ class Architecture:
     raw_day_weight: float = 1.0
     separate_gradients: bool = False
     bridge: str = "none"
+    path_loss: float = 0.0
+    group_dropout: float = 0.0
+    trajectory: str = "last"
+    paired_initial: bool = False
+    daily_update: str = "none"
 
     @property
     def hidden(self):
         # Match recurrent + tap weights. The rest of the model has identical dimensions.
-        if self.method == "independent":
+        if self.method == "independent" or self.paired_initial:
             return self.width
 
         def size(hidden, n):
@@ -66,18 +75,43 @@ class MultiRate(nn.Module):
         super().__init__()
         if cfg.method not in NEURAL or cfg.fusion not in {"concat", "gated", "local", "modulated"}:
             raise ValueError("Invalid architecture")
+        if cfg.paired_initial and cfg.tapered:
+            raise ValueError("Paired initialization requires the same state width at each resolution")
         if not 0 <= cfg.locked_dropout < 1:
             raise ValueError("The locked dropout probability must be in [0, 1)")
         if cfg.day_dropout is not None and not 0 <= cfg.day_dropout < 1:
             raise ValueError("The daily dropout probability must be in [0, 1)")
+        if not 0 <= cfg.group_dropout < 1 or (cfg.group_dropout and not cfg.rhythm):
+            raise ValueError("Daily group masking requires personal deviations")
         if not 0 < cfg.raw_day_weight <= 1 or (cfg.raw_day_weight != 1 and not cfg.rhythm):
             raise ValueError("Day reweighting needs both original and derived signals")
-        if cfg.bridge not in {"none", "state", "bias"}:
+        if cfg.bridge == "fine_first" and cfg.method != "single":
+            raise ValueError("Order-only control is needed only with one continuous state")
+        if cfg.bridge not in {"none", "state", "bias", "latest", "fine_first"}:
             raise ValueError("Invalid recurrent bridge")
         if cfg.separate_gradients and cfg.bridge != "none":
             raise ValueError("A bridge creates an indirect path to the slower stream")
         if cfg.separate_gradients and cfg.fusion in {"gated", "local"}:
             raise ValueError("A direct tap shortcut would bypass gradient separation")
+        if not 0 <= cfg.path_loss <= 2 or (cfg.path_loss and (not cfg.carry or cfg.bridge != "none")):
+            raise ValueError("Daily path supervision requires an uninterrupted daily encoder")
+        if cfg.trajectory not in READOUTS or (
+            cfg.trajectory != "last" and (cfg.bridge != "none" or cfg.separate_gradients)
+        ):
+            raise ValueError("Trajectory study uses the common coupled loss and no recurrent bridge")
+        if cfg.daily_update not in UPDATE_MODES or (
+            cfg.daily_update != "none"
+            and (
+                cfg.bridge != "none"
+                or cfg.trajectory != "last"
+                or cfg.separate_gradients
+                or cfg.fusion != "concat"
+                or cfg.path_loss
+            )
+        ):
+            raise ValueError("Daily update comparison requires the unmodified temporal trajectories")
+        if cfg.method == "single" and cfg.omit >= 0:
+            raise ValueError("The single state cannot be ablated by dropping a readout")
         self.cfg = cfg
         counts = torch.as_tensor(day_counts, dtype=torch.int64)
         self.register_buffer("day_counts", counts)
@@ -89,7 +123,13 @@ class MultiRate(nn.Module):
         nn.init.normal_(self.resolution, std=0.1)
         nn.init.normal_(self.person.weight, std=0.1)
         sizes = cfg.widths if cfg.method == "independent" else (hidden,)
-        self.streams = nn.ModuleList([nn.LSTM(width, n, batch_first=True) for n in sizes])
+        if cfg.paired_initial:
+            # Matched-width ablation only. Consume the same random draws for
+            # all downstream weights. Copies start equal but do not share storage.
+            one = nn.LSTM(width, cfg.width, batch_first=True)
+            self.streams = nn.ModuleList([one] + [deepcopy(one) for _ in sizes[1:]])
+        else:
+            self.streams = nn.ModuleList([nn.LSTM(width, n, batch_first=True) for n in sizes])
         for cell in self.streams:
             n = cell.hidden_size
             with torch.no_grad():
@@ -128,7 +168,18 @@ class MultiRate(nn.Module):
             )
             nn.init.zeros_(self.modulator[-1].weight)
 
-        if cfg.bridge != "none":
+        if cfg.bridge == "latest":
+            # Input only at the endpoint of the next coarser window. Keep
+            # all upstream random masks paired with the unconnected model.
+            with torch.random.fork_rng(devices=[]):
+                self.links = nn.ModuleList()
+                for _ in range(2):
+                    adapter = nn.Sequential(
+                        nn.Linear(readout, 6, bias=False), nn.Tanh(), nn.Linear(6, width, bias=False)
+                    )
+                    nn.init.zeros_(adapter[-1].weight)
+                    self.links.append(adapter)
+        if cfg.bridge in {"state", "bias"}:
             # Index by destination: hour to micro, day to hour.
             self.links = nn.ModuleList()
             for n in cfg.widths[:2]:
@@ -138,6 +189,16 @@ class MultiRate(nn.Module):
                 )
                 nn.init.zeros_(adapter[-1].weight)
                 self.links.append(adapter)
+
+        if cfg.path_loss:
+            # This training-only head decodes a long-scale label at each DAY
+            # position directly from the state available at that position.
+            self.path_head = nn.Linear(cfg.widths[2], 1)
+
+        if cfg.trajectory != "last":
+            self.temporal = TemporalReadout(cfg.trajectory, readout)
+        if cfg.daily_update != "none":
+            self.update_gate = UpdateGate(cfg.daily_update, readout)
 
     def _mask_series(self, series, level=0):
         # One mask per example and stream, shared over time. Per-step
@@ -157,7 +218,7 @@ class MultiRate(nn.Module):
             weight = 0.25 * weight + 0.75 * torch.eye(3, device=flat.device, dtype=flat.dtype)
         return weight
 
-    def encode(self, x, person, phase, signals=None):
+    def projected(self, x, person, phase, signals=None):
         context = self.person(person) + self.phase(phase)
         projected = [
             self.project(series) + (context + self.resolution[k]).unsqueeze(1)
@@ -168,11 +229,30 @@ class MultiRate(nn.Module):
                 raise ValueError("Expected signals from all three observation windows")
             if self.cfg.raw_day_weight != 1.0:
                 projected[2] = projected[2] * self.cfg.raw_day_weight
+            if self.training and self.cfg.group_dropout:
+                signals = (*signals[:2], mask_deviations(signals[2], self.cfg.group_dropout))
             projected = [z + self.signal_projection(values) for z, values in zip(projected, signals)]
         if self.cfg.locked_dropout or self.cfg.day_dropout:
             projected = [self._mask_series(series, k) for k, series in enumerate(projected)]
+        return projected
+
+    def encode(self, x, person, phase, signals=None, *, trace_day=False):
+        if trace_day and not self.cfg.path_loss:
+            raise ValueError("Path requested without an auxiliary head")
+        projected = self.projected(x, person, phase, signals)
+        if self.cfg.bridge in {"latest", "fine_first"}:
+            return self.fine_first(projected)
         if self.cfg.bridge != "none":
             return self.linked(projected)
+        if self.cfg.daily_update != "none":
+            return self.daily_writes(projected)
+        if self.cfg.trajectory != "last":
+            sequences = self.trajectories(projected)
+            layers = self.projections if self.cfg.tapered else [self.tap] * 3
+            taps = self.temporal(sequences, layers, self.cfg.omit)
+            if trace_day:
+                return taps, self.path_head(sequences[2]).squeeze(-1)
+            return taps
         if self.cfg.method == "single":
             # Chronologically within each scale, coarse to fine. One state is propagated
             # across boundaries. All three boundary readouts remain available to fusion.
@@ -180,6 +260,13 @@ class MultiRate(nn.Module):
             z = self.streams[0](series)[0]
             lengths = [part.shape[1] for part in projected]
             values = [z[:, -1], z[:, -lengths[0] - 1], z[:, lengths[2] - 1]]
+            if trace_day:
+                daily_path = z[:, : lengths[2]]
+        elif trace_day:
+            layers = self.streams if self.cfg.method == "independent" else [self.streams[0]] * 3
+            values = [self._last(layers[k], projected[k]) for k in (0, 1)]
+            daily_path = layers[2](projected[2])[0]
+            values.append(daily_path[:, -1])
         elif self.cfg.method == "shared":
             # Three zero-initialized state pairs. Only the recurrent parameters are tied.
             values = [self._last(self.streams[0], seq) for seq in projected]
@@ -194,7 +281,55 @@ class MultiRate(nn.Module):
                 raise ValueError("The single state cannot be ablated by dropping a readout")
             active = torch.arange(3, device=taps.device) != self.cfg.omit
             taps = taps * active[None, :, None]
+        if trace_day:
+            return taps, self.path_head(daily_path).squeeze(-1)
         return taps
+
+    def daily_writes(self, projected):
+        sequences = self.trajectories(projected)
+        layers = self.projections if self.cfg.tapered else [self.tap] * 3
+        taps = torch.tanh(torch.stack([p(z[:, -1]) for p, z in zip(layers, sequences)], dim=1))
+        days = sequences[2].size(1)
+        # For one- and two-day windows recent_writes is the identity.
+        if days > 2:
+            cell = self.streams[-1]
+            z = recent_writes(cell, projected[2], sequences[2])
+            recent = torch.tanh(layers[2](z))
+        else:
+            recent = taps[:, 2]
+        # Block each omitted path before the faster states can affect the gate.
+        if self.cfg.omit >= 0:
+            active = torch.arange(3, device=taps.device) != self.cfg.omit
+            taps = taps * active[None, :, None]
+            recent = recent * active[2]
+        return self.update_gate(taps, recent)
+
+    def trajectories(self, projected):
+        if self.cfg.method == "single":
+            order = projected[::-1]
+            sequence = self.streams[0](torch.cat(order, dim=1))[0]
+            return sequence.split([x.size(1) for x in order], dim=1)[::-1]
+        layers = self.streams if self.cfg.method == "independent" else [self.streams[0]] * 3
+        return tuple(layer(x if self.cfg.carry else x[:, -1:])[0] for layer, x in zip(layers, projected))
+
+    def fine_first(self, projected):
+        """Process micro, hourly, daily in turn. Add the latest known fine-scale
+        summary only to the aligned last coarse input. No previous clock is revised.
+        The single LSTM carries unbroken state across the changes in resolution.
+        """
+        previous, summaries = None, []
+        for k, x in enumerate(projected):
+            stream = self.streams[k if self.cfg.method == "independent" else 0]
+            if not self.cfg.carry and self.cfg.method != "single":
+                x = x[:, -1:]
+            if k and self.cfg.bridge == "latest":
+                correction = 0.5 * torch.tanh(self.links[k - 1](summaries[-1]))
+                x = torch.cat((x[:, :-1], x[:, -1:] + correction[:, None]), 1)
+            z, previous = stream(x, previous if self.cfg.method == "single" else None)
+            project = self.projections[k] if self.cfg.tapered else self.tap
+            tap = torch.tanh(project(z[:, -1]))
+            summaries.append(tap * 0.0 if self.cfg.omit == k else tap)
+        return torch.stack(summaries, 1)
 
     def linked(self, projected):
         """Condition the next-finer recurrence using the slower terminal representation.
@@ -264,7 +399,13 @@ class MultiRate(nn.Module):
         return flat, project(flat), project(focus_fast), project(focus_slow)
 
     def forward(self, batch):
-        taps = self.encode(batch["x"], batch["person"], batch["phase"], batch.get("signals"))
+        args = (batch["x"], batch["person"], batch["phase"], batch.get("signals"))
+        if self.cfg.path_loss and self.training and self.cfg.omit != 2:
+            taps, path = self.encode(*args, trace_day=True)
+            return dict(self.heads(batch, taps), daily_path=path)
+        return self.heads(batch, self.encode(*args))
+
+    def heads(self, batch, taps):
         flat, z, fast, slow = self.representations(taps)
         groups = batch["history"].reshape(-1, 2, 4, 10)
         known = groups[..., 5:]
@@ -316,8 +457,18 @@ class MultiRate(nn.Module):
         macs = steps * cfg.projection * OBS + 6 * cfg.projection
         if cfg.rhythm:
             macs += steps * cfg.projection * RHYTHM_DIM
-        if cfg.bridge != "none":
+        if hasattr(self, "links"):
             macs += sum(p.numel() for p in self.links.parameters())
+        if cfg.trajectory != "last":
+            macs += 2 * sum(cfg.widths) * cfg.readout + sum(
+                p.numel() for p in self.temporal.links.parameters()
+            )
+        if cfg.daily_update != "none":
+            days = strides[2] if cfg.carry or cfg.method == "single" else 1
+            n = cfg.widths[2]
+            if days > 2:
+                macs += 8 * n * (cfg.projection + n) + n * cfg.readout
+            macs += sum(p.numel() for p in self.update_gate.parameters() if p.ndim == 2)
         for n, length in zip(cfg.widths, strides):
             count = length if cfg.carry or cfg.method == "single" else 1
             macs += 4 * n * (cfg.projection + n) * count + n * cfg.readout
@@ -367,15 +518,35 @@ def masked_average(value, mask):
     return (value * mask).sum() / mask.sum().clamp_min(1)
 
 
-def losses(output, y, weights, *, focal=0.0, aux=0.15, ssl=0.025, reconstruction=None):
+def losses(
+    output,
+    y,
+    weights,
+    *,
+    focal=0.0,
+    aux=0.15,
+    ssl=0.025,
+    reconstruction=None,
+    soft_f1=0.0,
+    path_loss=0.0,
+    keep_short_bce=False,
+):
     logits = output["logits"]
     truth = y["y"].float()
     point = F.binary_cross_entropy_with_logits(logits, truth, reduction="none", pos_weight=weights)
     if focal > 0:
-        point = point * (truth - logits.sigmoid()).abs().pow(focal)
+        focused = point * (truth - logits.sigmoid()).abs().pow(focal)
+        point = torch.cat([point[:, :1], focused[:, 1:]], 1) if keep_short_bce else focused
     if "edge" in y:
         point = point * y["edge"]
     alert = point.mean()
+    if soft_f1:
+        alert = alert + soft_f1 * soft_f1_loss(logits, truth)
+    if path_loss:
+        history = F.binary_cross_entropy_with_logits(
+            output["daily_path"], y["path_target"].float(), reduction="none", pos_weight=weights[2]
+        )
+        alert = alert + path_loss * masked_average(history, y["path_valid"])
     mask = y["ema"] > 0
     ema = masked_average(F.smooth_l1_loss(output["ema"], y["ema"], reduction="none"), mask)
     labels = y["ids"].long()

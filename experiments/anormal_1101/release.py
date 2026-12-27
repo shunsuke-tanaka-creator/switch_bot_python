@@ -13,7 +13,7 @@ from .common import HERE, PEOPLE, VERSION, corpus, digest, read_json, verify_fil
 
 COMPRESSED = {".npz", ".png", ".pdf", ".gz", ".zip"}
 RUN_FILES = ("best.pt", "statistics.npz", "settings.json", "result.json", "epochs.json")
-CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".in"}
+CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".in", ".bib"}
 
 
 def tree(folder, allowed):
@@ -156,7 +156,40 @@ def write_zip(path, members):
         temp.replace(path)
 
 
-def publish(root, output, figures=None):
+BUNDLES = ("data", "models", "study", "review")
+
+
+def review_files(root):
+    """Small independent verification kit. No text, weights or per-episode logs."""
+    folder = root / "evaluation" / VERSION
+    for name in (
+        "hourly-test-observed.npz",
+        "verdict.json",
+        "intervals.csv",
+        "person_counts.csv",
+        "primary_runs_mean.csv",
+        "primary_runs.csv",
+        "contrasts.csv",
+        "interactions.csv",
+        "factorials.csv",
+        "timing_intervals.csv",
+        "side_intervals.csv",
+        "missing_effects.csv",
+        "latency_mean.csv",
+        "transitions_mean.csv",
+        "identification_mean.csv",
+        "answers_mean.csv",
+        "strata_mean.csv",
+        "group_intervals.csv",
+        "adaptation_mean.csv",
+        "identity_switch_mean.csv",
+        "state_effects.csv",
+    ):
+        yield folder / name
+    yield root / "benchmarks" / "warm.csv"
+
+
+def publish(root, output, figures=None, only=None):
     from .inference import _verify_archive
     from .recheck import verify
 
@@ -165,8 +198,10 @@ def publish(root, output, figures=None):
     results = root / "evaluation" / VERSION
     verify_files(results, read_json(results / "manifest.json")["files"])
     verify(results, lab=root)
-    sets = {k: {} for k in ("data", "models", "study")}
-    attach(sets["data"], root, dataset_files(root))
+    labels = tuple(only or BUNDLES)
+    if not set(labels) <= set(BUNDLES) or len(set(labels)) != len(labels):
+        raise ValueError("Invalid bundle selection")
+    sets = {k: {} for k in labels}
     baseline = read_json(HERE / "docs" / "generator-lock.json")
     references = list(baseline["code"]) + [
         "__init__.py",
@@ -179,12 +214,26 @@ def publish(root, output, figures=None):
         "docs/generator-lock.json",
         "docs/prefix-sample.csv",
     ]
-    attach(sets["data"], HERE, [HERE / f for f in references], "reference")
-    attach(sets["models"], root, selected_weights(root, lock))
-    attach(sets["study"], root, trace_files(root, lock))
-    attach(sets["study"], HERE, tree(HERE, CODE_SUFFIXES), "experiments/anormal_1101")
-    if figures:
+    if "data" in sets:
+        attach(sets["data"], root, dataset_files(root))
+        attach(sets["data"], HERE, [HERE / f for f in references], "reference")
+    if "models" in sets:
+        attach(sets["models"], root, selected_weights(root, lock))
+    if "study" in sets:
+        attach(sets["study"], root, trace_files(root, lock))
+        attach(sets["study"], HERE, tree(HERE, CODE_SUFFIXES), "experiments/anormal_1101")
+    if "review" in sets:
+        attach(sets["review"], root, review_files(root), "review")
+        attach(
+            sets["review"],
+            HERE,
+            (HERE / k for k in ("protocol.json", "recheck.py", "plan.json", "docs/review.md")),
+            "review",
+        )
+    if figures and "study" in sets:
         attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")
+    if figures and "review" in sets:
+        attach(sets["review"], figures, tree(figures, {".pdf"}), "review/figures")
     for label, members in sets.items():
         path = output / f"anormal-{VERSION}-{label}.zip"
         # Separate checksum manifests allow extraction of several archives into one folder.
@@ -197,5 +246,6 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--figures", type=Path)
+    parser.add_argument("--only", choices=BUNDLES, nargs="+")
     args = parser.parse_args()
-    publish(args.root, args.output, args.figures)
+    publish(args.root, args.output, args.figures, args.only)

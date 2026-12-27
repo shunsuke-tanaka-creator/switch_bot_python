@@ -51,3 +51,12 @@ def test_membership_validation_and_model_digest(tmp_path):
         release.attach({}, leaf, [leaf / "support.json", leaf / "support.json"])
     with pytest.raises(ValueError):
         release.attach({}, leaf, [leaf / "result.json"], "../bad")
+
+
+def test_minimal_verification_kit_has_disjoint_paths_and_no_model_or_text(tmp_path):
+    paths = list(release.review_files(tmp_path))
+    assert len(paths) == len(set(paths))
+    assert all(p.parent.name in {"benchmarks", release.VERSION} for p in paths)
+    assert {p.name for p in paths if p.suffix != ".csv"} == {"verdict.json", "hourly-test-observed.npz"}
+    for required in ("person_counts.csv", "intervals.csv", "primary_runs_mean.csv"):
+        assert any(p.name == required for p in paths)

@@ -173,3 +173,24 @@ def interaction(
             )
         )
     return result
+
+
+def simultaneous(differences, *, seed=None, replicates=None):
+    """A common, unstudentized 95% bootstrap half-width for a family of Macro-F1 contrasts.
+
+    Input is an array of paired effects [contrast, seed, person], with the same
+    seed order and the same people in all contrasts. The shared maximum is taken
+    after centering each resampled contrast at its own observed value.
+    """
+    values = np.asarray(differences, np.float64)
+    if values.ndim != 3 or min(values.shape) < 1 or not np.all(np.isfinite(values)):
+        raise ValueError("Need finite, nonempty contrast x seed x person effects")
+    rules = PROTOCOL["bootstrap"]
+    rng = np.random.default_rng(rules["seed"] if seed is None else seed)
+    n = replicates or rules["replicates"]
+    people = draw_weights(rng, values.shape[2], n)
+    seeds = draw_weights(rng, values.shape[1], n)
+    center = values.mean((1, 2), keepdims=True)
+    noise = np.einsum("bq,bp,cqp->bc", seeds, people, values - center, optimize=True)
+    maxima = np.abs(noise).max(1)
+    return float(np.quantile(maxima, 0.95))

@@ -111,7 +111,7 @@ def test_fit_and_read_back(toy, method):
         trial.run(toy, dict(config, windows={"hours": 11}), method, seed)
 
 
-@pytest.mark.parametrize("extra", [{}, {"edge_strength": 2.5, "shorten_days": 0.7}])
+@pytest.mark.parametrize("extra", [{}, {"edge_strength": 2.5, "shorten_days": 0.7}, {"average_from": 1}])
 def test_recovery_has_identical_choices_after_interruption(toy, monkeypatch, extra):
     config = {
         "name": "interrupted",
@@ -141,8 +141,16 @@ def test_recovery_has_identical_choices_after_interruption(toy, monkeypatch, ext
         assert len(data["logs"]) == 2
         if name == "interrupted":
             first = data["weights"]
+            averaged = data["averaged"]
         else:
             assert all(torch.equal(first[k], v) for k, v in data["weights"].items())
+            if extra.get("average_from"):
+                assert data["averaged"]["n_averaged"].item() == 2
+                assert all(torch.equal(averaged[k], v) for k, v in data["averaged"].items())
+                assert any(not torch.equal(first[k], averaged["module." + k]) for k in first)
+                if a["epoch"] == 2:
+                    params = Engine(folder / name / "independent/s37").state.state_dict()
+                    assert all(torch.equal(v, averaged["module." + k]) for k, v in params.items())
 
 
 def test_balanced_sweep_uses_statistic_once(tmp_path):
@@ -154,16 +162,23 @@ def test_balanced_sweep_uses_statistic_once(tmp_path):
     assert [v[-1] for v in cells if v[-2] == "weekday"] == [0]
 
 
-@pytest.mark.parametrize("method", MODES)
-def test_new_derived_signals_train_on_only_the_same_input(toy, monkeypatch, method):
+def mock_rhythm(toy, monkeypatch):
     from experiments.anormal_1101 import rhythm
-    from experiments.anormal_1101.features import COL, D
+    from experiments.anormal_1101.features import D
 
     monkeypatch.setattr(rhythm, "FIT_END", FIT)
     monkeypatch.setattr(rhythm, "DEV_END", DEV)
     normalizer = np.zeros((len(PEOPLE), 3, 2, D), np.float32)
     normalizer[:, :, 1] = 1
     np.save(features_dir(toy) / "stats.npy", normalizer)
+
+
+@pytest.mark.parametrize("method", MODES)
+def test_new_derived_signals_train_on_only_the_same_input(toy, monkeypatch, method):
+    from experiments.anormal_1101 import rhythm
+    from experiments.anormal_1101.features import COL, D
+
+    mock_rhythm(toy, monkeypatch)
     config = {
         "name": "signals",
         "fit": {"epochs": 1, "batch": 128},
@@ -228,3 +243,51 @@ def test_change_weight_is_training_only_and_part_of_identity(toy, method):
         scored["prob"],
         np.load(trial.experiment_folder(toy, config["name"], method, seed) / "dev.npz")["prob"],
     )
+
+
+@pytest.mark.parametrize("method", MODES)
+def test_f1_penalty_is_reproducible_including_statistic(toy, method):
+    from experiments.anormal_1101.freeze import check_recipe
+
+    cfg = dict(
+        name="personal",
+        fit=dict(epochs=1, batch=50, person_batches=True, soft_f1=0.4),
+        windows=dict(hours=8, days=3),
+        weekday=dict(alpha=0.1),
+    )
+    seed = 0 if method == "weekday" else 37
+    result = trial.run(toy, cfg, method, seed)
+    assert 0 <= result["dev"]["macro"] <= 1
+    engine = Engine(trial.experiment_folder(toy, "personal", method, seed))
+    check_recipe(engine, cfg, method)
+    with pytest.raises(ValueError):
+        check_recipe(engine, dict(cfg, fit=dict(cfg["fit"], soft_f1=0)), method)
+
+
+def test_auxiliary_day_targets_and_random_truncation(toy):
+    config = dict(
+        name="path",
+        arch=dict(path_loss=0.15, tapered=True),
+        fit=dict(epochs=1, batch=128, shorten_days=0.7),
+        windows=dict(hours=8, days=7),
+    )
+    summary = trial.run(toy, config, "independent", 37)
+    assert 0 <= summary["dev"]["macro"] <= 1
+    folder = trial.experiment_folder(toy, "path", "independent", 37)
+    engine = Engine(folder)
+    assert engine.state.cfg.path_loss == 0.15
+    assert np.isfinite(engine.predict(WindowBank(toy, engine.windows), "dev")[0]["prob"]).all()
+
+
+def test_temporal_readout_with_auxiliary_and_group_mask(toy, monkeypatch):
+    config = dict(
+        name="temporal",
+        arch=dict(tapered=True, trajectory="context", group_dropout=0.2, path_loss=0.2),
+        fit=dict(epochs=1, batch=128),
+        windows=dict(hours=8, days=8, rhythm=True, pooled=True, anchor_gap=5),
+    )
+    mock_rhythm(toy, monkeypatch)
+    summary = trial.run(toy, config, "independent", 37)
+    assert 0 <= summary["dev"]["macro"] <= 1
+    engine = Engine(trial.experiment_folder(toy, "temporal", "independent", 37))
+    assert engine.state.cfg.trajectory == "context"

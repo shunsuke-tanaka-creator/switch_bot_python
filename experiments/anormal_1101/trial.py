@@ -28,9 +28,10 @@ from .network import (
     mask_current,
     torch_batch,
 )
+from .objectives import batches
 from .prepare import features_dir
 from .temporal_fit import change_weight, recent_context
-from .windows import WindowBank, Windows, batch_targets, targets
+from .windows import WindowBank, Windows, batch_targets, path_targets, targets
 
 TRAINER_FILES = (
     "network.py",
@@ -39,6 +40,10 @@ TRAINER_FILES = (
     "trial.py",
     "rhythm.py",
     "temporal_fit.py",
+    "temporal_readout.py",
+    "daily_update.py",
+    "objectives.py",
+    "reference.py",
     "transitions.py",
 )
 FORMAT = "anormal-research-checkpoint-1"
@@ -54,12 +59,26 @@ class Fit:
     ssl: float = 0.025
     masking: float = 0.2
     focal: float = 0.0
+    keep_short_bce: bool = False
     pos_power: float = 0.55
     clip: float = 1.0
     edge_strength: float = 0.0
     shorten_days: float = 0.0
+    person_batches: bool = False
+    soft_f1: float = 0.0
+    average_from: int = 0
 
     def __post_init__(self):
+        if self.keep_short_bce and self.focal <= 0:
+            raise ValueError("To vary focal loss by horizon set a positive exponent")
+        if (
+            not isinstance(self.average_from, int)
+            or self.average_from < 0
+            or self.average_from > self.epochs
+        ):
+            raise ValueError("Parameter averaging must start within the training run")
+        if not np.isfinite(self.soft_f1) or self.soft_f1 < 0 or (self.soft_f1 and not self.person_batches):
+            raise ValueError("Per-person F1 needs homogeneous batches and a nonnegative weight")
         if (
             not np.isfinite(self.edge_strength)
             or self.edge_strength < 0
@@ -142,15 +161,17 @@ def predict(net, bank, part, batch_size=512, *, scores_only=False, embeddings=Fa
 def train_epoch(net, optimizer, training, obs, weights, fit, seed, epoch):
     begin = perf_counter()
     net.train()
-    order = np.random.default_rng([seed, epoch]).permutation(obs.positions("train").ravel())
+    positions = obs.positions("train")
     shorten_rng = np.random.default_rng([seed, epoch, 9917]) if fit.shorten_days else None
     totals = np.zeros(5)
-    for j in range(0, len(order), fit.batch):
-        codes = order[j : j + fit.batch]
+    for codes in batches(positions, fit.batch, seed, epoch, fit.person_batches):
         batch = torch_batch(obs.input(codes))
         if fit.shorten_days:
             recent_context(batch, shorten_rng, fit.shorten_days)
         data = batch_targets(training, codes)
+        path_loss = net.cfg.path_loss if net.cfg.omit != 2 else 0.0
+        if path_loss:
+            data.update(path_targets(training, codes, obs, batch["x"][2].shape[1]))
         masked = None
         if fit.ssl:
             data["future"], data["future_mask"] = obs.supervise(codes)
@@ -162,6 +183,9 @@ def train_epoch(net, optimizer, training, obs, weights, fit, seed, epoch):
             torch_batch(data),
             weights,
             focal=fit.focal,
+            keep_short_bce=fit.keep_short_bce,
+            soft_f1=fit.soft_f1,
+            path_loss=path_loss,
             aux=fit.auxiliary,
             ssl=fit.ssl,
             reconstruction=masked,
@@ -170,7 +194,7 @@ def train_epoch(net, optimizer, training, obs, weights, fit, seed, epoch):
         torch.nn.utils.clip_grad_norm_(net.parameters(), fit.clip, error_if_nonfinite=True)
         optimizer.step()
         totals += np.r_[float(cost.detach()), pieces.numpy()] * len(codes)
-    return (totals / len(order)).tolist(), perf_counter() - begin
+    return (totals / positions.size).tolist(), perf_counter() - begin
 
 
 def experiment_folder(root, variant, method, seed):
@@ -185,6 +209,12 @@ def materialize_config(config, method):
         params[k].update(args)
     windows = Windows(**params["windows"])
     architecture = Architecture(method=method, rhythm=windows.rhythm, **params["arch"])
+    if architecture.bridge == "latest" and windows.fixed_day:
+        raise ValueError("Only pass fine summaries when the coarse endpoints coincide")
+    if architecture.trajectory != "last" and windows.annual:
+        raise ValueError("Day-state comparisons require equally spaced days")
+    if architecture.path_loss and windows.phase_enabled:
+        raise ValueError("Use only the phase encoded in each historical observation")
     return architecture, windows, Fit(**params["fit"])
 
 
@@ -270,6 +300,9 @@ def run_neural(root, config, method, seed, dest):
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=fit.epochs, eta_min=fit.lr * 0.13
     )
+    # Average epoch-end snapshots. Optimize only the original weights. At each
+    # epoch evaluate exactly ONE model, preserving the calibration budget.
+    averaged = torch.optim.swa_utils.AveragedModel(net) if fit.average_from else None
     logs = []
     if resume.exists():
         saved = torch.load(resume, weights_only=True, map_location="cpu")
@@ -278,11 +311,17 @@ def run_neural(root, config, method, seed, dest):
         schedule.load_state_dict(saved["schedule"])
         torch.set_rng_state(saved["rng"])
         logs = saved["logs"]
+        if averaged is not None:
+            averaged.load_state_dict(saved["averaged"])
     for epoch in range(len(logs) + 1, fit.epochs + 1):
         lr = optimizer.param_groups[0]["lr"]
         loss, seconds = train_epoch(net, optimizer, train, obs, weights, fit, seed, epoch)
         schedule.step()
-        predictions, cal_time = predict(net, obs, "cal", scores_only=True)
+        candidate = net
+        if averaged is not None and epoch >= fit.average_from:
+            averaged.update_parameters(net)
+            candidate = averaged.module
+        predictions, cal_time = predict(candidate, obs, "cal", scores_only=True)
         cut, score = choose_thresholds(cal["y"], predictions["prob"])
         record = dict(
             epoch=epoch,
@@ -293,6 +332,7 @@ def run_neural(root, config, method, seed, dest):
             loss=loss,
             threshold=cut.tolist(),
             calibration=score,
+            average_count=int(averaged.n_averaged) if averaged is not None else 0,
         )
         improved = not logs or score > max(r["calibration"] for r in logs)
         logs.append(record)
@@ -301,7 +341,7 @@ def run_neural(root, config, method, seed, dest):
                 best,
                 dict(
                     format=FORMAT,
-                    weights=net.state_dict(),
+                    weights=candidate.state_dict(),
                     arch=asdict(arch),
                     windows=asdict(windows),
                     cut=cut.tolist(),
@@ -315,6 +355,7 @@ def run_neural(root, config, method, seed, dest):
             dict(
                 weights=net.state_dict(),
                 optimizer=optimizer.state_dict(),
+                averaged=averaged.state_dict() if averaged is not None else None,
                 schedule=schedule.state_dict(),
                 rng=torch.get_rng_state(),
                 logs=logs,

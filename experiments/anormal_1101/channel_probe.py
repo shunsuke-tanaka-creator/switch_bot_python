@@ -18,6 +18,7 @@ import torch
 from .common import CLOCK, PROTOCOL, load_npz, read_json
 from .metrics import confusions, statistics
 from .network import NEURAL, torch_batch
+from .objectives import SUBSETS
 from .prepare import features_dir
 from .rhythm import MEASURES
 from .runtime import Engine
@@ -25,21 +26,6 @@ from .scoring import save_rows
 from .trial import experiment_folder
 from .windows import WindowBank, targets
 
-SUBSETS = {
-    "typing": (
-        "typing_pace",
-        "edit_share",
-        "pause_share",
-        "length",
-        "frequency",
-        "session_sin",
-        "session_cos",
-    ),
-    "motion": ("walk_rate", "steps", "stride", "speed"),
-    "doors": ("outer_door", "inner_door", "door_sin", "door_cos"),
-    "charging": ("charging",),
-    "all": MEASURES,
-}
 STREAMS = ("5min", "hour", "day")
 
 

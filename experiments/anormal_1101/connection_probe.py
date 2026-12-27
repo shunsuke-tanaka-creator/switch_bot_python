@@ -29,6 +29,10 @@ def disable(net):
     if net.training:
         raise ValueError("Never disable links while fitting")
     links = list(getattr(net, "links", ()))
+    if hasattr(net, "temporal"):
+        links.extend(net.temporal.links)
+    if hasattr(net, "update_gate") and hasattr(net.update_gate, "link"):
+        links.append(net.update_gate.link)
     if hasattr(net, "modulator"):
         links.append(net.modulator)
     if not links:

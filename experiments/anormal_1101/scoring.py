@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import os
 import tempfile
 from collections import defaultdict
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .carry_scores import effects, state_scores
 from .common import (
     CLOCK,
     PEOPLE,
@@ -23,6 +25,7 @@ from .common import (
     verify_files,
     write_json,
 )
+from .id_switch import scores as switches
 from .inference import CASES, _verify_archive, cases, prediction_base, prediction_dir
 from .metrics import summarize
 from .network import MODES
@@ -41,9 +44,17 @@ from .outcomes import (
 )
 from .prepare import features_dir
 from .supplement import group_intervals, side_components, side_intervals
+from .timing import components as timing_components
+from .timing import timing_intervals
 from .transitions import intervals, profile
 from .trial import experiment_folder
-from .uncertainty import comparisons, interaction, paired_effect
+from .uncertainty import (
+    comparisons,
+    f1_values,
+    interaction,
+    paired_effect,
+    simultaneous,
+)
 from .windows import targets
 
 
@@ -113,9 +124,28 @@ def score_one(root, job, part, condition, truth):
     return data, flags, counts, row
 
 
-def score_condition(root, lock, part, condition, truth, audit, store):
+def save_binary(folder, part, condition, y, decisions):
+    """Small lossless hourly panel for auditing counts without loading any trained model."""
+    names, flags, checks = zip(*decisions)
+    np.savez_compressed(
+        folder / f"hourly-{part}-{condition}.npz",
+        truth=y.astype(bool),
+        fired=np.stack(flags),
+        method=[j["method"] for j in names],
+        variant=[j["variant"] for j in names],
+        seed=[j["seed"] for j in names],
+        threshold=np.asarray([j["threshold"] for j in names], np.float32),
+        probability_sha256=checks,
+        participants=PEOPLE[: len(y)],
+        horizons=CLOCK,
+    )
+
+
+def score_condition(root, lock, part, condition, truth, audit, store, folder):
     primary = {}
-    all_counts, per_group, other = {}, {}, {}
+    decisions = []
+    state_counts = defaultdict(dict)
+    all_counts, per_group, other, timing = {}, {}, {}, {}
     masks = list(groups(root, part, condition, audit))
     timeline = list(intervals(truth["y"]))
     for job in lock["jobs"]:
@@ -126,9 +156,14 @@ def score_condition(root, lock, part, condition, truth, audit, store):
         data, flags, counts, row = score_one(root, job, part, condition, truth)
         store["all_runs"].append(dict(key, **row))
         all_counts[(method, variant, seed)] = counts
+        if "state_probe" in job["groups"] and (part, condition) == CASES[0]:
+            state_counts[method, variant][seed] = state_scores(
+                key, data, np.asarray(job["threshold"], np.float32), truth, audit, store, scalar_metrics
+            )
         if "primary" not in job["groups"]:
             continue
         primary[(method, seed)] = counts
+        decisions.append((job, flags, hashlib.sha256(data["prob"].tobytes()).hexdigest()))
         for person, panel in zip(PEOPLE, counts.sum(1)):
             for horizon, matrix in zip(CLOCK, panel):
                 fields = dict(zip(("tp", "fp", "fn", "tn"), map(int, matrix)))
@@ -139,6 +174,7 @@ def score_condition(root, lock, part, condition, truth, audit, store):
         events = event_outcomes(audit.episodes, flags)
         delays = delay_summary(events)
         recovery = adaptation(truth["y"], flags, audit.change)
+        timing[method, seed] = timing_components(truth["y"], flags, events, recovery)
         identities = identity_outcomes(truth["ids"], audit.latent, data)
         answers, weather = answer_outcomes(truth["ema"], data, audit.weather)
         record = dict(
@@ -161,12 +197,15 @@ def score_condition(root, lock, part, condition, truth, audit, store):
             ("events", events),
             ("adaptation", recovery),
             ("identification", identities),
+            ("identity_switch", switches(audit.latent, data["ids"])),
             ("answers", answers),
         ]:
             store[name].extend(dict(key, **item) for item in entries)
         for i, horizon in enumerate(CLOCK):
             store["latency"].append(dict(key, horizon=horizon, **delays[horizon]))
         print(utc(), part, condition, method, seed, f"F1={row['macro']:.5f}", flush=True)
+    save_binary(folder, part, condition, truth["y"], decisions)
+    store["state_effects"].extend(effects(state_counts))
     # Replicated array positions are for shared bootstrap indexing only, never a source of
     # degrees of freedom for the deterministic statistical estimator.
     seeds = PROTOCOL["locked_seeds"]
@@ -174,6 +213,7 @@ def score_condition(root, lock, part, condition, truth, audit, store):
     for label, rows in (
         ("group_intervals", group_intervals(per_group, seeds, reps)),
         ("side_intervals", side_intervals(other, seeds, reps)),
+        ("timing_intervals", timing_intervals(timing, seeds, reps)),
     ):
         store[label].extend(dict(part=part, condition=condition, **r) for r in rows)
     full = np.stack([[primary[(m, 0 if m == "weekday" else s)] for s in seeds] for m in MODES])
@@ -186,8 +226,28 @@ def add_intervals(store, full, part, condition):
         store["intervals"].extend(dict(key, **row) for row in comparisons(full, block=block))
 
 
+def append_joint_bands(rows, families):
+    for entries in families.values():
+        width = simultaneous([panel for _, panel in entries])
+        for index, panel in entries:
+            row = rows[index]
+            if abs(row["difference"] - panel.mean()) > 1.0e-10:
+                raise ArithmeticError("Paired contrast axes disagree")
+            row.update(
+                joint_n=len(entries),
+                joint_lo=row["difference"] - width,
+                joint_hi=row["difference"] + width,
+            )
+    return rows
+
+
+def panels(counts):
+    return f1_values(counts.sum(axis=2)).mean(-1)
+
+
 def ablate(plan, counts):
     rows = []
+    families = defaultdict(list)
     for contrast in plan["contrasts"]:
         a, b = (tuple(contrast[field]) for field in ("full", "reduced"))
         selected = contrast.get("seeds", PROTOCOL["development_seeds"])
@@ -197,7 +257,9 @@ def ablate(plan, counts):
                 return np.stack([counts[(*which, 0)]] * len(selected))
             return np.stack([counts[(*which, s)] for s in selected])
 
-        difference = paired_effect(retrieve(a), retrieve(b))
+        full, reduced = retrieve(a), retrieve(b)
+        difference = paired_effect(full, reduced)
+        families[tuple(selected)].append((len(rows), panels(full) - panels(reduced)))
         rows.append(
             dict(
                 name=contrast["name"],
@@ -209,11 +271,13 @@ def ablate(plan, counts):
                 **difference,
             )
         )
-    return rows
+    return append_joint_bands(rows, families)
 
 
 def input_by_topology(plan, counts):
     """Separate a shared input change from an additional gain due to independent cells."""
+    families = defaultdict(list)
+    results = []
     for row in plan.get("interactions", []):
         seeds = row.get("seeds", PROTOCOL["development_seeds"])
         other = row["control"]
@@ -223,10 +287,63 @@ def input_by_topology(plan, counts):
             for method in ("independent", other)
             for variant in (full, base)
         ]
+        a, b, c, d = map(panels, arrays)
         for estimate in interaction(*arrays):
-            yield dict(
-                name=row["name"], control=other, augmented=full, base=base, seeds=len(seeds), **estimate
+            if estimate["scope"] == "macro":
+                families[tuple(seeds)].append((len(results), a - b - c + d))
+            results.append(
+                dict(
+                    name=row["name"],
+                    control=other,
+                    augmented=full,
+                    base=base,
+                    seeds=len(seeds),
+                    joint_n=None,
+                    joint_lo=None,
+                    joint_hi=None,
+                    **estimate,
+                )
             )
+    return append_joint_bands(results, families)
+
+
+def factorial_effects(plan, counts):
+    """Pair two interventions within a method. A positive interaction means that
+    adding the first has a larger effect in the presence of the second.
+    """
+    families = defaultdict(list)
+    rows = []
+    for item in plan.get("factorials", []):
+        method = item["method"]
+        seeds = [0] if method == "weekday" else item.get("seeds", PROTOCOL["development_seeds"])
+        order = ("both", "second_only", "first_only", "neither")
+        arrays = [np.stack([counts[method, item[z], seed] for seed in seeds]) for z in order]
+        a, b, c, d = map(panels, arrays)
+        for effect in interaction(*arrays):
+            if effect["scope"] == "macro":
+                families[tuple(seeds)].append((len(rows), a - b - c + d))
+            rows.append(
+                dict(
+                    name=item["name"],
+                    method=method,
+                    first=item["first"],
+                    second=item["second"],
+                    **{k: item[k] for k in order},
+                    seeds=len(seeds),
+                    scope=effect["scope"],
+                    first_alone=effect["control_gain"],
+                    second_alone=effect["gap_base"],
+                    first_with_second=effect["proposal_gain"],
+                    second_with_first=effect["gap_augmented"],
+                    difference=effect["difference"],
+                    lo=effect["lo"],
+                    hi=effect["hi"],
+                    joint_n=None,
+                    joint_lo=None,
+                    joint_hi=None,
+                )
+            )
+    return append_joint_bands(rows, families)
 
 
 def verdict(rows):
@@ -265,7 +382,7 @@ def compute(root, folder, lock):
             truth = targets(root, part, catalog)
             audit = side_information(root, part, catalog)
             active = part
-        full, counts = score_condition(root, lock, part, condition, truth, audit, store)
+        full, counts = score_condition(root, lock, part, condition, truth, audit, store, folder)
         add_intervals(store, full, part, condition)
         np.savez_compressed(
             folder / f"daily-{part}-{condition}.npz",
@@ -277,6 +394,7 @@ def compute(root, folder, lock):
             baseline = full
             store["contrasts"] = ablate(lock["plan"], counts)
             store["interactions"] = list(input_by_topology(lock["plan"], counts))
+            store["factorials"] = factorial_effects(lock["plan"], counts)
         elif part == "test":
             for m, method in enumerate(MODES):
                 delta = paired_effect(baseline[m], full[m])
@@ -286,6 +404,10 @@ def compute(root, folder, lock):
         ("strata", ["group", "level", "horizon"]),
         ("transitions", ["horizon", "phase", "first_hour", "last_hour"]),
         ("identification", ["truth", "axis"]),
+        ("identity_switch", ["axis"]),
+        ("state_runs", ["state"]),
+        ("state_switches", ["state", "axis"]),
+        ("state_latency", ["state", "horizon"]),
         ("latency", ["horizon"]),
         ("answers", ["scope", "scale"]),
         ("adaptation", ["person"]),

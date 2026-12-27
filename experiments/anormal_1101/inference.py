@@ -102,6 +102,13 @@ def _group(inputs):
             (data["prob"] >= 0) & (data["prob"] <= 1)
         ):
             raise ValueError("Invalid prediction")
+        state_timing = None
+        if "state_probe" in job["groups"] and (part, condition) == CASES[0]:
+            from .carry import replay, verify_arrays
+
+            extra, state_timing = replay(engine.state, bank, part)
+            verify_arrays(data, extra, state_timing)
+            data.update(extra)
         target.parent.mkdir(exist_ok=True, parents=True)
         save_predictions(bundle, data)
         record = dict(
@@ -109,6 +116,7 @@ def _group(inputs):
             sha256=digest(bundle),
             forward_s=elapsed,
             with_maps_s=total,
+            state_timing=state_timing,
             completed=utc(),
             positions=len(PEOPLE) * HOURS[part],
         )

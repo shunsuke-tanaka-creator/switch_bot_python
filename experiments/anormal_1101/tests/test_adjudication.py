@@ -5,6 +5,7 @@ import csv
 import numpy as np
 
 from experiments.anormal_1101 import outcomes, windows
+from experiments.anormal_1101.carry import PROBES
 from experiments.anormal_1101.common import (
     DEV_END,
     FINALS,
@@ -102,7 +103,10 @@ def test_end_to_end_reporting_on_unrelated_toy_arrays(tmp_path, monkeypatch):
         np.save(folder / "fresh.npy", np.ones((len(people), n), bool))
         np.save(folder / "stress.npy", np.zeros((len(people), n), bool))
         np.save(folder / "visibility.npy", np.ones((len(people), n, 6)))
-    jobs = official_jobs({m: "toy" for m in MODES}, {})
+    jobs = official_jobs(
+        {m: "toy" for m in MODES},
+        {"state_probe": [dict(method=m, variant="toy", seeds=seeds) for m in ("independent", "shared")]},
+    )
     for j in jobs:
         method = j["method"]
         fixed = dict(sha256="toy", threshold=[0.5, 0.5, 0.5])
@@ -119,8 +123,16 @@ def test_end_to_end_reporting_on_unrelated_toy_arrays(tmp_path, monkeypatch):
             )
             labels = np.zeros((len(people), n, 2), int)
             prob = truth.astype(float) if method == "independent" else np.zeros(truth.shape)
+            arrays = {}
+            if (part, condition) == CASES[0] and "state_probe" in j["groups"]:
+                for arm in PROBES:
+                    prefix = "carry_" + arm + "_"
+                    arrays[prefix + "ids"] = labels
+                    arrays[prefix + "prob"] = np.zeros_like(prob) if arm == "all" else prob
+                    arrays[prefix + "ema"] = np.full((len(people), n, 2, 5), 3.0)
             np.savez(
                 stem.with_suffix(".npz"),
+                **arrays,
                 prob=prob,
                 ids=labels,
                 candidate=labels,
@@ -148,3 +160,28 @@ def test_end_to_end_reporting_on_unrelated_toy_arrays(tmp_path, monkeypatch):
         assert float(next(csv.DictReader(f))["difference"]) == 1
     with (report / "missing_effects.csv").open() as f:
         assert all(float(row["difference"]) == 0 for row in csv.DictReader(f))
+    with (report / "identity_switch_mean.csv").open() as f:
+        rows = list(csv.DictReader(f))
+        assert len(rows) == len(MODES) * len(CASES) * 2 and all(float(r["switches"]) == 0 for r in rows)
+    with (report / "state_effects.csv").open() as f:
+        rows = list(csv.DictReader(f))
+        assert len(rows) == 2 * len(PROBES)
+        for row in rows:
+            expected = -1 if row["method"] == "independent" and row["state"] == "all" else 0
+            assert float(row["difference"]) == float(row["lo"]) == float(row["hi"]) == expected
+    for name, k in (("state_switches_mean", 2), ("state_runs_mean", 1), ("state_latency_mean", 3)):
+        with (report / (name + ".csv")).open() as f:
+            rows = list(csv.DictReader(f))
+            assert len(rows) == 2 * (len(PROBES) + 1) * k
+            assert all(float(r["runs"]) == len(seeds) for r in rows)
+    from experiments.anormal_1101.recheck import hourly_counts
+
+    for part, condition in CASES:
+        archive = report / f"hourly-{part}-{condition}.npz"
+        grid = hourly_counts(archive, dict(PROTOCOL, participants=list(people)), n)
+        assert grid.shape == (4, 2, 2, 3, 4)
+        assert (grid[2, :, :, 0, 0] == 2).all() and (grid[1, :, :, 0, 2] == 2).all()
+        with np.load(archive, allow_pickle=False) as z:
+            assert z["fired"].shape == (7, 2, n, 3)
+            assert z["threshold"].shape == (7, 3)
+            assert len(set(z["probability_sha256"])) == 2

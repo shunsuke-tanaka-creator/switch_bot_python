@@ -39,6 +39,9 @@ FIXED = (
     *FEATURE_SOURCE,
     *TRAINER_FILES,
     "runtime.py",
+    "carry.py",
+    "carry_scores.py",
+    "id_switch.py",
     "weekday.py",
     "freeze.py",
     "inference.py",
@@ -46,6 +49,7 @@ FIXED = (
     "scoring.py",
     "recheck.py",
     "supplement.py",
+    "timing.py",
     "ledger.py",
     "wording.py",
     "outcomes.py",
@@ -126,20 +130,20 @@ def check_cells(plan, work):
     """Fail before generating the held-out inputs if any comparison lacks a fitted cell."""
     roster = {(r["method"], r["variant"], r["seed"]) for r in work}
     used = set()
-    for section in ("contrasts", "interactions"):
+    for section in ("contrasts", "interactions", "factorials"):
         for row in plan.get(section, []):
             if not row["name"] or row["name"] in used:
                 raise ValueError("Comparison names must be unique")
             used.add(row["name"])
-            seeds = row.get("seeds", PROTOCOL["development_seeds"])
-            if (
-                not seeds
-                or len(seeds) != len(set(seeds))
-                or not set(seeds) <= set(PROTOCOL["locked_seeds"])
-            ):
+            deterministic = section == "factorials" and row.get("method") == "weekday"
+            allowed = [0] if deterministic else PROTOCOL["locked_seeds"]
+            seeds = row.get("seeds", [0] if deterministic else PROTOCOL["development_seeds"])
+            if not seeds or len(seeds) != len(set(seeds)) or not set(seeds) <= set(allowed):
                 raise ValueError("Unregistered or duplicate comparison seeds")
             if section == "contrasts":
                 cells = [tuple(row[k]) for k in ("full", "reduced")]
+            elif section == "factorials":
+                cells = [(row["method"], row[k]) for k in ("both", "first_only", "second_only", "neither")]
             else:
                 if row["control"] not in PROTOCOL["controls"]:
                     raise ValueError("Choose a control for the interaction")
@@ -233,6 +237,12 @@ def seal(root, plan):
             raise ValueError("Input sets differ")
         recipes[name] = read_json(recipe_file(name))
         check_recipe(engine, recipes[name], method)
+        if "state_probe" in item["groups"]:
+            from .carry import check_supported
+
+            if engine.statistical:
+                raise ValueError("State probe needs a recurrent model")
+            check_supported(engine.state.cfg, engine.windows)
         if engine.windows.rhythm:
             from .rhythm import directory, verify
 

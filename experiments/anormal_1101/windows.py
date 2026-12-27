@@ -47,6 +47,10 @@ class Windows:
     rhythm: bool = False
     pooled: bool = False
     micro_hours: int = 1
+    calendar: bool | None = None
+    pool_hours: int = 24
+    fixed_day: bool = False
+    anchor_gap: int = 0
 
     def __post_init__(self):
         if (
@@ -54,8 +58,23 @@ class Windows:
             or self.days < 1
             or not 1 <= self.micro_hours <= WARMUP
             or (self.pooled and not self.rhythm)
+            or self.pool_hours not in (24, 72, 168)
+            or (self.pool_hours != 24 and not self.pooled)
+            or self.anchor_gap not in (0, 1, 5, 49)
+            or (self.anchor_gap and not self.pooled)
         ):
             raise ValueError("Positive window sizes and available rhythm summaries are required")
+
+    @property
+    def phase_enabled(self):
+        # Retain the joint intervention in r01/r04/r13, while allowing
+        # a two-factor comparison of phase vs. additional past observations.
+        return self.annual if self.calendar is None else self.calendar
+
+    def day_end(self, hours):
+        # The clock is indexed by the start of its just-completed hour.
+        # Hour 23 is the observation interval that ends at local midnight.
+        return hours - ((hours + 1) % 24) if self.fixed_day else hours
 
     def offsets(self):
         daily = np.arange(self.days - 1, -1, -1, dtype=np.int32) * 24
@@ -124,7 +143,13 @@ class WindowBank:
         self.visibility = _open(path, "visibility")
         self.base = 0 if part == "prefix" else DEV_END
         # Only hourly and daily streams require a suffix from the prior years at inference.
-        self.pad = 0 if not self.base else max(int(self.offset_h.max()), int(self.offset_d.max()), 1)
+        self.pad = (
+            0
+            if not self.base
+            else max(
+                int(self.offset_h.max()), int(self.offset_d.max()) + (23 if windows.fixed_day else 0), 1
+            )
+        )
         self.source = {}
         for k in ("hour", "day"):
             source = _open(path, k)
@@ -153,11 +178,16 @@ class WindowBank:
             if windows.pooled:
                 h = self.rhythm["hour"]
                 # Extra observations before the oldest possible daily window are
-                # needed at the first 23 clocks of the new partition.
+                # needed for the trailing sum at the start of a new partition.
                 if self.pad:
-                    extra = _open(directory(root), "hour")[:, -self.pad - 23 : -self.pad]
-                    h = np.concatenate([extra, h], axis=1)
-                self.rhythm["day"] = pooled_innovations(h)[:, -self.rhythm["hour"].shape[1] :]
+                    extra = pooled_lookback(windows)
+                    previous = _open(directory(root), "hour")[:, -self.pad - extra : -self.pad]
+                    if previous.shape[1] != extra:
+                        raise ValueError("Prior years do not cover the requested reference window")
+                    h = np.concatenate([previous, h], axis=1)
+                self.rhythm["hour"], self.rhythm["day"] = pooled_views(
+                    h, windows, self.rhythm["hour"].shape[1]
+                )
         self.preceding = {}
         if self.base and windows.micro_hours > 1:
             previous = windows.micro_hours - 1
@@ -179,7 +209,8 @@ class WindowBank:
             v = recent_bins(self.rhythm["micro"], self.preceding.get("signals"), person, t, length)
             signals.append(v.astype(np.float32))
         for k, lag in (("hour", self.offset_h), ("day", self.offset_d)):
-            times = (t + self.pad)[:, None] - lag
+            endpoint = self.windows.day_end(t) if k == "day" else t
+            times = (endpoint + self.pad)[:, None] - lag
             strip = self.source[k][person[:, None], np.maximum(0, times)]
             if times.min() < 0:
                 strip[times < 0] = 0
@@ -199,7 +230,7 @@ class WindowBank:
             history.fill(0)
             history.reshape(len(t), 2, 4, 10)[..., :5] = 3
         phase = self.phase[t]
-        if not self.windows.annual:
+        if not self.windows.phase_enabled:
             phase.fill(0)
         result = dict(x=tuple(states), person=person, history=history, phase=phase)
         if signals:
@@ -225,18 +256,36 @@ class WindowBank:
         return ids_for(part)
 
 
-def pooled_innovations(signals):
-    """Rolling daily sums of signed hourly departures from matched personal baselines.
+def pooled_lookback(windows):
+    from .reference import SPAN, WEEK
+
+    return windows.pool_hours - 1 + ((windows.anchor_gap + SPAN - 1) * WEEK if windows.anchor_gap else 0)
+
+
+def pooled_views(h, windows, length):
+    if windows.anchor_gap:
+        from .reference import recenter
+
+        h = recenter(h, windows.anchor_gap)
+    # When the hourly view is taken from a file-backed array, store only the
+    # view used by the clock. Both results are aligned at the same right edge.
+    return h[:, -length:], pooled_innovations(h, windows.pool_hours)[:, -length:]
+
+
+def pooled_innovations(signals, width=24):
+    """Rolling sums of signed hourly departures from matched personal baselines.
 
     Unit-variance independent deviations would have unit variance after division
     by sqrt(n). This is a feature transform, not a normality or independence
     assumption for inference. Magnitudes saturate to limit isolated shocks.
     """
+    if width <= 0:
+        raise ValueError("Expected a positive trailing width")
     n = signals.shape[-1] // 3
     result = np.empty_like(signals)
     for i, x in enumerate(signals):
         end = np.arange(1, len(x) + 1)
-        start = np.maximum(end - 24, 0)
+        start = np.maximum(end - width, 0)
 
         def accum(values):
             total = np.zeros((len(values) + 1, n), np.float64)
@@ -325,3 +374,29 @@ def targets(root, part, catalog):
 def batch_targets(values, codes):
     subject, t = unpack(codes)
     return {k: array[subject, t - WARMUP] for k, array in values.items()}
+
+
+def path_targets(values, codes, bank, steps):
+    """Past *training* labels at the end of each retained day-scale token.
+
+    This is auxiliary supervision only. It cannot modify bank.input, and the
+    most recent target is never later than the current training clock.
+    """
+    subject, t = unpack(codes)
+    y = values["y"]
+    if (
+        bank.base
+        or steps < 1
+        or steps > len(bank.offset_d)
+        or (t < WARMUP).any()
+        or (t >= FIT_END).any()
+        or WARMUP + y.shape[1] != FIT_END
+    ):
+        raise ValueError("Supervise only valid training clocks")
+    ends = bank.windows.day_end(t)[:, None] - bank.offset_d[None, -steps:]
+    if np.any(ends > t[:, None]):
+        raise ValueError("Noncausal daily supervision")
+    indices = ends - WARMUP
+    valid = indices >= 0
+    labels = y[subject[:, None], indices.clip(min=0), 2]
+    return dict(path_target=np.where(valid, labels, 0), path_valid=valid)

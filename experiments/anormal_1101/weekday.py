@@ -25,6 +25,7 @@ from .common import (
 )
 from .features import COL, D
 from .metrics import choose_thresholds, rows_to_fields, summarize
+from .objectives import logistic_penalty
 from .prepare import features_dir
 from .temporal_fit import change_weight
 from .trial import (
@@ -97,7 +98,7 @@ def fit_profile(bank, labels, shrink):
         clock = slot(t)
         count = np.bincount(clock, minlength=168)[:, None]
         current = bank.source["hour"][i, t]
-        day = bank.source["day"][i, t]
+        day = bank.source["day"][i, bank.windows.day_end(t)]
         for key, x in (("hour", current), ("day", day)):
             mu = smooth(count, group_sum(clock, x), shrink, 0.0)
             msq = smooth(count, group_sum(clock, x * x), shrink, 1.0)
@@ -177,7 +178,7 @@ def statistics_input(obs, profile, group, detail):
     return np.concatenate(parts, 1).astype(np.float32, copy=False)
 
 
-def fit_logistic(x, y, alpha, power, max_iter, *, edge=None):
+def fit_logistic(x, y, alpha, power, max_iter, *, edge=None, soft_f1=0.0, people=1):
     """Joint L-BFGS for three independent regularized binomial regressions."""
     mu = x.mean(0, dtype=np.float64).astype(np.float32)
     sd = np.maximum(x.std(0, dtype=np.float64).astype(np.float32), 0.08)
@@ -197,7 +198,12 @@ def fit_logistic(x, y, alpha, power, max_iter, *, edge=None):
         beta = vector.reshape(p + 1, 3).astype(np.float32)
         output = x @ beta[:-1] + beta[-1]
         cost = ((np.logaddexp(0.0, output) - y * output) * w).sum(dtype=np.float64) / len(y)
-        delta = w * (expit(output) - y) / len(y)
+        prob = expit(output)
+        delta = w * (prob - y) / len(y)
+        if soft_f1:
+            penalty, derivative = logistic_penalty(prob, y, people)
+            cost += soft_f1 * penalty
+            delta += soft_f1 * derivative
         grad = np.vstack([x.T @ delta + alpha * beta[:-1], delta.sum(0)])
         return float(cost + 0.5 * alpha * (beta[:-1] ** 2).sum()), grad.astype(float).ravel()
 
@@ -269,6 +275,9 @@ def weekday_predict(state, bank, part, settings, *, codes=None, embeddings=False
 def options(config):
     settings = dict(shrink=6.0, detail=1, prior=0.14, alpha=0.002, distance=0.065, max_iter=160)
     settings.update(config.get("weekday", {}))
+    soft_f1 = materialize_config(config, "weekday")[2].soft_f1
+    if soft_f1:
+        settings["soft_f1"] = soft_f1
     return settings
 
 
@@ -322,7 +331,14 @@ def run_weekday(root, config, dest):
         data[i : i + len(batch)] = mat
     edge = change_weight(train["y"], fit.edge_strength).reshape(-1, 3) if fit.edge_strength else None
     logreg = fit_logistic(
-        data, train["y"].reshape(-1, 3), settings["alpha"], fit.pos_power, settings["max_iter"], edge=edge
+        data,
+        train["y"].reshape(-1, 3),
+        settings["alpha"],
+        fit.pos_power,
+        settings["max_iter"],
+        edge=edge,
+        soft_f1=fit.soft_f1,
+        people=len(train["y"]),
     )
     elapsed = perf_counter() - tick
     state = dict(**logreg, **profile)

@@ -56,6 +56,47 @@ def from_individuals(records, protocol, hours=8760):
     return grid
 
 
+def hourly_counts(path, protocol, hours=8760):
+    """Independent validation of published primary binary decisions and hour-by-hour labels."""
+    with np.load(path, allow_pickle=False) as z:
+        y = z["truth"]
+        flags = z["fired"]
+        names = z["method"]
+        seeds = z["seed"]
+        if (
+            z["participants"].tolist() != protocol["participants"]
+            or z["horizons"].tolist() != protocol["horizons"]
+        ):
+            raise ValueError("Incorrect hourly axes")
+        if (
+            y.shape != (len(protocol["participants"]), hours, len(protocol["horizons"]))
+            or flags.shape != (len(names), *y.shape)
+            or len(seeds) != len(names)
+            or flags.dtype != bool
+            or y.dtype != bool
+        ):
+            raise ValueError("Incorrect hourly panel or nonbinary fields")
+    rows = []
+    for method, seed, panel in zip(names, seeds, flags):
+        label = 2 * y.astype(np.int8) + panel
+        for p, person in enumerate(protocol["participants"]):
+            for k, horizon in enumerate(protocol["horizons"]):
+                tn, fp, fn, tp = np.bincount(label[p, :, k], minlength=4)
+                rows.append(
+                    dict(
+                        method=method,
+                        seed=int(seed),
+                        person=person,
+                        horizon=horizon,
+                        tp=tp,
+                        fp=fp,
+                        fn=fn,
+                        tn=tn,
+                    )
+                )
+    return from_individuals(rows, protocol, hours)
+
+
 def raw_counts(root, protocol):
     """An optional direct check, without the project's windowing or metric helpers."""
     root = Path(root)
@@ -149,6 +190,9 @@ def influence(values, protocol):
 def verify(folder, *, lab=None, save=None):
     protocol = read(HERE / "protocol.json")
     grid = from_individuals(table(folder, "person_counts"), protocol)
+    panel = Path(folder) / "hourly-test-observed.npz"
+    if panel.exists() or lab:
+        np.testing.assert_array_equal(grid, hourly_counts(panel, protocol))
     if lab:
         np.testing.assert_array_equal(grid, raw_counts(lab, protocol))
     values = rates(grid)
@@ -190,6 +234,7 @@ def verify(folder, *, lab=None, save=None):
         comparisons=len(rows),
         hours_per_model=int(grid[0, 0, :, 0].sum()),
         raw_checked=bool(lab),
+        hourly_checked=panel.exists(),
         difference=float(gap),
         lo=float(lo),
         hi=float(hi),
