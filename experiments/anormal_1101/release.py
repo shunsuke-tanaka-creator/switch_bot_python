@@ -276,6 +276,19 @@ def publish(root, output, figures=None, only=None):
             (HERE / k for k in ("protocol.json", "recheck.py", "plan.json", "docs/review.md")),
             "review",
         )
+    if (root / "decision-policy.json").is_file() and any(k != "data" for k in labels):
+        from .decision import POLICY, verify_supplement
+
+        verify_supplement(root)
+        if "models" in sets:
+            attach(sets["models"], root, [root / POLICY])
+        for key in ("study", "review"):
+            if key in sets:
+                files = [root / "decision" / name for name in ("intervals.csv", "performance.csv", "manifest.json")]
+                attach(sets[key], root, files, "review" if key == "review" else "")
+        if "review" in sets:
+            attach(sets["review"], HERE, [HERE / "docs/decision.md"], "review")
+            attach(sets["review"], root, [root / POLICY], "review")
     if figures and "study" in sets:
         attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")
     if figures and "review" in sets:

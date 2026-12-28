@@ -56,7 +56,14 @@ def snapshot(root):
     verify_files(folder, files)
     if not forecasts or not PROFILED <= set(files) or "verdict.json" not in files:
         raise ValueError("Incomplete evaluation")
+    extra = {}
+    if (root / "decision-policy.json").is_file():
+        from .decision import POLICY, verify_supplement
+
+        verify_supplement(root)
+        extra = dict(policy=digest(root / POLICY), decision=digest(root / "decision" / "manifest.json"))
     return dict(
+        **extra,
         dataset=VERSION,
         selection=selection,
         corpus=digest(root / "corpus" / VERSION / "final.json"),

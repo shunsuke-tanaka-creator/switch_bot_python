@@ -149,6 +149,8 @@ def evaluate(root, jobs, model, replay=False):
     run_step(root, "examples")
     if not (root / "benchmarks" / "run.json").is_file():
         run_step(root, "benchmark")
+    if (root / "decision-policy.json").is_file():
+        run_step(root, "decision", "score")
 
 
 def main():
@@ -177,6 +179,8 @@ def main():
     if cfg.stage in ("seal", "all"):
         run_step(root, "freeze", cfg.plan, "--seal")
         print("selection sha256", digest(lock), flush=True)
+        # The auxiliary procedure reads calibration outputs only, after primary selection.
+        run_step(root, "decision", "lock")
         run_step(root, "ledger")
     if cfg.stage in ("evaluate", "all"):
         evaluate(root, cfg.jobs, cfg.encoder)
