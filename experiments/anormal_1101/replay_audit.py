@@ -78,6 +78,11 @@ def snapshot(root):
             reference_policy=digest(root / "reference-filter.json"),
             reference_filter=digest(root / "filter" / "test" / "manifest.json"),
         )
+    if (root / "client" / "test" / "manifest.json").is_file():
+        from . import client_sensitivity
+
+        client_sensitivity.verify(root, "test")
+        extra["client"] = digest(root / "client" / "test" / "manifest.json")
     folder_audit = root / "diagnostics" / "keyboard" / "final"
     if (folder_audit / "audit.json").exists():
         extra["keyboard"] = {

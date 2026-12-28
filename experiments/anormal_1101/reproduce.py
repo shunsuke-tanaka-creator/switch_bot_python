@@ -156,6 +156,7 @@ def evaluate(root, jobs, model, replay=False):
     if (root / "reference-filter.json").is_file():
         run_step(root, "reference_filter", "test")
     run_step(root, "client_audit", "--final")
+    run_step(root, "client_sensitivity", "test")
 
 
 def main():
@@ -184,6 +185,7 @@ def main():
     if cfg.stage in ("seal", "all"):
         # Check the r39 pilot and its past first-pass flags before any final year exists.
         run_step(root, "reference_filter", "dev")
+        run_step(root, "client_sensitivity", "dev")
         print("reference filter sha256", digest(root / "reference-filter.json"), flush=True)
         run_step(root, "freeze", cfg.plan, "--seal")
         print("selection sha256", digest(lock), flush=True)

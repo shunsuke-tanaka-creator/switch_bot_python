@@ -341,6 +341,16 @@ def publish(root, output, figures=None, only=None):
         if "review" in sets:
             attach(sets["review"], HERE, [HERE / "docs" / "reference-filter.md"], "review")
             attach(sets["review"], root, tree(root / "filter" / "test", {".csv"}), "review")
+    if (root / "client" / "test" / "manifest.json").is_file():
+        from . import client_sensitivity
+
+        client_sensitivity.verify(root, "test")
+        if "study" in sets:
+            client_sensitivity.verify(root, "dev")
+            attach(sets["study"], root, tree(root / "client", {".npz", ".json", ".csv"}))
+        if "review" in sets:
+            attach(sets["review"], root, tree(root / "client", {".csv"}), "review")
+            attach(sets["review"], HERE, [HERE / "docs" / "client-sensitivity.md"], "review")
     if figures and "study" in sets:
         attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")
     if figures and "review" in sets:
