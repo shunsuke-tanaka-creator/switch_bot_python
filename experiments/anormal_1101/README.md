@@ -2,23 +2,28 @@
 
 ある人の普段の生活に照らして、いつもと異なる時間が続いているかを調べる。文中の *anormal* はこの意味で使う。架空の12人に対し、入力直後の1〜3時間、外出経路や日中の過ごし方が変わる4〜12時間、移動量や生活時間が変わる15〜26日を別々に判定する。複数の時間尺度で同時に変化が起きることもある。
 
-**開発比較 r00〜r38**　2033年後半の52,992人時間で、39条件・390試行を集計した。独立型の最高値は0.6792、最良対照は単一LSTMの0.6712で、差は+0.80ポイント。条件 r35 での差の95%区間は−1.29〜+2.58ポイントであり、開発目標の+5ポイントにも達していない。これらは設定を選ぶための開発成績である。未使用の2034年での判定は未完了。
+**開発比較 r00〜r49**　2033年後半の52,992人時間で50条件・500試行を比較した。各方式の開発Macro-F1が最も高い設定で、独立型と最良対照の単一型との差は+1.13ポイント。95%区間は−0.96〜+2.11ポイントで、目標の+5ポイントには届いていない。開発成績を基に[選択した条件と検証内容](plan.json)を固定した。2034年での判定はこれから行う。
 
-| 方式 | 開発で最良の条件 | 開発Macro-F1 |
-|---|---|---:|
-| 単一LSTM | r35 | 0.6712 |
-| 三階層・再帰重み共有 | r38 | 0.6660 |
-| 三階層・再帰重み独立 | r35 | 0.6792 |
-| 曜日・時刻統計 | r24 | 0.5721 |
+| 方式 | 採用条件 | 開発Macro-F1 | 短期F1 | 中期F1 | 長期F1 |
+|---|---|---:|---:|---:|---:|
+| 単一LSTM | r40 | 0.6729 | 0.6835 | 0.6662 | 0.6690 |
+| 三階層・再帰重み共有 | r47 | 0.6713 | 0.6827 | 0.6695 | 0.6617 |
+| 三階層・再帰重み独立 | r39 | 0.6842 | 0.6886 | 0.6698 | 0.6942 |
+| 曜日・時刻統計 | r24 | 0.5721 | 0.5922 | 0.5350 | 0.5892 |
 
-[39条件のMacro-F1と区間](reports/development/r00-r38.md) ／ [仮説・未達の結果と改善過程](docs/development.md) ／ [修論用の開発実験原稿](docs/thesis-development.tex) ／ [文献情報](docs/related.bib)
+[全50条件のMacro-F1と区間](reports/development/r00-r49.md) ／ [仮説・未達の結果と改善過程](docs/development.md) ／ [文献情報](docs/related.bib)
 
 <details>
-<summary>4方式の精度と対照との差を図で確認する</summary>
+<summary>各条件での4方式の精度と対照との差</summary>
 
-![左は4方式の開発Macro-F1、右は同じ行の独立型と最良対照との差と95%区間](reports/figures/development-39.svg)
+左に開発Macro-F1、右に同一条件の独立型と最良対照との差と95%区間を示す。統計方式の設定も各行に対応する。各方式が別々に選んだ条件の比較は上表を参照。
 
-[日系列の設計と長期の検出精度・誤検出率の比較](reports/development/time-scales.md) ／ [初期の条件別図](reports/figures/development-1.png) ／ [r15〜r24](reports/figures/development-2.png) ／ [r24までの数値](reports/development/conditions.csv) ／ [r24までの区間](reports/development/development_intervals.csv)
+![r00〜r14、個人偏差の導入と容量配分](reports/figures/development-1.png)
+![r15〜r29、系列の長さと履歴の扱い](reports/figures/development-2.png)
+![r30〜r44、時間による集計と参照期間](reports/figures/development-3.png)
+![r45〜r49、各階層の組合せと学習上限](reports/figures/development-4.png)
+
+[日系列の設計と長期の検出精度・誤検出率](reports/development/time-scales.md) ／ [全条件の数値](reports/development/conditions.csv) ／ [各条件の区間](reports/development/development_intervals.csv) ／ [採用条件の区間](reports/development/winners.csv)
 
 </details>
 
@@ -92,12 +97,14 @@ python -m "$P.release" "$LAB" "$LAB/distribution" --development-data
 python -m "$P.planning" "$LAB" status
 python -m "$P.planning" "$LAB" develop --jobs 4
 python -m "$P.planning" "$LAB" plan
+python -m "$P.development_report" "$LAB" "$LAB/selection-audit"
 python -m "$P.planning" "$LAB" extra --jobs 4
 ```
 
 - `status` は開発500試行を確認し、完了数と残数を表示する。完了済みの試行は入力版、条件名、方式、シード、重みのハッシュを照合する。
 - `develop` は未完了の試行のみを実行する。ニューラル方式は保存済みの重み、最適化器、学習率のスケジュール、乱数状態から再開する。
 - `plan` は全条件の完了後に各方式の開発平均を比較し、選んだ独立型から各要素を外す条件と、長期入力と構造の効果を分ける比較を作る。`plan.json` と追加の条件ファイルはこの実験用ディレクトリだけに作成する。異なる既存の計画や設定を上書きしない。
+- `development_report` は開発期の混同行列を読み直し、全試行で人数、時間数、陽性数が一致することを検査する。採用条件ごとの成績、同じ条件番号での比較、選択時に1人ずつ除いたときの成績を出力する。
 - `extra` は同じ計画を再確認して、最終評価用の追加シードと、未学習の補助比較を実行する。開発データの校正結果と、読み直したモデルによる推論を照合する。
 
 ## 最終評価と検算
@@ -141,7 +148,7 @@ r39 の学習済みモデルを固定し、本人の曜日・時刻別の平均�
 同じ人物で後の時間に進めると、過去に確認した拠点・行動がそれぞれのマップに反映される。空欄で見送りも可能。主観回答は受信後の推定から履歴に加える。再生用の追記は実験領域の `replay` 以下に保存し、比較結果に混ぜない。
 
 ```bash
-RUN="$LAB/runs/r00/independent/s37"
+RUN="$LAB/runs/r39/independent/s37"
 python -m "$P.keyboard" "$LAB" "$RUN" --person 1101 --axis place
 python -m "$P.keyboard" "$LAB" "$RUN" --person 1101 --axis task
 python -m "$P.keyboard" "$LAB" "$RUN" --person 1101 --axis current
