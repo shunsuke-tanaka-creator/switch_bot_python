@@ -1,0 +1,47 @@
+{
+  "arch": {
+    "carry": true,
+    "day_dropout": 0.6,
+    "dropout": 0.23,
+    "forget": 1,
+    "fusion": "concat",
+    "locked_dropout": 0.3,
+    "projection": 40,
+    "readout": 32,
+    "tapered": true,
+    "width": 32
+  },
+  "fit": {
+    "auxiliary": 0.16,
+    "batch": 256,
+    "clip": 1,
+    "epochs": 12,
+    "focal": 0,
+    "lr": 0.002,
+    "masking": 0.2,
+    "pos_power": 0.55,
+    "shorten_days": 0.6,
+    "ssl": 0.025,
+    "weight_decay": 0.03
+  },
+  "name": "a04",
+  "weekday": {
+    "alpha": 0.012,
+    "detail": 2,
+    "distance": 0.065,
+    "max_iter": 160,
+    "prior": 0.14,
+    "shrink": 18
+  },
+  "windows": {
+    "anchor_gap": 1,
+    "annual": false,
+    "days": 28,
+    "history": true,
+    "hours": 24,
+    "pooled": true,
+    "residual": false,
+    "rhythm": true,
+    "text": false
+  }
+}

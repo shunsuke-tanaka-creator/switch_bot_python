@@ -1,0 +1,4416 @@
+{
+  "ablations": {
+    "comparisons": [
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a00"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a01"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a02"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a03"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a04"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a05"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a06"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a07"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a09"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a09"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a10"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "a12"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r00"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r00"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r00"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r00"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r01"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r03"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r03"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r03"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r03"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r05"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r08"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r08"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r08"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r09"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r09"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r09"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r09"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r10"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r10"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r10"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r10"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r12"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r13"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r14"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r15"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r16"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r16"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r16"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r17"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r17"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r17"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r17"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r20"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r21"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r21"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r21"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r22"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r22"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r22"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r22"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r23"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r23"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r23"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r23"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r24"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r24"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r24"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r24"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r25"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r25"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r25"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r25"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r26"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r26"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r26"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r26"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r27"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r27"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r27"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r27"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r28"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r28"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r28"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r28"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r29"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r30"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r30"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r30"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r30"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r31"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r31"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r31"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r32"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r32"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r32"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r33"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r33"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r33"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r34"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r34"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r34"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r34"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r35"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r35"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r35"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r35"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r36"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r37"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r38"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r39"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r39"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r39"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r39"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r40"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r40"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r40"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r40"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r41"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r41"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r41"
+      },
+      {
+        "method": "weekday",
+        "seeds": [
+          0
+        ],
+        "variant": "r41"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r42"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r42"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r42"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r43"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r44"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r45"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r45"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r45"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r46"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r46"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r46"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r47"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r47"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r47"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r48"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r48"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r48"
+      },
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r49"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r49"
+      },
+      {
+        "method": "single",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r49"
+      }
+    ],
+    "state_probe": [
+      {
+        "method": "independent",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r25"
+      },
+      {
+        "method": "shared",
+        "seeds": [
+          37,
+          73,
+          127
+        ],
+        "variant": "r25"
+      }
+    ]
+  },
+  "captions": {
+    "r00": "初期設計",
+    "r01": "前年と暦",
+    "r02": "同曜日差",
+    "r03": "個人偏差",
+    "r04": "融合ゲート",
+    "r05": "正則化",
+    "r06": "局所読出し",
+    "r07": "日窓14日",
+    "r08": "日正則化",
+    "r09": "容量配分",
+    "r10": "偏差を集計",
+    "r11": "元入力1割",
+    "r12": "短期3時間",
+    "r13": "前年と暦",
+    "r14": "末端の補正",
+    "r15": "勾配分離",
+    "r16": "境界重視",
+    "r17": "日窓短縮",
+    "r18": "元入力45%",
+    "r19": "フォーカル",
+    "r20": "初期値補正",
+    "r21": "入力補正",
+    "r22": "日窓10日",
+    "r23": "中期12時間",
+    "r24": "両窓短縮",
+    "r25": "午前0時",
+    "r26": "前年と暦",
+    "r27": "暦の位相",
+    "r28": "疎な履歴",
+    "r29": "3日集計",
+    "r30": "7日集計",
+    "r31": "状態差",
+    "r32": "階層内調整",
+    "r33": "上位で調整",
+    "r34": "人物別学習",
+    "r35": "F1損失",
+    "r36": "途中の教師",
+    "r37": "群を隠す",
+    "r38": "重みの平均",
+    "r39": "1〜8週前",
+    "r40": "5〜12週前",
+    "r41": "49〜56週前",
+    "r42": "短縮と境界",
+    "r43": "中長期重点",
+    "r44": "直近の加算",
+    "r45": "日系列で調整",
+    "r46": "短中期調整",
+    "r47": "短縮と補正",
+    "r48": "上位へ補正",
+    "r49": "18エポック"
+  },
+  "contrast_charts": [
+    {
+      "caption": "採用した独立型から各要素を除いたときの差（ポイント）",
+      "figure": "ablations",
+      "rows": [
+        [
+          "with_micro",
+          "5分系列"
+        ],
+        [
+          "with_hour",
+          "1時間系列"
+        ],
+        [
+          "with_day",
+          "日系列"
+        ],
+        [
+          "with_memory",
+          "窓内の状態継承"
+        ],
+        [
+          "with_text",
+          "確定文・文字数"
+        ],
+        [
+          "with_answers",
+          "主観回答の履歴"
+        ],
+        [
+          "with_personal",
+          "個人の偏差"
+        ],
+        [
+          "with_capacity",
+          "隠れ幅配分と別射影"
+        ],
+        [
+          "with_duration",
+          "学習中の履歴短縮"
+        ]
+      ]
+    },
+    {
+      "caption": "同じ入力と学習条件で比較した構造の差（ポイント）",
+      "figure": "topology",
+      "rows": [
+        [
+          "paired_start",
+          "同じ幅・同じ初期重み"
+        ],
+        [
+          "matched_single",
+          "独立型 − 単一型"
+        ],
+        [
+          "matched_shared",
+          "独立型 − 共有型"
+        ],
+        [
+          "matched_weekday",
+          "独立型 − 統計方式"
+        ]
+      ]
+    },
+    {
+      "caption": "独立型の入力や更新周期を変えた効果（ポイント）",
+      "figure": "input",
+      "rows": [
+        [
+          "basic_rhythm",
+          "個人の偏差を追加"
+        ],
+        [
+          "pool",
+          "偏差の計算を日集計の前へ"
+        ],
+        [
+          "fixed_day",
+          "日系列を0時に更新"
+        ],
+        [
+          "joint_annual",
+          "前年等の履歴と暦の位相"
+        ],
+        [
+          "phase",
+          "暦の位相だけ"
+        ],
+        [
+          "lagged_year",
+          "前年等の履歴だけ"
+        ],
+        [
+          "week_pool",
+          "偏差を7日集計"
+        ],
+        [
+          "preceding_recent",
+          "直近1〜8週の基準"
+        ],
+        [
+          "preceding_older",
+          "5〜12週前の基準"
+        ],
+        [
+          "retrospective",
+          "前年同時期の基準"
+        ]
+      ]
+    },
+    {
+      "caption": "独立型の学習と接続を変えた効果（ポイント）",
+      "figure": "learning",
+      "rows": [
+        [
+          "shorten",
+          "学習中の履歴短縮"
+        ],
+        [
+          "person_batches",
+          "人物別のミニバッチ"
+        ],
+        [
+          "loss_per_person",
+          "人物別F1の損失を追加"
+        ],
+        [
+          "fixed_delta",
+          "固定係数の状態差"
+        ],
+        [
+          "local_gate",
+          "自階層で係数を調整"
+        ],
+        [
+          "multi_resolution",
+          "隠れ幅配分と別射影"
+        ],
+        [
+          "trajectory",
+          "上位状態を使う差分"
+        ],
+        [
+          "context_gate",
+          "上位の状態で係数を調整"
+        ],
+        [
+          "recent_writes",
+          "直近の書込みを短期・中期で調整"
+        ],
+        [
+          "fast_guidance",
+          "短期と中期からの情報"
+        ],
+        [
+          "downward_shortened",
+          "履歴短縮と上位からの入力補正"
+        ],
+        [
+          "train_longer",
+          "学習を18エポックに延長"
+        ],
+        [
+          "terminal",
+          "日系列で末端を補正"
+        ],
+        [
+          "isolate",
+          "検出勾配の分離"
+        ],
+        [
+          "bridge_state",
+          "上位から初期状態を補正"
+        ],
+        [
+          "bridge_input",
+          "上位から入力を補正"
+        ],
+        [
+          "auxiliary_path",
+          "日系列の途中にも教師"
+        ],
+        [
+          "edge_and_short",
+          "履歴短縮と境界の重視"
+        ]
+      ]
+    }
+  ],
+  "contrasts": [
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_micro",
+      "reduced": [
+        "independent",
+        "a00"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_hour",
+      "reduced": [
+        "independent",
+        "a01"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_day",
+      "reduced": [
+        "independent",
+        "a02"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_memory",
+      "reduced": [
+        "independent",
+        "a03"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_text",
+      "reduced": [
+        "independent",
+        "a04"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_answers",
+      "reduced": [
+        "independent",
+        "a05"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_personal",
+      "reduced": [
+        "independent",
+        "a06"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_capacity",
+      "reduced": [
+        "independent",
+        "a07"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "with_duration",
+      "reduced": [
+        "independent",
+        "a10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "a09"
+      ],
+      "name": "paired_start",
+      "reduced": [
+        "shared",
+        "a09"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "a12"
+      ],
+      "name": "single_order",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r48"
+      ],
+      "name": "single_upward",
+      "reduced": [
+        "single",
+        "a12"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r48"
+      ],
+      "name": "upward",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r48"
+      ],
+      "name": "upward_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "matched_single",
+      "reduced": [
+        "single",
+        "r39"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r40"
+      ],
+      "name": "matched_at_single",
+      "reduced": [
+        "single",
+        "r40"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "matched_shared",
+      "reduced": [
+        "shared",
+        "r39"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r47"
+      ],
+      "name": "matched_at_shared",
+      "reduced": [
+        "shared",
+        "r47"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "matched_weekday",
+      "reduced": [
+        "weekday",
+        "r39"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r03"
+      ],
+      "name": "basic_rhythm",
+      "reduced": [
+        "independent",
+        "r00"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r03"
+      ],
+      "name": "basic_rhythm_single",
+      "reduced": [
+        "single",
+        "r00"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r03"
+      ],
+      "name": "basic_rhythm_shared",
+      "reduced": [
+        "shared",
+        "r00"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r03"
+      ],
+      "name": "basic_rhythm_weekday",
+      "reduced": [
+        "weekday",
+        "r00"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r10"
+      ],
+      "name": "pool",
+      "reduced": [
+        "independent",
+        "r09"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r10"
+      ],
+      "name": "pool_single",
+      "reduced": [
+        "single",
+        "r09"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r10"
+      ],
+      "name": "pool_shared",
+      "reduced": [
+        "shared",
+        "r09"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r10"
+      ],
+      "name": "pool_weekday",
+      "reduced": [
+        "weekday",
+        "r09"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r25"
+      ],
+      "name": "fixed_day",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r25"
+      ],
+      "name": "fixed_day_single",
+      "reduced": [
+        "single",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r25"
+      ],
+      "name": "fixed_day_shared",
+      "reduced": [
+        "shared",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r25"
+      ],
+      "name": "fixed_day_weekday",
+      "reduced": [
+        "weekday",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r26"
+      ],
+      "name": "joint_annual",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r26"
+      ],
+      "name": "joint_annual_single",
+      "reduced": [
+        "single",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r26"
+      ],
+      "name": "joint_annual_shared",
+      "reduced": [
+        "shared",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r26"
+      ],
+      "name": "joint_annual_weekday",
+      "reduced": [
+        "weekday",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r27"
+      ],
+      "name": "phase",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r27"
+      ],
+      "name": "phase_single",
+      "reduced": [
+        "single",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r27"
+      ],
+      "name": "phase_shared",
+      "reduced": [
+        "shared",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r27"
+      ],
+      "name": "phase_weekday",
+      "reduced": [
+        "weekday",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r28"
+      ],
+      "name": "lagged_year",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r28"
+      ],
+      "name": "lagged_year_single",
+      "reduced": [
+        "single",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r28"
+      ],
+      "name": "lagged_year_shared",
+      "reduced": [
+        "shared",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r28"
+      ],
+      "name": "lagged_year_weekday",
+      "reduced": [
+        "weekday",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r30"
+      ],
+      "name": "week_pool",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r30"
+      ],
+      "name": "week_pool_single",
+      "reduced": [
+        "single",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r30"
+      ],
+      "name": "week_pool_shared",
+      "reduced": [
+        "shared",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r30"
+      ],
+      "name": "week_pool_weekday",
+      "reduced": [
+        "weekday",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r39"
+      ],
+      "name": "preceding_recent",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r39"
+      ],
+      "name": "preceding_recent_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r39"
+      ],
+      "name": "preceding_recent_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r39"
+      ],
+      "name": "preceding_recent_weekday",
+      "reduced": [
+        "weekday",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r40"
+      ],
+      "name": "preceding_older",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r40"
+      ],
+      "name": "preceding_older_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r40"
+      ],
+      "name": "preceding_older_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r40"
+      ],
+      "name": "preceding_older_weekday",
+      "reduced": [
+        "weekday",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r41"
+      ],
+      "name": "retrospective",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r41"
+      ],
+      "name": "retrospective_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r41"
+      ],
+      "name": "retrospective_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r41"
+      ],
+      "name": "retrospective_weekday",
+      "reduced": [
+        "weekday",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r17"
+      ],
+      "name": "shorten",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r17"
+      ],
+      "name": "shorten_single",
+      "reduced": [
+        "single",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r17"
+      ],
+      "name": "shorten_shared",
+      "reduced": [
+        "shared",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r34"
+      ],
+      "name": "person_batches",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r34"
+      ],
+      "name": "person_batches_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r34"
+      ],
+      "name": "person_batches_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r35"
+      ],
+      "name": "loss_per_person",
+      "reduced": [
+        "independent",
+        "r34"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r35"
+      ],
+      "name": "loss_per_person_single",
+      "reduced": [
+        "single",
+        "r34"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r35"
+      ],
+      "name": "loss_per_person_shared",
+      "reduced": [
+        "shared",
+        "r34"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "weekday",
+        "r35"
+      ],
+      "name": "loss_per_person_weekday",
+      "reduced": [
+        "weekday",
+        "r34"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r31"
+      ],
+      "name": "fixed_delta",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r31"
+      ],
+      "name": "fixed_delta_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r31"
+      ],
+      "name": "fixed_delta_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r32"
+      ],
+      "name": "local_gate",
+      "reduced": [
+        "independent",
+        "r31"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r32"
+      ],
+      "name": "local_gate_single",
+      "reduced": [
+        "single",
+        "r31"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r32"
+      ],
+      "name": "local_gate_shared",
+      "reduced": [
+        "shared",
+        "r31"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r09"
+      ],
+      "name": "multi_resolution",
+      "reduced": [
+        "independent",
+        "r08"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r09"
+      ],
+      "name": "multi_resolution_single",
+      "reduced": [
+        "single",
+        "r08"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r09"
+      ],
+      "name": "multi_resolution_shared",
+      "reduced": [
+        "shared",
+        "r08"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r33"
+      ],
+      "name": "trajectory",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r33"
+      ],
+      "name": "trajectory_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r33"
+      ],
+      "name": "trajectory_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r33"
+      ],
+      "name": "context_gate",
+      "reduced": [
+        "independent",
+        "r32"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r33"
+      ],
+      "name": "context_gate_single",
+      "reduced": [
+        "single",
+        "r32"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r33"
+      ],
+      "name": "context_gate_shared",
+      "reduced": [
+        "shared",
+        "r32"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r46"
+      ],
+      "name": "recent_writes",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r46"
+      ],
+      "name": "recent_writes_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r46"
+      ],
+      "name": "recent_writes_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r46"
+      ],
+      "name": "fast_guidance",
+      "reduced": [
+        "independent",
+        "r45"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r46"
+      ],
+      "name": "fast_guidance_single",
+      "reduced": [
+        "single",
+        "r45"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r46"
+      ],
+      "name": "fast_guidance_shared",
+      "reduced": [
+        "shared",
+        "r45"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r47"
+      ],
+      "name": "downward_shortened",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r47"
+      ],
+      "name": "downward_shortened_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r47"
+      ],
+      "name": "downward_shortened_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r49"
+      ],
+      "name": "train_longer",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "single",
+        "r49"
+      ],
+      "name": "train_longer_single",
+      "reduced": [
+        "single",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "shared",
+        "r49"
+      ],
+      "name": "train_longer_shared",
+      "reduced": [
+        "shared",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r14"
+      ],
+      "name": "terminal",
+      "reduced": [
+        "independent",
+        "r05"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r15"
+      ],
+      "name": "isolate",
+      "reduced": [
+        "independent",
+        "r05"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r20"
+      ],
+      "name": "bridge_state",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r21"
+      ],
+      "name": "bridge_input",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r36"
+      ],
+      "name": "auxiliary_path",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r42"
+      ],
+      "name": "edge_and_short",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r01"
+      ],
+      "name": "annual_at_start",
+      "reduced": [
+        "independent",
+        "r00"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r13"
+      ],
+      "name": "annual_regularized",
+      "reduced": [
+        "independent",
+        "r05"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r12"
+      ],
+      "name": "micro_length",
+      "reduced": [
+        "independent",
+        "r05"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r22"
+      ],
+      "name": "day_length",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r23"
+      ],
+      "name": "hour_length",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r24"
+      ],
+      "name": "both_lengths",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r29"
+      ],
+      "name": "three_days",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r16"
+      ],
+      "name": "edge",
+      "reduced": [
+        "independent",
+        "r10"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r40"
+      ],
+      "name": "local_reference_gap",
+      "reduced": [
+        "independent",
+        "r39"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r43"
+      ],
+      "name": "selective_focal",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r37"
+      ],
+      "name": "group_dropout",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r38"
+      ],
+      "name": "average_weights",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r44"
+      ],
+      "name": "fixed_write",
+      "reduced": [
+        "independent",
+        "r17"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "full": [
+        "independent",
+        "r45"
+      ],
+      "name": "within_write",
+      "reduced": [
+        "independent",
+        "r44"
+      ],
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    }
+  ],
+  "eligible": {
+    "independent": [
+      "r00",
+      "r01",
+      "r02",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r10",
+      "r11",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "r16",
+      "r17",
+      "r18",
+      "r19",
+      "r20",
+      "r21",
+      "r22",
+      "r23",
+      "r24",
+      "r25",
+      "r26",
+      "r27",
+      "r28",
+      "r29",
+      "r30",
+      "r31",
+      "r32",
+      "r33",
+      "r34",
+      "r35",
+      "r36",
+      "r37",
+      "r38",
+      "r39",
+      "r40",
+      "r41",
+      "r42",
+      "r43",
+      "r44",
+      "r45",
+      "r46",
+      "r47",
+      "r48",
+      "r49"
+    ],
+    "shared": [
+      "r00",
+      "r01",
+      "r02",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r10",
+      "r11",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "r16",
+      "r17",
+      "r18",
+      "r19",
+      "r20",
+      "r21",
+      "r22",
+      "r23",
+      "r24",
+      "r25",
+      "r26",
+      "r27",
+      "r28",
+      "r29",
+      "r30",
+      "r31",
+      "r32",
+      "r33",
+      "r34",
+      "r35",
+      "r36",
+      "r37",
+      "r38",
+      "r39",
+      "r40",
+      "r41",
+      "r42",
+      "r43",
+      "r44",
+      "r45",
+      "r46",
+      "r47",
+      "r48",
+      "r49"
+    ],
+    "single": [
+      "r00",
+      "r01",
+      "r02",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r10",
+      "r11",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "r16",
+      "r17",
+      "r18",
+      "r19",
+      "r20",
+      "r21",
+      "r22",
+      "r23",
+      "r24",
+      "r25",
+      "r26",
+      "r27",
+      "r28",
+      "r29",
+      "r30",
+      "r31",
+      "r32",
+      "r33",
+      "r34",
+      "r35",
+      "r36",
+      "r37",
+      "r38",
+      "r39",
+      "r40",
+      "r41",
+      "r42",
+      "r43",
+      "r44",
+      "r45",
+      "r46",
+      "r47",
+      "r48",
+      "r49"
+    ],
+    "weekday": [
+      "r00",
+      "r01",
+      "r02",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r10",
+      "r11",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "r16",
+      "r17",
+      "r18",
+      "r19",
+      "r20",
+      "r21",
+      "r22",
+      "r23",
+      "r24",
+      "r25",
+      "r26",
+      "r27",
+      "r28",
+      "r29",
+      "r30",
+      "r31",
+      "r32",
+      "r33",
+      "r34",
+      "r35",
+      "r36",
+      "r37",
+      "r38",
+      "r39",
+      "r40",
+      "r41",
+      "r42",
+      "r43",
+      "r44",
+      "r45",
+      "r46",
+      "r47",
+      "r48",
+      "r49"
+    ]
+  },
+  "expected_winners": {
+    "independent": "r39",
+    "shared": "r47",
+    "single": "r40",
+    "weekday": "r24"
+  },
+  "factorials": [
+    {
+      "both": "r24",
+      "first": "10days",
+      "first_only": "r22",
+      "method": "single",
+      "name": "windows_within_single",
+      "neither": "r10",
+      "second": "12hours",
+      "second_only": "r23",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r24",
+      "first": "10days",
+      "first_only": "r22",
+      "method": "shared",
+      "name": "windows_within_shared",
+      "neither": "r10",
+      "second": "12hours",
+      "second_only": "r23",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r24",
+      "first": "10days",
+      "first_only": "r22",
+      "method": "independent",
+      "name": "windows_within_independent",
+      "neither": "r10",
+      "second": "12hours",
+      "second_only": "r23",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r24",
+      "first": "10days",
+      "first_only": "r22",
+      "method": "weekday",
+      "name": "windows_within_weekday",
+      "neither": "r10",
+      "second": "12hours",
+      "second_only": "r23",
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "both": "r26",
+      "first": "phase",
+      "first_only": "r27",
+      "method": "single",
+      "name": "annual_within_single",
+      "neither": "r10",
+      "second": "older_history",
+      "second_only": "r28",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r26",
+      "first": "phase",
+      "first_only": "r27",
+      "method": "shared",
+      "name": "annual_within_shared",
+      "neither": "r10",
+      "second": "older_history",
+      "second_only": "r28",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r26",
+      "first": "phase",
+      "first_only": "r27",
+      "method": "independent",
+      "name": "annual_within_independent",
+      "neither": "r10",
+      "second": "older_history",
+      "second_only": "r28",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r26",
+      "first": "phase",
+      "first_only": "r27",
+      "method": "weekday",
+      "name": "annual_within_weekday",
+      "neither": "r10",
+      "second": "older_history",
+      "second_only": "r28",
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "both": "r42",
+      "first": "emphasize_switch",
+      "first_only": "r16",
+      "method": "single",
+      "name": "edge_within_single",
+      "neither": "r10",
+      "second": "shorten_history",
+      "second_only": "r17",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r42",
+      "first": "emphasize_switch",
+      "first_only": "r16",
+      "method": "shared",
+      "name": "edge_within_shared",
+      "neither": "r10",
+      "second": "shorten_history",
+      "second_only": "r17",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r42",
+      "first": "emphasize_switch",
+      "first_only": "r16",
+      "method": "independent",
+      "name": "edge_within_independent",
+      "neither": "r10",
+      "second": "shorten_history",
+      "second_only": "r17",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r47",
+      "first": "coarse_bias",
+      "first_only": "r21",
+      "method": "single",
+      "name": "feedback_within_single",
+      "neither": "r10",
+      "second": "shorten_history",
+      "second_only": "r17",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r47",
+      "first": "coarse_bias",
+      "first_only": "r21",
+      "method": "shared",
+      "name": "feedback_within_shared",
+      "neither": "r10",
+      "second": "shorten_history",
+      "second_only": "r17",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "both": "r47",
+      "first": "coarse_bias",
+      "first_only": "r21",
+      "method": "independent",
+      "name": "feedback_within_independent",
+      "neither": "r10",
+      "second": "shorten_history",
+      "second_only": "r17",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    }
+  ],
+  "improvement_rounds": [
+    [
+      "r00",
+      "r01",
+      "r02",
+      "r03"
+    ],
+    [
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07"
+    ],
+    [
+      "r05",
+      "r08",
+      "r09",
+      "r10",
+      "r11"
+    ],
+    [
+      "r05",
+      "r12",
+      "r13",
+      "r14",
+      "r15"
+    ],
+    [
+      "r10",
+      "r16",
+      "r17",
+      "r18",
+      "r19"
+    ],
+    [
+      "r10",
+      "r20",
+      "r21",
+      "r22",
+      "r23",
+      "r24"
+    ],
+    [
+      "r10",
+      "r25",
+      "r26",
+      "r27",
+      "r28",
+      "r29",
+      "r30"
+    ],
+    [
+      "r17",
+      "r31",
+      "r32",
+      "r33"
+    ],
+    [
+      "r17",
+      "r34",
+      "r35",
+      "r36",
+      "r37",
+      "r38"
+    ],
+    [
+      "r17",
+      "r39",
+      "r40",
+      "r41",
+      "r42",
+      "r43"
+    ],
+    [
+      "r17",
+      "r44",
+      "r45",
+      "r46"
+    ],
+    [
+      "r17",
+      "r47",
+      "r48",
+      "r49"
+    ]
+  ],
+  "interactions": [
+    {
+      "augmented": "r48",
+      "base": "r17",
+      "control": "shared",
+      "name": "upward_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r03",
+      "base": "r00",
+      "control": "single",
+      "name": "basic_rhythm_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r03",
+      "base": "r00",
+      "control": "shared",
+      "name": "basic_rhythm_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r03",
+      "base": "r00",
+      "control": "weekday",
+      "name": "basic_rhythm_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r10",
+      "base": "r09",
+      "control": "single",
+      "name": "pool_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r10",
+      "base": "r09",
+      "control": "shared",
+      "name": "pool_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r10",
+      "base": "r09",
+      "control": "weekday",
+      "name": "pool_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r25",
+      "base": "r10",
+      "control": "single",
+      "name": "fixed_day_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r25",
+      "base": "r10",
+      "control": "shared",
+      "name": "fixed_day_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r25",
+      "base": "r10",
+      "control": "weekday",
+      "name": "fixed_day_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r26",
+      "base": "r10",
+      "control": "single",
+      "name": "joint_annual_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r26",
+      "base": "r10",
+      "control": "shared",
+      "name": "joint_annual_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r26",
+      "base": "r10",
+      "control": "weekday",
+      "name": "joint_annual_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r27",
+      "base": "r10",
+      "control": "single",
+      "name": "phase_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r27",
+      "base": "r10",
+      "control": "shared",
+      "name": "phase_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r27",
+      "base": "r10",
+      "control": "weekday",
+      "name": "phase_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r28",
+      "base": "r10",
+      "control": "single",
+      "name": "lagged_year_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r28",
+      "base": "r10",
+      "control": "shared",
+      "name": "lagged_year_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r28",
+      "base": "r10",
+      "control": "weekday",
+      "name": "lagged_year_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r30",
+      "base": "r10",
+      "control": "single",
+      "name": "week_pool_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r30",
+      "base": "r10",
+      "control": "shared",
+      "name": "week_pool_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r30",
+      "base": "r10",
+      "control": "weekday",
+      "name": "week_pool_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r39",
+      "base": "r17",
+      "control": "single",
+      "name": "preceding_recent_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r39",
+      "base": "r17",
+      "control": "shared",
+      "name": "preceding_recent_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r39",
+      "base": "r17",
+      "control": "weekday",
+      "name": "preceding_recent_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r40",
+      "base": "r17",
+      "control": "single",
+      "name": "preceding_older_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r40",
+      "base": "r17",
+      "control": "shared",
+      "name": "preceding_older_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r40",
+      "base": "r17",
+      "control": "weekday",
+      "name": "preceding_older_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r41",
+      "base": "r17",
+      "control": "single",
+      "name": "retrospective_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r41",
+      "base": "r17",
+      "control": "shared",
+      "name": "retrospective_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r41",
+      "base": "r17",
+      "control": "weekday",
+      "name": "retrospective_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r17",
+      "base": "r10",
+      "control": "single",
+      "name": "shorten_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r17",
+      "base": "r10",
+      "control": "shared",
+      "name": "shorten_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r34",
+      "base": "r17",
+      "control": "single",
+      "name": "person_batches_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r34",
+      "base": "r17",
+      "control": "shared",
+      "name": "person_batches_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r35",
+      "base": "r34",
+      "control": "single",
+      "name": "loss_per_person_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r35",
+      "base": "r34",
+      "control": "shared",
+      "name": "loss_per_person_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r35",
+      "base": "r34",
+      "control": "weekday",
+      "name": "loss_per_person_x_weekday",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r31",
+      "base": "r17",
+      "control": "single",
+      "name": "fixed_delta_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r31",
+      "base": "r17",
+      "control": "shared",
+      "name": "fixed_delta_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r32",
+      "base": "r31",
+      "control": "single",
+      "name": "local_gate_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r32",
+      "base": "r31",
+      "control": "shared",
+      "name": "local_gate_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r09",
+      "base": "r08",
+      "control": "single",
+      "name": "multi_resolution_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r09",
+      "base": "r08",
+      "control": "shared",
+      "name": "multi_resolution_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r33",
+      "base": "r17",
+      "control": "single",
+      "name": "trajectory_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r33",
+      "base": "r17",
+      "control": "shared",
+      "name": "trajectory_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r33",
+      "base": "r32",
+      "control": "single",
+      "name": "context_gate_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r33",
+      "base": "r32",
+      "control": "shared",
+      "name": "context_gate_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r46",
+      "base": "r17",
+      "control": "single",
+      "name": "recent_writes_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r46",
+      "base": "r17",
+      "control": "shared",
+      "name": "recent_writes_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r46",
+      "base": "r45",
+      "control": "single",
+      "name": "fast_guidance_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r46",
+      "base": "r45",
+      "control": "shared",
+      "name": "fast_guidance_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r47",
+      "base": "r17",
+      "control": "single",
+      "name": "downward_shortened_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r47",
+      "base": "r17",
+      "control": "shared",
+      "name": "downward_shortened_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r49",
+      "base": "r17",
+      "control": "single",
+      "name": "train_longer_x_single",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    },
+    {
+      "augmented": "r49",
+      "base": "r17",
+      "control": "shared",
+      "name": "train_longer_x_shared",
+      "seeds": [
+        37,
+        73,
+        127
+      ]
+    }
+  ]
+}
