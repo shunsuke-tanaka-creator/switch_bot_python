@@ -9,7 +9,16 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from .common import HERE, PEOPLE, VERSION, corpus, digest, read_json, verify_files, write_json
+from .common import (
+    HERE,
+    PEOPLE,
+    VERSION,
+    corpus,
+    digest,
+    read_json,
+    verify_files,
+    write_json,
+)
 
 COMPRESSED = {".npz", ".png", ".pdf", ".gz", ".zip"}
 RUN_FILES = ("best.pt", "statistics.npz", "settings.json", "result.json", "epochs.json")
@@ -183,6 +192,19 @@ def write_models(path, members, root):
     return len(complete)
 
 
+def write_review(path, members, results):
+    """Include the hourly view and its exact inputs, independent of the ML environment."""
+    from .timeline import final_view, save
+
+    with tempfile.TemporaryDirectory() as tmp:
+        view = Path(tmp) / "timeline.html"
+        save(view, final_view(results))
+        complete = dict(members)
+        attach(complete, Path(tmp), [view], "review")
+        write_zip(path, complete)
+    return len(complete)
+
+
 BUNDLES = ("data", "models", "study", "review")
 
 
@@ -273,7 +295,9 @@ def publish(root, output, figures=None, only=None):
         attach(
             sets["review"],
             HERE,
-            (HERE / k for k in ("protocol.json", "recheck.py", "plan.json", "docs/review.md")),
+            (HERE / k for k in (
+                "protocol.json", "recheck.py", "plan.json", "docs/review.md", "timeline.py", "timeline.html.in"
+            )),
             "review",
         )
     if (root / "decision-policy.json").is_file() and any(k != "data" for k in labels):
@@ -298,6 +322,8 @@ def publish(root, output, figures=None, only=None):
         # Separate checksum manifests allow extraction of several archives into one folder.
         if label == "models":
             count = write_models(path, members, root)
+        elif label == "review":
+            count = write_review(path, members, results)
         else:
             write_zip(path, members)
             count = len(members)

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>本人の日常からの逸脱と4方式の判定　1101-v1</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper:#fff; --ink:#162e3b; --muted:#556774; --line:#d3dce1; --base:#edf2f4;
+  --accent:#135569; --select:#daeff3; --truth:#2f4451; --hit:#0a7a70; --miss:#4257b2; --false:#b54712;
+}
+body {margin:0; color:var(--ink);background:var(--paper);font:15px/1.65 system-ui,"Noto Sans CJK JP",sans-serif; font-variant-numeric:tabular-nums}
+main {max-width:1000px; margin:auto; padding:26px clamp(12px,4vw,52px) 52px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(21px,3vw,30px);line-height:1.4;margin:4px 0 12px;letter-spacing:.02em}
+h1 span {white-space:nowrap}
+h2 {font-size:18px; line-height:1.5}
+.tag {color:var(--accent);font-size:13px;letter-spacing:.075em;font-weight:650}
+.small,small,summary {font-size:13px;color:var(--muted)}
+#event {min-width:132px}
+input,select,button {font:inherit;color:var(--ink);background:var(--paper);min-height:37px;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+input,select {max-width:100%}
+button,select,summary {cursor:pointer}
+button:disabled {cursor:auto;opacity:.42}
+button:hover:enabled,select:hover {border-color:var(--accent);background:var(--select)}
+:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.flex {display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.head {justify-content:space-between;margin-bottom:8px}
+.settings {gap:10px 18px; padding:13px 0 14px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+label {display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px}
+section {margin-top:24px}
+.legend {gap:6px 17px;margin-bottom:6px; font-size:13px}
+.legend span {display:flex;align-items:center;gap:5px}
+.key {display:inline-block;width:14px;height:12px}
+.truth {background:var(--truth)}
+.hit {background:var(--hit)}
+.false {background:repeating-linear-gradient(135deg,var(--false) 0 3px,var(--paper) 3px 4px)}
+.miss {background:repeating-linear-gradient(45deg,var(--miss) 0 2px,var(--paper) 2px 3px)}
+.negative {background:var(--base)}
+.matrix {display:grid;grid-template-columns:82px repeat(var(--cols), minmax(0,1fr));column-gap:1px;row-gap:4px;font-size:13px;line-height:1.15;margin:9px 0}
+.rowname {display:flex;align-items:center}
+.slot {display:flex;flex-direction:column-reverse;background:var(--base);height:32px;align-items:stretch}
+.slot span {display:block}
+.tick {min-width:0;display:flex;justify-content:center;font-size:12px;text-align:center;line-height:1.4;letter-spacing:-.025em;color:var(--muted)}
+.col {border:0;margin:0;padding:4px 0;min-width:0;background:none;display:grid;grid-row:1/7;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:4px;border-radius:3px}
+.col[aria-pressed=true] {box-shadow:0 0 0 2px var(--accent);background:var(--select);z-index:1}
+.col[aria-pressed=true] .tick {font-weight:700;color:var(--ink)}
+#hours .slot {height:25px;align-items:center;justify-content:center}
+#hours .slot span {width:100%;height:100%}
+#readout {background:var(--base);padding:10px 14px;font-size:14px;display:flex;gap:6px 18px;flex-wrap:wrap;border-radius:5px}
+#readout b {white-space:nowrap}
+#readout span {white-space:nowrap}
+#readout strong {font-weight:600}
+#period {font-size:14px}
+table {width:100%;border-collapse:collapse;margin:8px 0}
+td,th {border-bottom:1px solid var(--line);padding:7px 5px;font-size:14px;text-align:right}
+th {font-weight:550}
+thead th {font-size:13px;color:var(--muted);background:var(--base)}
+tr>*:first-child {text-align:left}
+tbody tr:nth-child(3) th {color:var(--accent);font-weight:700}
+td:last-child {border-left:1px solid var(--line)}
+td small,th small {margin-left:6px;font-size:12px}
+details {margin-top:15px}
+summary {color:var(--accent);padding:4px 0}
+details p {max-width:78ch;margin:6px 0}
+@media(max-width:740px) {
+  main {padding-top:18px}
+  .settings {gap:10px 16px}
+  .matrix {grid-template-columns:62px repeat(var(--cols), minmax(0,1fr)); font-size:12px}
+  .tick {font-size:11px}
+  .tick.minor {visibility:hidden}
+  th small {display:block;margin-left:0}
+  td,th,thead th {font-size:12px;padding:6px 3px}
+  #readout {gap:4px 13px;font-size:13px;padding:8px}
+  #readout b {width:100%}
+  .slot {height:30px}
+}
+@media(max-width:490px) {
+  .tick.half {visibility:hidden}
+  .settings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}
+  .settings label {flex-direction:column;align-items:flex-start;gap:2px;font-size:13px}
+  .settings select {font-size:16px;width:100%}
+  #period {font-size:12px;letter-spacing:0}
+  h1 {font-size:clamp(18px,5.1vw,22px)}
+  select,button,input {padding:4px 7px;min-height:44px}
+  .matrix {grid-template-columns:51px repeat(var(--cols),minmax(0,1fr));font-size:12px}
+  td,th,thead th {font-size:11px;padding:5px 2px}
+  th small {font-size:10px}
+  .legend {gap:5px 10px;font-size:12px}
+  #readout span {min-width:39%}
+  .actions {display:grid;grid-template-columns:auto 1fr auto;width:100%}
+  .actions input,.actions select {width:100%;min-width:0;font-size:16px;text-align:center}
+  #jump {flex:1;min-width:0}
+  #heading {width:100%}
+}
+@media(prefers-color-scheme:dark) {
+  :root {color-scheme:dark;--paper:#111d24;--ink:#edf4f6;--muted:#b0c1c8;--line:#42555f;--base:#233843;--accent:#7dd6d4;--select:#205163;--truth:#e1ecf2;--hit:#4bbcaf;--false:#ffac72;--miss:#a2afff}
+}
+@media print {
+  main {padding:0}
+  section {break-inside:avoid}
+  button,body {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .actions button,details, #export {display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="tag" id="period"></div>
+  <h1>本人の日常からの逸脱と<wbr><span>4方式の判定</span></h1>
+</header>
+<div class="flex settings">
+  <label>架空ID<select id="person"></select></label>
+  <label>時間尺度<select id="horizon">
+    <option>短期</option><option>中期</option><option>長期</option><option>いずれか</option>
+  </select></label>
+  <label>シード<select id="seed"></select></label>
+  <label id="jump">逸脱開始<select id="event"></select></label>
+</div>
+<noscript>記録の表示にはJavaScriptを有効にしてください。ネットワーク接続は不要です。</noscript>
+<section aria-labelledby="month">
+  <div class="flex head">
+    <h2 id="month">日ごとの検出時間</h2>
+    <div class="flex actions">
+      <button id="prev" type="button">前日</button>
+      <input id="day" aria-label="表示する日付" type="date">
+      <button id="next" type="button">翌日</button>
+    </div>
+  </div>
+  <div class="flex legend">
+    <span><i class="key truth"></i>正解の逸脱</span><span><i class="key hit"></i>検出</span>
+    <span><i class="key false"></i>誤検出</span><span><i class="key miss"></i>見逃し</span>
+    <span><i class="key negative"></i>平常</span>
+  </div>
+  <div id="days" class="matrix" role="group" aria-label="日を選ぶ"></div>
+  <p class="small">各列の高さは24時間分。下から検出、誤検出、見逃しの順に積み上げています。日を選ぶと、その日の内訳を表示します。</p>
+</section>
+<section aria-labelledby="heading">
+  <div class="flex head">
+    <h2 id="heading"></h2>
+    <div class="flex actions">
+      <button id="earlier" type="button">1時間前</button>
+      <select id="hour" aria-label="開始時刻"></select>
+      <button id="later" type="button">1時間後</button>
+    </div>
+  </div>
+  <div id="hours" class="matrix" role="group" aria-label="時刻を選ぶ"></div>
+  <div id="readout" role="status" aria-live="polite"></div>
+</section>
+<section aria-labelledby="total">
+  <div class="flex head">
+    <h2 id="total">全期間の集計</h2>
+    <button id="export" type="button">毎時の判定をCSVに保存</button>
+  </div>
+  <p class="small" id="sample"></p>
+  <table>
+    <thead><tr><th>方式</th><th>検出<br>時間</th><th>誤検出<br>時間</th><th>見逃し<br>時間</th><th>偽陽性率</th><th>F1</th><th>全員の<br>Macro-F1</th></tr></thead>
+    <tbody id="scores"></tbody>
+  </table>
+  <p class="small" id="scope"></p>
+  <details>
+    <summary>判定と集計方法</summary>
+    <p>架空の人物ごとに、いつもの生活から一時的に外れた区間を正解としています。各列の日付と時刻は日本時間の区間開始を表し、その1時間の終わりに推定します。初期表示では最初の逸脱開始を選びます。「いずれか」は正解と判定のそれぞれで3尺度のうち一つ以上が該当する場合です。</p>
+    <p>検出は正解と判定がともに陽性、誤検出は平常時の陽性判定、見逃しは逸脱時の陰性判定です。偽陽性率は平常時間に占める誤検出時間の割合です。F1は検出時間の2倍を、検出時間の2倍と誤検出時間と見逃し時間の和で割った値で、分母が0のときは0とします。</p>
+    <p>単一は1個のLSTMを用います。共有と独立は3階層のLSTMで、各時間尺度の再帰重みを共有するか、個別に学習するかが異なります。統計は曜日・時刻別の個人統計を用い、シードを変えても判定は共通です。表の右端は区間全体の主指標で、選択を変えても同じ値を示します。</p>
+    <p>全ての数値はこのファイルに収録した合成実験の記録に基づきます。個人を選んだ比較は探索用です。実在の人物に対する検出性能や健康状態を示すものではありません。</p>
+  </details>
+</section>
+</main>
+<script type="application/json" id="data">@@PANEL@@</script>
+<script>
+"use strict";
+const $ = name => document.getElementById(name);
+const data = JSON.parse($("data").textContent);
+const labels = ["正解","単一","共有","独立","統計"];
+const result = ["平常","誤検出","見逃し","検出"];
+const n = data.days * 24, start = Date.parse(data.start+"T00:00:00Z");
+const dayCode = i => new Date(start + i*86400000).toISOString().slice(0,10);
+const padded = h => String(h).padStart(2,"0");
+const number = t => t.toLocaleString("ja-JP");
+const padHour = h => padded(h)+"時";
+const shortDate = d => dayCode(d).slice(5).replace("-", "/");
+const within = t => Math.max(0,Math.min(n-1,t));
+const now = () => Math.floor(t/24);
+const option = (node, label, value) => node.add(new Option(label, value));
+const horizon = () => $("horizon").selectedIndex;
+const id = () => $("person").selectedIndex;
+const seed = () => $("seed").selectedIndex;
+const scope = () => $("horizon").selectedOptions[0].text;
+const begin = dayCode(0), end = dayCode(data.days-1);
+let t = 0, truth, flags, changes;
+data.people.forEach((p,i)=>option($("person"),p,i));
+data.seeds.forEach((s,i)=>option($("seed"),s,i));
+for(let i=0;i<24;i++) option($("hour"),padHour(i)+"から",i);
+$("day").min=begin;
+$("day").max=end;
+$("period").textContent="1101-v1　"+data.scope+"　"+begin.replaceAll("-","/")+" – "+end.replaceAll("-","/");
+$("scope").textContent="右端の列だけ、全"+data.people.length+"人・3尺度・"+data.seeds.length+"シードの平均です。曜日・時刻統計は1回分を示します。";
+
+function decode(stream,p,k) {
+  const bytes=atob(stream), out=new Uint8Array(n);
+  if(bytes.length*8!==n*3*data.people.length) throw new Error("Unexpected panel length");
+  for(const clock of k===3?[0,1,2]:[k]) {
+    const base=(3*p+clock)*n/8;
+    for(let j=0;j<n;j++) out[j]|=(bytes.charCodeAt(base+(j>>3))>>(j&7))&1;
+  }
+  return out;
+}
+function counts(pred,a,b) {
+  const c=[0,0,0,0];
+  for(let j=a;j<b;j++) c[2*truth[j]+pred[j]]++;
+  return c;
+}
+function totals() {
+  const positive=truth.reduce((a,b)=>a+b,0);
+  $("sample").textContent="ID "+data.people[id()]+"　"+scope()+"　シード "+data.seeds[seed()]+"　／　逸脱 "+number(positive)+" 時間、平常 "+number(n-positive)+" 時間";
+  $("scores").replaceChildren();
+  flags.forEach((pred,i)=>{
+    const [tn,fp,fn,tp]=counts(pred,0,n), den=2*tp+fp+fn;
+    const tr=$("scores").insertRow(), th=document.createElement("th");
+    th.scope="row";
+    th.textContent=labels[i+1];
+    const cond=document.createElement("small");
+    cond.textContent=data.versions[i];
+    th.append(cond);tr.append(th);
+    for(const value of [number(tp),number(fp),number(fn),tn+fp?(100*fp/(tn+fp)).toFixed(1)+"%":"—",(den?2*tp/den:0).toFixed(4),data.macro[i].toFixed(4)]) tr.insertCell().textContent=value;
+  });
+}
+function matrix(node,from,length,width) {
+  const offset=from*width;
+  node.replaceChildren();
+  node.style.setProperty("--cols",length);
+  ["",...labels].forEach((label,i)=>{
+    const row=document.createElement("span");
+    row.className="rowname";
+    row.style.gridArea=(i+1)+" / 1";
+    row.textContent=label || (width===1?"時":"日");
+    node.append(row);
+  });
+  for(let j=0;j<length;j++) {
+    const start=offset+j*width;
+    const date=Math.floor(start/24), visible=width===1?j:j+1;
+    const b=document.createElement("button");
+    b.type="button";b.className="col";b.style.gridColumn=j+2;
+    b.dataset.time=start;
+    const tick=document.createElement("span");
+    tick.className="tick"+(j%4===0?"":j%2===0?" half":" minor");
+    tick.textContent=visible;
+    b.append(tick);
+    const spoken=[shortDate(date)+(width===1?" "+padHour(j):"")];
+    for(let i=0;i<=4;i++) {
+      const slot=document.createElement("span");slot.className="slot";
+      const add=(value,key)=>{
+        if(!value) return;
+        const cell=document.createElement("span");
+        cell.className=key;
+        cell.style.height=(100*value/width)+"%";
+        slot.append(cell);
+      };
+      if(!i) {
+        const y=truth.slice(start,start+width).reduce((a,v)=>a+v,0);
+        add(y,"truth");spoken.push("逸脱"+y+"時間");
+      } else {
+        const [tn,fp,fn,tp]=counts(flags[i-1],start,start+width);
+        add(tp,"hit");add(fp,"false");add(fn,"miss");
+        spoken.push(labels[i]+" "+(width===1?result[2*truth[start]+flags[i-1][start]]:"検出"+tp+" 誤検出"+fp+" 見逃し"+fn));
+      }
+      b.append(slot);
+    }
+    b.setAttribute("aria-label",spoken.join("、"));
+    b.addEventListener("click",()=>move(start+(width===1?0:t%24)));
+    node.append(b);
+  }
+}
+function mark(node,width) {
+  for(const b of node.querySelectorAll("button")) b.setAttribute("aria-pressed",String(Math.floor(t/width)===Number(b.dataset.time)/width));
+}
+function move(value,force=false) {
+  if(!Number.isInteger(value))return;
+  const old=now();
+  t=within(value);
+  const d=now(), h=t%24, month=dayCode(d).slice(0,7);
+  $("day").value=dayCode(d);$("hour").selectedIndex=h;
+  $("prev").disabled=d===0;$("next").disabled=d===data.days-1;
+  $("earlier").disabled=t===0;$("later").disabled=t===n-1;
+  $("event").value=truth[t]?String(changes.filter(i=>i<=t).at(-1)):"";
+  if(force||dayCode(old).slice(0,7)!==month) {
+    let a=d,b=d+1;
+    while(a>0&&dayCode(a-1).slice(0,7)===month) a--;
+    while(b<data.days&&dayCode(b).slice(0,7)===month) b++;
+    $("month").textContent=Number(month.slice(-2))+"月の日別集計";
+    matrix($("days"),a,b-a,24);
+  }
+  if(force||d!==old) {
+    $("heading").textContent=shortDate(d)+"（"+"日月火水木金土"[new Date(start+d*86400000).getUTCDay()]+"）の判定";
+    matrix($("hours"),d*24,24,1);
+  }
+  mark($("days"),24);mark($("hours"),1);
+  const line=$("readout");line.replaceChildren();
+  const title=document.createElement("b");
+  title.textContent=padHour(h)+"〜"+padHour(h+1)+"　"+(truth[t]?"逸脱あり":"平常");
+  line.append(title);
+  flags.forEach((p,i)=>{
+    const cell=document.createElement("span");
+    cell.textContent=labels[i+1]+"　"+result[2*truth[t]+p[t]];
+    line.append(cell);
+  });
+}
+function refresh(reset) {
+  truth=decode(data.truth,id(),horizon());
+  flags=data.flags.map(rows=>decode(rows[seed()]||rows[0],id(),horizon()));
+  changes=[];
+  const menu=$("event");menu.replaceChildren();
+  option(menu,"開始を選ぶ","");
+  menu.options[0].disabled=true;
+  for(let j=0;j<n;j++) if(truth[j]&&!truth[j-1]) {
+    changes.push(j);option(menu,shortDate(Math.floor(j/24))+" "+padHour(j%24),j);
+  }
+  menu.disabled=changes.length===0;
+  totals();move(reset?(changes[0]??0):t,true);
+}
+$("person").onchange=$("horizon").onchange=()=>refresh(true);
+$("seed").onchange=()=>refresh(false);
+$("event").onchange=e=>move(Number(e.target.value));
+$("day").onchange=e=>{
+  if(!e.target.value||!e.target.validity.valid) {e.target.value=dayCode(now());return;}
+  move((e.target.valueAsNumber-start)/3600000+t%24);
+};
+$("hour").onchange=e=>move(now()*24+Number(e.target.value));
+for(const [key,step] of [["prev",-24],["next",24],["earlier",-1],["later",1]]) $(key).onclick=()=>move(t+step);
+$("export").onclick=()=>{
+  const rows=["interval_start_jst,person,horizon,seed,truth,single,shared,independent,weekday"];
+  const clock=["short","medium","long","any"][horizon()];
+  const pid=data.people[id()], s=data.seeds[seed()];
+  for(let j=0;j<n;j++) rows.push([dayCode(Math.floor(j/24))+"T"+padded(j%24)+":00:00+09:00",pid,clock,s,truth[j],...flags.map(v=>v[j])].join(","));
+  const file=URL.createObjectURL(new Blob([rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");
+  a.href=file;a.download=["1101-v1",data.start,pid,clock,s].join("-")+".csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(file),1000);
+};
+refresh(true);
+</script>
+</body>
+</html>
