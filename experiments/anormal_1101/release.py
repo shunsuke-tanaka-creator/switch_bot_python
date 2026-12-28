@@ -22,7 +22,7 @@ from .common import (
 
 COMPRESSED = {".npz", ".png", ".pdf", ".gz", ".zip"}
 RUN_FILES = ("best.pt", "statistics.npz", "settings.json", "result.json", "epochs.json")
-CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".svg", ".in", ".bib"}
+CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".svg", ".in", ".bib", ".swift"}
 
 
 def tree(folder, allowed):
@@ -249,6 +249,9 @@ def data_members(root, *, prefix_only=False):
         "client_view.py",
         "client_policy.py",
         "client_audit.py",
+        "client_swift.py",
+        "inspect_input.py",
+        "interop/ClientContract.swift",
         "docs/keyboard-source.json",
         "docs/keyboard.md",
         "docs/implementation.md",
@@ -268,7 +271,9 @@ def data_members(root, *, prefix_only=False):
         folder = root / "diagnostics" / "keyboard" / part
         if (folder / "audit.json").exists():
             members_dir = f"reference/reports/{part}/keyboard"
-            attach(members, folder, [folder / "audit.json", folder / "people.csv"], members_dir)
+            files = [folder / "audit.json", folder / "people.csv"]
+            files.extend(folder / name for name in ("inputs.csv", "swift.json") if (folder / name).exists())
+            attach(members, folder, files, members_dir)
     attach(members, HERE / "docs", [HERE / "docs" / "READ-DATA.md"])
     return members
 

@@ -82,6 +82,9 @@ def prefix(root, jobs, model, replay=False):
     if not replay:
         run_step(root, "contract")
         run_step(root, "client_audit")
+        example = root / "diagnostics" / "keyboard" / "prefix" / "inputs.csv"
+        if not example.exists():
+            run_step(root, "inspect_input", example)
 
 
 def development_jobs(plan):
