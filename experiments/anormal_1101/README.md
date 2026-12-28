@@ -33,8 +33,9 @@
 - [データの設計と項目](docs/dataset.md)、[日本語の点検](docs/wording.md)、[生成規則のハッシュ](docs/generator-lock.json)、[開発側の検査結果](reports/prefix)を公開する。合成した正解は観測ファイルから分離する。
 - [修論第4章との対応と先行研究](docs/position.md)で、推定課題での共有と時間尺度間での重みの共有を区別した。
 - [キーボード側の実装と入力の照合](docs/keyboard.md)では、端末の操作とモデルの98次元を照らし合わせた。合成例を[受信項目別のJSON Lines](client_view.py)に展開できる。[質問の表示上限と記録状態の報告頻度を変える検証](docs/client-sensitivity.md)と[学習時から同じ制約を適用する検証](docs/client-aligned.md)を別に定めた。
-- [モデルとキーボードの関係](docs/implementation.md)、[LSTM](network.py)、[統計モデル](weekday.py)、[観測の集計](rhythm.py)、[条件別の設定](recipes)を参照できる。
+- [採用した独立型の計算手順と損失関数](docs/selected-model.md)、[モデルとキーボードの関係](docs/implementation.md)、[LSTM](network.py)、[統計モデル](weekday.py)、[観測の集計](rhythm.py)、[条件別の設定](recipes)を参照できる。
 - [時系列の閲覧と検算](docs/review.md)では、日ごと・時間ごとの4方式の判定に加え、人物別の誤検出・見逃しを調べられる。開発用の図は r17 の完了後に `python -m "$P.timeline" "$LAB" "$LAB/r17.html" --pilot` で作成できる。
+- [同じ条件で学習し直す検査](docs/review.md#採用条件を初めから学習し直す)では各方式1試行ずつ、[モデルファイル、校正・開発の全予測と指標](reports/development/retrain-audit.json)が一致した。独立型では第6エポック終了後に別プロセスで再開した。[エポックごとの記録](reports/development/retrain-epochs.csv)も保存した。
 - [学習](trial.py)、[全試行の台帳](ledger.py)、[モデルの固定](freeze.py)、[最終予測の保存](inference.py)、[採点](scoring.py)を分けた。最良の条件だけを保存すると、試した回数や改善しなかった条件が分からなくなるためである。
 
 本ディレクトリは実験専用。既存の研究アプリのデータベース、配備したモデルおよび旧実験の保存先への書き込みは行わない。合成ID 1101〜1112だけを扱う。旧ID 1002のログそのものを学習に用いない。実データや実在者の回答は持ち込まない。

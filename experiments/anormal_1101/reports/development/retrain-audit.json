@@ -1,0 +1,130 @@
+{
+  "copies": [
+    {
+      "comparisons": {
+        "cal": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "dev": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "parameters": {
+          "equal": true,
+          "max_abs": 0.0
+        }
+      },
+      "epoch": 11,
+      "initial_commit": "702f1b970229192b8ad2bb9a27979a2fb5f50faf",
+      "method": "single",
+      "new_commit": "4d55b4aef0099f230a074d57431379c4fa92afc9",
+      "numerically_identical": true,
+      "original_sha256": "311752ebf3583ad71bf306a2cd7e62c05b726b6180d6ce7c55513b2608785dbb",
+      "retrained_sha256": "311752ebf3583ad71bf306a2cd7e62c05b726b6180d6ce7c55513b2608785dbb",
+      "same_serialization": true,
+      "scores_and_selection_equal": true,
+      "seed": 37,
+      "variant": "r40"
+    },
+    {
+      "comparisons": {
+        "cal": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "dev": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "parameters": {
+          "equal": true,
+          "max_abs": 0.0
+        }
+      },
+      "epoch": 11,
+      "initial_commit": "c6fac097185da96e6eedb211d5138b607ba18688",
+      "method": "shared",
+      "new_commit": "4d55b4aef0099f230a074d57431379c4fa92afc9",
+      "numerically_identical": true,
+      "original_sha256": "742e3d0040c8a5828f49fc5b0c058290eae9986df0a311a9d4bf1f5840f4dbf1",
+      "retrained_sha256": "742e3d0040c8a5828f49fc5b0c058290eae9986df0a311a9d4bf1f5840f4dbf1",
+      "same_serialization": true,
+      "scores_and_selection_equal": true,
+      "seed": 37,
+      "variant": "r47"
+    },
+    {
+      "comparisons": {
+        "cal": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "dev": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "parameters": {
+          "equal": true,
+          "max_abs": 0.0
+        }
+      },
+      "epoch": 10,
+      "initial_commit": "6fe4cb059128144fc6787e379c8b9db39756ef19",
+      "method": "independent",
+      "new_commit": "4d55b4aef0099f230a074d57431379c4fa92afc9",
+      "numerically_identical": true,
+      "original_sha256": "12cbb826883e5bd1661ad5b65fd9bfe74397d490a01b1cd24c3391e072bc6b9f",
+      "retrained_sha256": "12cbb826883e5bd1661ad5b65fd9bfe74397d490a01b1cd24c3391e072bc6b9f",
+      "same_serialization": true,
+      "scores_and_selection_equal": true,
+      "seed": 37,
+      "variant": "r39"
+    },
+    {
+      "comparisons": {
+        "cal": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "dev": {
+          "equal": true,
+          "max_abs": 0.0
+        },
+        "parameters": {
+          "equal": true,
+          "max_abs": 0.0
+        }
+      },
+      "epoch": 112,
+      "initial_commit": "1b8f1e8e79eaf82c1934dc87c972458c6ce6498c",
+      "method": "weekday",
+      "new_commit": "4d55b4aef0099f230a074d57431379c4fa92afc9",
+      "numerically_identical": true,
+      "original_sha256": "a41f2ba6fe63cf64510b8947cf59b20ce4703e4b35e286d7d32d64e5a94e1f70",
+      "retrained_sha256": "a41f2ba6fe63cf64510b8947cf59b20ce4703e4b35e286d7d32d64e5a94e1f70",
+      "same_serialization": true,
+      "scores_and_selection_equal": true,
+      "seed": 0,
+      "variant": "r24"
+    }
+  ],
+  "environment": {
+    "commit": "4d55b4aef0099f230a074d57431379c4fa92afc9",
+    "dirty": false,
+    "host_cpu": "x86_64",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "threads": 1,
+    "versions": {
+      "numpy": "2.5.4",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "torch": "2.15.0+cpu"
+    }
+  },
+  "pause": {
+    "completed": 6,
+    "state": "1eadee7942bd730950e348463c092b0bcc033d5028f7baa094071839eb7b2a4a"
+  }
+}
