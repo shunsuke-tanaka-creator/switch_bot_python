@@ -311,7 +311,9 @@ def publish(root, output, figures=None, only=None):
                 files = [root / "decision" / name for name in ("intervals.csv", "performance.csv", "manifest.json")]
                 attach(sets[key], root, files, "review" if key == "review" else "")
         if "review" in sets:
-            attach(sets["review"], HERE, [HERE / "docs/decision.md"], "review")
+            attach(sets["review"], HERE, [HERE / "docs/decision.md", HERE / "docs/history.md"], "review")
+            history = [root / "diagnostics" / f"history-test{suffix}.csv" for suffix in ("", "-people")]
+            attach(sets["review"], root, history, "review")
             attach(sets["review"], root, [root / POLICY], "review")
     if figures and "study" in sets:
         attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")

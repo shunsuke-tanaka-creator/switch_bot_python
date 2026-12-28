@@ -151,6 +151,7 @@ def evaluate(root, jobs, model, replay=False):
         run_step(root, "benchmark")
     if (root / "decision-policy.json").is_file():
         run_step(root, "decision", "score")
+        run_step(root, "history", "test")
 
 
 def main():

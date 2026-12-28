@@ -61,7 +61,14 @@ def snapshot(root):
         from .decision import POLICY, verify_supplement
 
         verify_supplement(root)
-        extra = dict(policy=digest(root / POLICY), decision=digest(root / "decision" / "manifest.json"))
+        extra = dict(
+            policy=digest(root / POLICY),
+            decision=digest(root / "decision" / "manifest.json"),
+            history={
+                name: digest(root / "diagnostics" / name)
+                for name in ("history-test.csv", "history-test-people.csv")
+            },
+        )
     return dict(
         **extra,
         dataset=VERSION,
