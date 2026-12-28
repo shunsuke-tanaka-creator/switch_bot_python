@@ -1,0 +1,10 @@
+{
+  "absolute_target": 0.05,
+  "best_control": "single",
+  "difference": 0.012840212029326947,
+  "hi": 0.021813691028956913,
+  "lo": -0.0008958270803300665,
+  "point_target": false,
+  "positive_lower": false,
+  "target_lower": false
+}

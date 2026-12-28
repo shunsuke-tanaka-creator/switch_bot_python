@@ -1,0 +1,16 @@
+{
+  "days": 367,
+  "harness": "04a3b882ca9461440a8eca4c0ac4ae38aaac59c78f7d42ab2f6977ea37064d0d",
+  "keyboard_commit": "1c39b779fc5f6e2cbdd524dd35b02cb454b73a3d",
+  "sample": "82ffd2c813eae7f65ccdaf9ff612dda746c052ff1e7dc11b253f9b8ea036406c",
+  "split": "final",
+  "status": "passed",
+  "swift_mode": 5,
+  "swiftc": "Swift version 6.1.2 (swift-6.1.2-RELEASE)\nTarget: x86_64-unknown-linux-gnu",
+  "typing_scaled_max_error": 6.664234605093751e-07,
+  "validated": {
+    "narrative": 1563,
+    "research_event": 506,
+    "session": 11150
+  }
+}

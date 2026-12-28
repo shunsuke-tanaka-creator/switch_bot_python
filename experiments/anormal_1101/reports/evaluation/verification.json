@@ -1,0 +1,21 @@
+{
+  "comparisons": 8,
+  "difference": 0.012840212029326725,
+  "evaluation": "f28c5da5da30dedc41d7f84d3513ee9d9dcab635f78398a791f8d7e5c00a41ee",
+  "hi": 0.021813691028957024,
+  "hourly": "e6c4fa2fe78a45470e871a4b65ac4fc2d21a2efd683006740d108a9343bb4ade",
+  "hourly_checked": true,
+  "hours_per_model": 105120,
+  "lo": -0.0008958270803301748,
+  "omit_person": [
+    0.010040770859668369,
+    0.014980957599676215
+  ],
+  "omit_seed": [
+    0.01088788283591513,
+    0.014052627636017112
+  ],
+  "raw_checked": true,
+  "selection": "0612c4d81ae03401c407fb00f7e18111f7fde0467be70ee507032d9deb12132e",
+  "status": "passed"
+}
