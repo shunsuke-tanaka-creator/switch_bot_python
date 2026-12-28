@@ -17,7 +17,15 @@ from pathlib import Path
 
 import numpy as np
 
-from ..common import HERE, PROTOCOL, VERSION, digest, read_json, source_digest, write_json
+from ..common import (
+    HERE,
+    PROTOCOL,
+    VERSION,
+    digest,
+    read_json,
+    source_digest,
+    write_json,
+)
 from . import PLAN
 
 PACKAGE = "synthetic_k1"
@@ -35,7 +43,8 @@ def protocol():
     order = ("2031", "2032", "2033", "test", "replication")
     if (
         set(seeds) != set(order)
-        or stream != [seeds[k] for k in order] + [PLAN["exposure_seed"], PLAN["bootstrap_seed"]]
+        or stream
+        != [seeds[k] for k in order] + [PLAN["exposure_seed"], PLAN["bootstrap_seed"]]
         or len(set(stream)) != len(stream)
         or set(stream).intersection(PROTOCOL["simulation_seeds"].values())
         or PLAN["seeds"] != PROTOCOL["locked_seeds"]
@@ -82,8 +91,15 @@ def main():
             TRANSFORMERS_OFFLINE="1",
             TOKENIZERS_PARALLELISM="false",
         )
-        cmd = [sys.executable, "-P", "-u", "-m", PACKAGE + ".cadence.pipeline", *sys.argv[1:]]
-        raise SystemExit(subprocess.run(cmd, env=env).returncode)
+        cmd = [
+            sys.executable,
+            "-P",
+            "-u",
+            "-m",
+            PACKAGE + ".cadence.pipeline",
+            *sys.argv[1:],
+        ]
+        raise SystemExit(subprocess.run(cmd, env=env, check=False).returncode)
 
 
 if __name__ == "__main__":
