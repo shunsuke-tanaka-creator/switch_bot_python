@@ -18,7 +18,7 @@
 
 ![左は4方式の開発Macro-F1、右は同じ行の独立型と最良対照との差と95%区間](reports/figures/development-39.svg)
 
-[初期の条件別図](reports/figures/development-1.png) ／ [r15〜r24](reports/figures/development-2.png) ／ [r24までの数値](reports/development/conditions.csv) ／ [r24までの区間](reports/development/development_intervals.csv)
+[日系列の設計と長期の検出精度・誤検出率の比較](reports/development/time-scales.md) ／ [初期の条件別図](reports/figures/development-1.png) ／ [r15〜r24](reports/figures/development-2.png) ／ [r24までの数値](reports/development/conditions.csv) ／ [r24までの区間](reports/development/development_intervals.csv)
 
 </details>
 
