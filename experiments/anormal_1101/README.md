@@ -130,6 +130,10 @@ python -m "$P.replay_audit" "$REPLAY" --compare "$REPLAY/replay-reference.json"
 
 [補正手順](docs/score-history.md)では、別々の四半期で回帰係数と閾値を学習し、過去の推定値の利用と現在の出力の変換を切り分ける。r39 の開発確認には `python -m "$P.score_history" "$LAB" pilot` を使う。`seal` では、主比較の選択を固定した後に全方式の係数と閾値を `score-history.json` に保存する。`evaluate` と `replay` は、記録済みの予測ファイルから補正後の結果を `score-history/test/` に書き出す。主比較の判定と補正前の行が一致することも検査する。
 
+### 誰の生活を基準にするか
+
+r39 の学習済みモデルを固定し、本人の曜日・時刻別の平均を、本人の時刻別の平均や他の架空人物の曜日・時刻別の平均と差し替える。[操作する入力と制約](docs/personal-reference.md)を記録した。`python -m "$P.personal_reference" "$LAB" dev` は開発用。`seal` までに開発側の結果を、`evaluate` と `replay` で最終評価の結果を `personal-reference/` に保存する。配布モデルからの再推論では開発用の再計算は不要。
+
 ## 本人確認の再生
 
 同じ人物で後の時間に進めると、過去に確認した拠点・行動がそれぞれのマップに反映される。空欄で見送りも可能。主観回答は受信後の推定から履歴に加える。再生用の追記は実験領域の `replay` 以下に保存し、比較結果に混ぜない。

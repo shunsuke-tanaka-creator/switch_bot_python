@@ -84,6 +84,11 @@ def snapshot(root):
             reference_policy=digest(root / "reference-filter.json"),
             reference_filter=digest(root / "filter" / "test" / "manifest.json"),
         )
+    if (root / "personal-reference" / "test" / "manifest.json").is_file():
+        from . import personal_reference
+
+        personal_reference.verify(root, "test")
+        extra["personal_reference"] = digest(root / personal_reference.DIR / "test" / "manifest.json")
     if (root / "client" / "test" / "manifest.json").is_file():
         from . import client_sensitivity
 
