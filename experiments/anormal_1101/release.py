@@ -27,9 +27,15 @@ def tree(folder, allowed):
             yield path
 
 
-def dataset_files(root):
+def dataset_files(root, *, prefix_only=False):
     """Walk the signed-off manifest set, not the entire workspace."""
-    for name, parts in (("prefix", ("2031", "2032", "2033")), ("final", ("test", "replication"))):
+    sections = [("prefix", ("2031", "2032", "2033"))]
+    if not prefix_only:
+        sections.append(("final", ("test", "replication")))
+    source = read_json(HERE / "docs" / "generator-lock.json")["code"]
+    for name, parts in sections:
+        if read_json(root / "checks" / name / "summary.json")["status"] != "passed":
+            raise ValueError("Quality checks failed")
         index = root / "corpus" / VERSION / (name + ".json")
         shards = read_json(index)
         want = {
@@ -43,15 +49,23 @@ def dataset_files(root):
         yield index
         for leaf in sorted(shards):
             meta = root / leaf
-            entries = read_json(meta)["files"]
+            shard = read_json(meta)
+            if shard["source"] != source:
+                raise ValueError("Different generator in archived corpus")
+            entries = shard["files"]
             if set(entries) != {"stream.npz", "answers.npz", "truth.npz", "episodes.json"}:
                 raise ValueError("Unexpected shard contents")
             verify_files(meta.parent, entries)
             yield meta
             for key in entries:
                 yield meta.parent / key
-        for ext in ("json", "npz"):
-            yield root / "vectors" / VERSION / (name + "." + ext)
+        parent = root / "vectors" / VERSION
+        description, vectors = parent / (name + ".json"), parent / (name + ".npz")
+        meta = read_json(description)
+        if meta["data"] != digest(index) or meta["sha256"] != digest(vectors):
+            raise ValueError("Vector cache does not match corpus")
+        yield description
+        yield vectors
         yield from tree(root / "checks" / name, {".json", ".csv"})
 
 
@@ -202,6 +216,38 @@ def review_files(root):
     yield root / "benchmarks" / "warm.csv"
 
 
+def data_members(root, *, prefix_only=False):
+    from .reproduce import check_protocol
+
+    check_protocol()
+    baseline = read_json(HERE / "docs" / "generator-lock.json")
+    references = list(baseline["code"]) + [
+        "__init__.py",
+        "daybook.py",
+        "quality.py",
+        "audit.py",
+        "wording.py",
+        "docs/dataset.md",
+        "docs/wording.md",
+        "docs/protocol.md",
+        "docs/generator-lock.json",
+        "docs/prefix-sample.csv",
+    ]
+    members = {}
+    attach(members, root, dataset_files(root, prefix_only=prefix_only))
+    attach(members, HERE, [HERE / f for f in references], "reference")
+    attach(members, HERE / "docs", [HERE / "docs" / "READ-DATA.md"])
+    return members
+
+
+def development_data(root, output):
+    """Portable 2031–2033 data only. No selection, training, or contact with the final year."""
+    path = output / f"anormal-{VERSION}-development-data.zip"
+    members = data_members(root.resolve(), prefix_only=True)
+    write_zip(path, members)
+    print(path.name, len(members), path.stat().st_size, digest(path), flush=True)
+
+
 def publish(root, output, figures=None, only=None):
     from .inference import _verify_archive
     from .recheck import verify
@@ -215,21 +261,8 @@ def publish(root, output, figures=None, only=None):
     if not set(labels) <= set(BUNDLES) or len(set(labels)) != len(labels):
         raise ValueError("Invalid bundle selection")
     sets = {k: {} for k in labels}
-    baseline = read_json(HERE / "docs" / "generator-lock.json")
-    references = list(baseline["code"]) + [
-        "__init__.py",
-        "quality.py",
-        "audit.py",
-        "wording.py",
-        "docs/dataset.md",
-        "docs/wording.md",
-        "docs/protocol.md",
-        "docs/generator-lock.json",
-        "docs/prefix-sample.csv",
-    ]
     if "data" in sets:
-        attach(sets["data"], root, dataset_files(root))
-        attach(sets["data"], HERE, [HERE / f for f in references], "reference")
+        sets["data"] = data_members(root)
     if "models" in sets:
         attach(sets["models"], root, selected_weights(root, lock))
     if "study" in sets:
@@ -263,6 +296,13 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--figures", type=Path)
-    parser.add_argument("--only", choices=BUNDLES, nargs="+")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--only", choices=BUNDLES, nargs="+")
+    choice.add_argument("--development-data", action="store_true")
     args = parser.parse_args()
-    publish(args.root, args.output, args.figures, args.only)
+    if args.development_data:
+        if args.figures:
+            parser.error("Development data include no analysis figures")
+        development_data(args.root, args.output)
+    else:
+        publish(args.root, args.output, args.figures, args.only)

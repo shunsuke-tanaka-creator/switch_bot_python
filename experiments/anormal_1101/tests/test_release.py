@@ -90,3 +90,38 @@ def test_model_bundle_has_a_portable_audit_record_and_checks_it_on_reuse(tmp_pat
 def test_study_contains_the_graph_referenced_by_the_development_report():
     charts = release.HERE / "reports" / "figures"
     assert charts / "development-39.svg" in release.tree(charts, release.CODE_SUFFIXES)
+
+def test_development_bundle_never_collects_a_final_year_or_local_replay(tmp_path, monkeypatch):
+    from experiments.anormal_1101.common import VERSION, corpus, read_json, write_json
+
+    pid = "1101"
+    monkeypatch.setattr(release, "PEOPLE", (pid,))
+    source = read_json(release.HERE / "docs" / "generator-lock.json")["code"]
+    index = {}
+    for year in ("2031", "2032", "2033"):
+        folder = corpus(tmp_path, pid, year)
+        folder.mkdir(parents=True)
+        files = {}
+        for member in ("stream.npz", "answers.npz", "truth.npz", "episodes.json"):
+            dest = folder / member
+            dest.write_bytes(b"test")
+            files[member] = digest(dest)
+        manifest = folder / "manifest.json"
+        write_json(manifest, dict(source=source, files=files))
+        index[str(manifest.relative_to(tmp_path))] = digest(manifest)
+    prefix = tmp_path / "corpus" / VERSION / "prefix.json"
+    write_json(prefix, index)
+    write_json(tmp_path / "checks/prefix/summary.json", {"status": "passed"})
+    write_json(tmp_path / "replay/replies.json", {"no": "export"})
+    write_json(tmp_path / "corpus" / VERSION / "final.json", {"test": "excluded"})
+    vectors = tmp_path / "vectors" / VERSION / "prefix.npz"
+    vectors.parent.mkdir(parents=True)
+    vectors.write_bytes(b"sentences")
+    write_json(vectors.with_suffix(".json"), dict(data=digest(prefix), sha256=digest(vectors)))
+    members = release.data_members(tmp_path, prefix_only=True)
+    assert "READ-DATA.md" in members and "reference/daybook.py" in members
+    assert sum(k.endswith("/stream.npz") for k in members) == 3
+    assert not any("final.json" in f or "replay/" in f for f in members)
+    vectors.write_bytes(b"incorrect")
+    with pytest.raises(ValueError, match="Vector cache"):
+        release.data_members(tmp_path, prefix_only=True)

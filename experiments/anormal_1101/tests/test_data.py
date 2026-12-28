@@ -179,3 +179,79 @@ def test_threads_and_wording_are_independent_of_target():
     assert a.pairs == b.pairs and a.pairs
     for hour in (19, 20, 21, 22, 23):
         assert a.topic(WALK, HOME, hour, 8, 25) in ("walk.afterdark", "month.8")
+
+def test_daybook_checks_observation_files_without_opening_truth(shard, tmp_path):
+    import json
+
+    from experiments.anormal_1101.common import VERSION, digest, write_json
+    from experiments.anormal_1101.daybook import KINDS, SCALES, read_day
+    from experiments.anormal_1101.answers import KINDS as original
+    from research.data import SCALES as training
+
+    assert tuple(training) == SCALES and original == KINDS
+    folder = corpus(tmp_path, "1104", "2031")
+    folder.mkdir(parents=True)
+    stream, answers, truth, _ = shard
+    files = {}
+    for key, values in (("stream.npz", stream), ("answers.npz", answers), ("truth.npz", truth)):
+        np.savez(folder / key, **values)
+        files[key] = digest(folder / key)
+    manifest = folder / "manifest.json"
+    write_json(manifest, dict(version=VERSION, branch="2031", participant="1104", files=files))
+    write_json(folder.parent.parent / "prefix.json", {str(manifest.relative_to(tmp_path)): digest(manifest)})
+    day = ZERO.date()
+    records = read_day(tmp_path, "1104", day, include_truth=True)
+    json.dumps(records, allow_nan=False)
+    latent = records["truth.json"]["hours"]
+    assert len(latent) == 24 and latent[-1]["end"] == (ZERO + timedelta(days=1)).isoformat()
+    assert latent[0]["task_id"] != latent[0]["place_id"]
+    obs = records["observations.json"]
+    assert len(obs["sensors"]) == 288
+    assert len(obs["keyboard"]) == (stream["session_bin"] < 288).sum()
+    for i, row in enumerate(obs["keyboard"]):
+        start, stop = stream["key_ptr"][i : i + 2]
+        assert row["interval_ms"] == stream["interval_ms"][start:stop].tolist()
+        assert row["text"] == stream["text"][i]
+        assert (row["calendar_hours"] is not None) == stream["schedule_known"][i]
+    (folder / "truth.npz").write_bytes(b"not a valid npz")
+    assert read_day(tmp_path, "1104", day) == {"observations.json": obs}
+    with pytest.raises(ValueError, match="checksum"):
+        read_day(tmp_path, "1104", day, include_truth=True)
+    (folder / "stream.npz").write_bytes(b"invalid")
+    with pytest.raises(ValueError, match="checksum"):
+        read_day(tmp_path, "1104", day)
+    with pytest.raises(ValueError):
+        read_day(tmp_path, "001", day)
+
+
+def test_daybook_late_receipt_and_null_are_distinct(shard):
+    from experiments.anormal_1101.daybook import observations
+
+    stream, answers, _, _ = shard
+    s = dict(stream, heartbeat=stream["heartbeat"].copy(), periodic_lag=stream["periodic_lag"].copy())
+    s["heartbeat"][286:288] = [-1, 0]
+    s["periodic_lag"][287, 0] = 49
+    a = dict(answers, received_s=answers["received_s"].copy())
+    a["received_s"][0] = 86400
+    book = observations(s, a, ZERO.date())
+    absent, disabled = book["sensors"][-2:]
+    assert absent["heartbeat"] is None and absent["heartbeat_received"] is None
+    assert disabled["heartbeat"] == 0
+    assert disabled["heartbeat_received"] == "2031-01-02T00:00:13+09:00"
+    assert book["answers"][0]["received"].startswith("2031-01-02")
+
+
+def test_daybook_requires_choice_of_final_scenario():
+    from datetime import date
+
+    from experiments.anormal_1101.daybook import branch_for
+
+    assert branch_for(date(2032, 2, 29), None) == "2032"
+    for name in ("test", "replication"):
+        assert branch_for(date(2034, 1, 1), name) == name
+        with pytest.raises(ValueError):
+            branch_for(date(2033, 1, 1), name)
+    with pytest.raises(ValueError):
+        branch_for(date(2034, 1, 1), None)
+    with pytest.raises(ValueError):
+        branch_for(date(2029, 1, 1), None)

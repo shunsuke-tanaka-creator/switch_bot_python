@@ -71,6 +71,17 @@ python -m "$P.preflight" "$LAB" --variants r00
 python -m "$P.ledger" "$LAB"
 ```
 
+## 1人分の入力と回答を日ごとに確認する
+
+`daybook` は生成済みの合成ログを読む。入力セッション、センサー、回答の発生・受信日時を日本時間で出力する。正解を同時に確認したい場合だけ `--include-truth` を指定すると、別のファイルに時点ごとの判定対象と拠点・行動IDを出力する。新しい出力先を指定する。
+
+```bash
+python -m "$P.daybook" "$LAB" 1101 2033-07-01 "$LAB/sample-day" --include-truth
+python -m "$P.release" "$LAB" "$LAB/distribution" --development-data
+```
+
+2行目は学習・校正・開発に使用した2031〜33年のデータのみをZIPにまとめる。開発版にも全データ版にもモデル学習用の環境がなくてもログを確認できる[読出し手順](docs/READ-DATA.md)と `reference.daybook` を含める。2034年は全データ版に限り、`--scenario test` または `--scenario replication` を明示する。
+
 ## 50条件の学習と中断後の再開
 
 以下は全比較の手順。上の小規模な検査で使った領域でもそのまま続けられる。途中から再開する場合は、以前の学習プロセスが終了済みか確認し、同じ `LAB` と保存済みの入力を使う。
