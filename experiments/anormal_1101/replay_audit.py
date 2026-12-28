@@ -50,7 +50,7 @@ def snapshot(root):
     forecasts = {k: v for k, v in read_json(index)["files"].items() if k.endswith(".npz")}
     folder = root / "evaluation" / VERSION
     manifest = read_json(folder / "manifest.json")
-    if manifest["source"] != dict(selection=selection, forecasts=digest(index)):
+    if manifest["source"] != {"selection": selection, "forecasts": digest(index)}:
         raise ValueError("Scores belong to a different set of forecasts")
     files = manifest["files"]
     verify_files(folder, files)
@@ -61,14 +61,20 @@ def snapshot(root):
         from .decision import POLICY, verify_supplement
 
         verify_supplement(root)
-        extra = dict(
-            policy=digest(root / POLICY),
-            decision=digest(root / "decision" / "manifest.json"),
-            history={
+        extra = {
+            "policy": digest(root / POLICY),
+            "decision": digest(root / "decision" / "manifest.json"),
+            "history": {
                 name: digest(root / "diagnostics" / name)
                 for name in ("history-test.csv", "history-test-people.csv")
             },
-        )
+        }
+    if (root / "score-history.json").is_file():
+        from . import score_history
+
+        score_history.verify(root)
+        extra["score_history_policy"] = digest(root / score_history.POLICY)
+        extra["score_history"] = digest(score_history.records(root, False) / "manifest.json")
     if (root / "reference-filter.json").is_file():
         from .reference_filter import load_policy, verify
 
@@ -114,13 +120,13 @@ def compare(saved, actual):
             raise ValueError(f"{len(changed)} differing {field}. First difference: {changed[0]}")
     if saved != actual:
         raise ValueError("Replay reference differs in its metadata, data source or example timelines")
-    return dict(
-        status="passed",
-        forecast_files=len(actual["forecasts"]),
-        evaluation_files=len(actual["scores"]),
-        examples=True,
-        selection=actual["selection"],
-    )
+    return {
+        "status": "passed",
+        "forecast_files": len(actual["forecasts"]),
+        "evaluation_files": len(actual["scores"]),
+        "examples": True,
+        "selection": actual["selection"],
+    }
 
 
 if __name__ == "__main__":

@@ -156,6 +156,8 @@ def evaluate(root, jobs, model, replay=False):
     if (root / "decision-policy.json").is_file():
         run_step(root, "decision", "score")
         run_step(root, "history", "test")
+    if (root / "score-history.json").is_file():
+        run_step(root, "score_history", "score")
     if (root / "reference-filter.json").is_file():
         run_step(root, "reference_filter", "test")
     run_step(root, "client_audit", "--final")
@@ -194,11 +196,13 @@ def main():
         if not (root / "keyboard-aligned.json").exists():
             run_step(root, "client_train", "--jobs", cfg.jobs)
         run_step(root, "client_match", "dev")
+        run_step(root, "score_history", "pilot")
         print("reference filter sha256", digest(root / "reference-filter.json"), flush=True)
         run_step(root, "freeze", cfg.plan, "--seal")
         print("selection sha256", digest(lock), flush=True)
         # The auxiliary procedure reads calibration outputs only, after primary selection.
         run_step(root, "decision", "lock")
+        run_step(root, "score_history", "lock")
         run_step(root, "ledger")
     if cfg.stage in ("evaluate", "all"):
         evaluate(root, cfg.jobs, cfg.encoder)

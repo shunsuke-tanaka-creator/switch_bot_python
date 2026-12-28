@@ -333,6 +333,19 @@ def publish(root, output, figures=None, only=None):
             history = [root / "diagnostics" / f"history-test{suffix}.csv" for suffix in ("", "-people")]
             attach(sets["review"], root, history, "review")
             attach(sets["review"], root, [root / POLICY], "review")
+    if (root / "score-history.json").is_file() and any(k != "data" for k in labels):
+        from . import score_history
+
+        score_history.verify(root)
+        if "models" in sets:
+            attach(sets["models"], root, [root / score_history.POLICY])
+        if "study" in sets:
+            score_history.verify(root, pilot=True)
+            attach(sets["study"], root, tree(root / score_history.OUTPUT, {".csv", ".json"}))
+        if "review" in sets:
+            attach(sets["review"], root, [root / score_history.POLICY], "review")
+            attach(sets["review"], HERE, [HERE / "docs/score-history.md"], "review")
+            attach(sets["review"], root, tree(score_history.records(root, False), {".csv"}), "review")
     if (root / "reference-filter.json").is_file() and any(k != "data" for k in labels):
         from . import reference_filter
 
