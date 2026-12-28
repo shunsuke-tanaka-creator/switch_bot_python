@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 
 from .common import CAL_END, CLOCK, DEV_END, HERE, PEOPLE, PROTOCOL, read_json
-from .freeze import choices
+from .freeze import choices, official_jobs
 from .network import MODES
-from .scoring import save_rows
+from .scoring import ablate, factorial_effects, input_by_topology, save_rows
 from .trial import experiment_folder
 from .uncertainty import comparisons, f1_values
 
@@ -200,9 +200,40 @@ def export(root, dest, plan):
     (dest / f"{names[0]}-{names[-1]}.md").write_text(markdown, encoding="utf-8")
 
 
+def supplemental(root, output):
+    """Recompute fixed ablations on development data after the additional fits."""
+    plan = read_json(HERE / "plan.json")
+    jobs = official_jobs(plan["expected_winners"], plan["ablations"])
+    grid = {}
+    positive = None
+    for job in jobs:
+        m, v, s = job["method"], job["variant"], job["seed"]
+        if s not in (*PROTOCOL["development_seeds"], 0):
+            continue
+        c = np.asarray(read_json(experiment_folder(root, v, m, s) / "result.json")["dev"]["counts"])
+        if c.shape != (len(PEOPLE), len(CLOCK), 4) or (c.sum(-1) != DEV_END - CAL_END).any():
+            raise ValueError("Unexpected person, hour or scale counts")
+        if positive is None:
+            positive = c[..., 0] + c[..., 2]
+        np.testing.assert_array_equal(positive, c[..., 0] + c[..., 2])
+        grid[m, v, s] = c[:, None]
+    output.mkdir(exist_ok=False, parents=True)
+    for name, items in [
+        ("contrasts", ablate(plan, grid)),
+        ("interactions", list(input_by_topology(plan, grid))),
+        ("factorials", factorial_effects(plan, grid)),
+    ]:
+        print(name, len(items), flush=True)
+        save_rows(output / (name + ".csv"), items)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("dest", type=Path)
+    p.add_argument("--ablations", action="store_true")
     args = p.parse_args()
-    export(args.root, args.dest, read_json(HERE / "plan.json"))
+    if args.ablations:
+        supplemental(args.root, args.dest)
+    else:
+        export(args.root, args.dest, read_json(HERE / "plan.json"))
