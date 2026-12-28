@@ -351,6 +351,27 @@ def publish(root, output, figures=None, only=None):
         if "review" in sets:
             attach(sets["review"], root, tree(root / "client", {".csv"}), "review")
             attach(sets["review"], HERE, [HERE / "docs" / "client-sensitivity.md"], "review")
+    if (root / "keyboard-aligned.json").is_file():
+        from . import client_match
+
+        aligned = root / client_match.DIR
+        client_match.verify(root, "test")
+        if "models" in sets:
+            attach(sets["models"], root, [root / client_match.POLICY])
+            # The regular model archive already includes the original r39 cells.
+            files = [p for p in client_match.portable(root) if p.is_relative_to(aligned)]
+            attach(sets["models"], root, files)
+        if "study" in sets:
+            client_match.verify(root, "dev")
+            for subset in ("dev", "test", "attempts"):
+                attach(sets["study"], root, tree(aligned / subset, {".npz", ".json", ".csv"}))
+            attach(sets["study"], root, (aligned / "runs").glob("*/*/s*/epochs.json"))
+            attach(sets["study"], root, [aligned / "development.csv", aligned / "origin.json"])
+        if "review" in sets:
+            attach(sets["review"], HERE, [HERE / "docs" / "client-aligned.md"], "review")
+            attach(sets["review"], root, [aligned / "availability.csv"], "review")
+            for subset in ("dev", "test"):
+                attach(sets["review"], root, tree(aligned / subset, {".csv"}), "review")
     if figures and "study" in sets:
         attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")
     if figures and "review" in sets:

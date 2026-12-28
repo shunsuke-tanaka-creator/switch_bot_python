@@ -83,6 +83,12 @@ def snapshot(root):
 
         client_sensitivity.verify(root, "test")
         extra["client"] = digest(root / "client" / "test" / "manifest.json")
+    if (root / "keyboard-aligned.json").is_file():
+        from . import client_match
+
+        client_match.verify(root, "test")
+        extra["matched_policy"] = digest(root / "keyboard-aligned.json")
+        extra["matched"] = digest(root / "keyboard-aligned" / "test" / "manifest.json")
     folder_audit = root / "diagnostics" / "keyboard" / "final"
     if (folder_audit / "audit.json").exists():
         extra["keyboard"] = {

@@ -157,6 +157,8 @@ def evaluate(root, jobs, model, replay=False):
         run_step(root, "reference_filter", "test")
     run_step(root, "client_audit", "--final")
     run_step(root, "client_sensitivity", "test")
+    if (root / "keyboard-aligned.json").is_file():
+        run_step(root, "client_match", "test")
 
 
 def main():
@@ -186,6 +188,9 @@ def main():
         # Check the r39 pilot and its past first-pass flags before any final year exists.
         run_step(root, "reference_filter", "dev")
         run_step(root, "client_sensitivity", "dev")
+        if not (root / "keyboard-aligned.json").exists():
+            run_step(root, "client_train", "--jobs", cfg.jobs)
+        run_step(root, "client_match", "dev")
         print("reference filter sha256", digest(root / "reference-filter.json"), flush=True)
         run_step(root, "freeze", cfg.plan, "--seal")
         print("selection sha256", digest(lock), flush=True)

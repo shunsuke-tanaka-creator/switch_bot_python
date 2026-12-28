@@ -27,7 +27,7 @@
 - [事前計画](docs/protocol.md)と[固定値](protocol.json)に、期間、乱数、判定基準、信頼区間の計算方法を定めた。主要指標は各人の短期・中期・長期に対する陽性F1の等重み平均。最良の対照は比較のたびに選び直す。
 - [データの設計と項目](docs/dataset.md)、[日本語の点検](docs/wording.md)、[生成規則のハッシュ](docs/generator-lock.json)、[開発側の検査結果](reports/prefix)を公開する。合成した正解は観測ファイルから分離する。
 - [修論第4章との対応と先行研究](docs/position.md)で、推定課題での共有と時間尺度間での重みの共有を区別した。
-- [キーボード側の実装と入力の照合](docs/keyboard.md)では、端末の操作とモデルの98次元を照らし合わせた。合成例を[受信項目別のJSON Lines](client_view.py)に展開できる。[質問の表示上限と記録状態の報告頻度を変える検証](docs/client-sensitivity.md)を別に定めた。
+- [キーボード側の実装と入力の照合](docs/keyboard.md)では、端末の操作とモデルの98次元を照らし合わせた。合成例を[受信項目別のJSON Lines](client_view.py)に展開できる。[質問の表示上限と記録状態の報告頻度を変える検証](docs/client-sensitivity.md)と[学習時から同じ制約を適用する検証](docs/client-aligned.md)を別に定めた。
 - [モデルとキーボードの関係](docs/implementation.md)、[LSTM](network.py)、[統計モデル](weekday.py)、[観測の集計](rhythm.py)、[条件別の設定](recipes)を参照できる。
 - [時系列の閲覧と検算](docs/review.md)では、日ごと・時間ごとの4方式の判定に加え、人物別の誤検出・見逃しを調べられる。開発用の図は r17 の完了後に `python -m "$P.timeline" "$LAB" "$LAB/r17.html" --pilot` で作成できる。
 - [学習](trial.py)、[全試行の台帳](ledger.py)、[モデルの固定](freeze.py)、[最終予測の保存](inference.py)、[採点](scoring.py)を分けた。最良の条件だけを保存すると、試した回数や改善しなかった条件が分からなくなるためである。
