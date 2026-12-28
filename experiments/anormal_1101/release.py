@@ -255,6 +255,7 @@ def data_members(root, *, prefix_only=False):
         "docs/keyboard-source.json",
         "docs/keyboard.md",
         "docs/implementation.md",
+        "reports/prefix/keyboard/feedback.json",
         "quality.py",
         "audit.py",
         "wording.py",
@@ -308,6 +309,21 @@ def publish(root, output, figures=None, only=None):
         attach(sets["study"], HERE, tree(HERE, CODE_SUFFIXES), "experiments/anormal_1101")
     if "review" in sets:
         attach(sets["review"], root, review_files(root), "review")
+        attach(
+            sets["review"],
+            HERE,
+            [
+                HERE / "reports" / "prefix" / "keyboard" / "feedback.json",
+                HERE / "reports" / "development" / "winners.csv",
+                HERE / "reports" / "development" / "leave-out.csv",
+            ],
+            "review",
+        )
+        bands = root / "condition-bands"
+        if bands.is_dir():
+            names = ("scenarios", "patterns", "settings", "membership")
+            attach(sets["review"], root, (bands / f"{k}.csv" for k in names), "review")
+            attach(sets["review"], HERE, [HERE / "docs" / "condition-bands.md"], "review")
         attach(sets["review"], root, tree(root / "diagnostics" / "keyboard", {".json", ".csv"}), "review")
         attach(sets["review"], HERE, [HERE / "docs" / "keyboard.md", HERE / "docs" / "keyboard-source.json"], "review")
         attach(
