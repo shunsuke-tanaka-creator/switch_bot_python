@@ -69,6 +69,15 @@ def snapshot(root):
                 for name in ("history-test.csv", "history-test-people.csv")
             },
         )
+    if (root / "reference-filter.json").is_file():
+        from .reference_filter import load_policy, verify
+
+        load_policy(root)
+        verify(root, "test")
+        extra.update(
+            reference_policy=digest(root / "reference-filter.json"),
+            reference_filter=digest(root / "filter" / "test" / "manifest.json"),
+        )
     return dict(
         **extra,
         dataset=VERSION,

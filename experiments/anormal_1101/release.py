@@ -315,6 +315,19 @@ def publish(root, output, figures=None, only=None):
             history = [root / "diagnostics" / f"history-test{suffix}.csv" for suffix in ("", "-people")]
             attach(sets["review"], root, history, "review")
             attach(sets["review"], root, [root / POLICY], "review")
+    if (root / "reference-filter.json").is_file() and any(k != "data" for k in labels):
+        from . import reference_filter
+
+        reference_filter.load_policy(root)
+        reference_filter.verify(root, "test")
+        if "models" in sets:
+            attach(sets["models"], root, [root / reference_filter.POLICY])
+        if "study" in sets:
+            reference_filter.verify(root, "dev")
+            attach(sets["study"], root, tree(root / "filter", {".npz", ".json", ".csv"}))
+        if "review" in sets:
+            attach(sets["review"], HERE, [HERE / "docs" / "reference-filter.md"], "review")
+            attach(sets["review"], root, tree(root / "filter" / "test", {".csv"}), "review")
     if figures and "study" in sets:
         attach(sets["study"], figures, tree(figures, {".png", ".pdf"}), "figures")
     if figures and "review" in sets:

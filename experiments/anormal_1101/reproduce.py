@@ -152,6 +152,8 @@ def evaluate(root, jobs, model, replay=False):
     if (root / "decision-policy.json").is_file():
         run_step(root, "decision", "score")
         run_step(root, "history", "test")
+    if (root / "reference-filter.json").is_file():
+        run_step(root, "reference_filter", "test")
 
 
 def main():
@@ -178,6 +180,9 @@ def main():
     if cfg.stage in ("fit", "all") and not (cfg.stage == "all" and lock.exists()):
         fit(root, read_json(cfg.plan), cfg.jobs)
     if cfg.stage in ("seal", "all"):
+        # Check the r39 pilot and its past first-pass flags before any final year exists.
+        run_step(root, "reference_filter", "dev")
+        print("reference filter sha256", digest(root / "reference-filter.json"), flush=True)
         run_step(root, "freeze", cfg.plan, "--seal")
         print("selection sha256", digest(lock), flush=True)
         # The auxiliary procedure reads calibration outputs only, after primary selection.
