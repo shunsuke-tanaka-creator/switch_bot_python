@@ -35,12 +35,23 @@ def test_same_method_changes_keep_error_signs_and_do_not_mix_controls():
     assert rows["r17", "independent"]["long"] == pytest.approx(3.676, abs=0.0005)
 
 
-def test_reject_cherry_picked_seed_and_incomplete_or_inconsistent_prefix():
+def test_only_the_predefined_development_rows_enter_the_profile():
     rows = archived_rows()
+    expected = assemble([r for r in rows if r["variant"].startswith("r")], 25)
+    assert assemble(reversed(rows), 25) == expected
+
+
+@pytest.mark.parametrize("method", ["single", "shared", "independent"])
+def test_reject_cherry_picked_seed_and_incomplete_or_inconsistent_prefix(method):
+    # After sealing, the export also includes a00–a12 before r00. Corrupt
+    # a specific in-scope trial, regardless of its position in the CSV.
+    rows = archived_rows()
+    row = next(r for r in rows if r["variant"] == "r00" and r["method"] == method)
+    rest = [r for r in rows if r is not row]
     with pytest.raises(ValueError, match="Missing"):
-        assemble(rows[1:], 25)
+        assemble(rest, 25)
     with pytest.raises(ValueError, match="Unexpected"):
-        assemble([*rows, rows[0]], 25)
+        assemble([*rows, row], 25)
     for change in (dict(n="1", seeds="37"), dict(dev="0.39"), dict(any_fpr="nan")):
         with pytest.raises(ValueError):
-            assemble([dict(rows[0], **change), *rows[1:]], 25)
+            assemble([dict(row, **change), *rest], 25)
