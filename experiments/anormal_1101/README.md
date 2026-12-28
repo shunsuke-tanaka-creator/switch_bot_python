@@ -118,11 +118,12 @@ python -m "$P.tables" "$LAB" "$LAB/tables"
 python -m "$P.paper_tables" "$LAB/tables" "$LAB/manuscript"
 python -m pip install -r "$A/requirements-figures.txt"
 python -m "$P.figures" "$LAB/tables" "$LAB/graphics" --plan "$A/plan.json"
+python -m "$P.condition_bands" "$LAB" "$LAB/condition-bands"
 python -m "$P.replay_audit" "$LAB" --record "$LAB/replay-reference.json"
 python -m "$P.release" "$LAB" "$LAB/distribution" --figures "$LAB/graphics"
 ```
 
-`tables`、`paper_tables`、`release` は新しい出力先を指定する。`paper_tables` は主判定、最終評価の対象時間数、各方式のシード数、検算済みの差と区間を照合してから、修論用の5表をMarkdownとLaTeXに出力する。配布した重みから再推論するときは、データとモデルのZIPを同じ空のディレクトリに展開する。モデルZIPには元の予測と集計結果の照合用に `replay-reference.json` を含める。以下では展開したディレクトリを `REPLAY` とする。再推論は当該版のリポジトリのルートで実行し、`research/` の実装も同じ版を使う。文章ベクトルを再利用するため、エンコーダーのダウンロードは不要。軽量な主比較の検算には [review.md](docs/review.md) を参照する。
+`tables`、`paper_tables`、`condition_bands`、`release` は新しい出力先を指定する。`condition_bands` は[条件別の差についての同時区間](docs/condition-bands.md)を別に計算する。`paper_tables` は主判定、最終評価の対象時間数、各方式のシード数、検算済みの差と区間を照合してから、修論用の5表をMarkdownとLaTeXに出力する。配布した重みから再推論するときは、データとモデルのZIPを同じ空のディレクトリに展開する。モデルZIPには元の予測と集計結果の照合用に `replay-reference.json` を含める。以下では展開したディレクトリを `REPLAY` とする。再推論は当該版のリポジトリのルートで実行し、`research/` の実装も同じ版を使う。文章ベクトルを再利用するため、エンコーダーのダウンロードは不要。軽量な主比較の検算には [review.md](docs/review.md) を参照する。
 
 ```bash
 python -m "$P.reproduce" "$REPLAY" replay --jobs 3
