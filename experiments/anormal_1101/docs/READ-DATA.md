@@ -29,3 +29,11 @@ python -m reference.daybook . 1101 2033-07-01 sample-with-truth --include-truth
 `corpus/1101-v1/年/ID/` 以下に観測、質問・回答、正解、出来事の台帳がある。NumPyのファイルは `allow_pickle=False` で開く。項目と生成条件は `reference/docs/dataset.md`、検査結果は `checks/prefix/`、確定文の埋め込みは `vectors/1101-v1/` にある。ZIPごとの `.SHA256SUMS` で展開後のファイルを照合できる。生成コードの再実行には同じ版の本体リポジトリに含まれる `research/` と実験用依存関係も必要である。
 
 開発データ版には2034年の最終評価を含めていない。全データ版では2034年の日付に `--scenario test` または `--scenario replication` を必ず指定する。二つの経路は同一人物の2033年までの履歴を共有する。これらを連結して1人5年分とすることはできない。
+
+## キーボード側の項目を確認する
+
+[入力の対応表](reference/docs/keyboard.md)にアプリの参照コミットと、実際の記録から省略・近似した項目を示した。キーボードに相当する合成データだけを受信項目ごとに展開する場合は、上記の NumPy だけの閲覧方法とは別に、実験の依存関係を入れた本体リポジトリのルートで次を実行する。`LAB` はこのZIPを展開した場所。実際のアプリへの送信やDB接続は行わない。
+
+```bash
+python -m experiments.anormal_1101.client_view "$LAB" 1101 2033-07-01 sample.jsonl
+```

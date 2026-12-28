@@ -1,0 +1,23 @@
+{
+  "answered": 53881,
+  "answers_under_defaults": 38150,
+  "audited_days": 532,
+  "bins": 153216,
+  "days": 13152,
+  "days_over_display_cap": 9792,
+  "feature_width": 98,
+  "keyboard_commit": "1c39b779fc5f6e2cbdd524dd35b02cb454b73a3d",
+  "labels": 1499,
+  "max_error": 0.0,
+  "maximum_ms": 117321,
+  "opportunities": 70309,
+  "over_60s": 297,
+  "part": "prefix",
+  "sessions": 391330,
+  "status": "passed",
+  "under_defaults": 49818,
+  "validated_heartbeat": 145285,
+  "validated_narrative": 2213,
+  "validated_research_event": 714,
+  "validated_session": 16443
+}

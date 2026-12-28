@@ -81,6 +81,7 @@ def prefix(root, jobs, model, replay=False):
         run_step(root, action)
     if not replay:
         run_step(root, "contract")
+        run_step(root, "client_audit")
 
 
 def development_jobs(plan):
@@ -154,6 +155,7 @@ def evaluate(root, jobs, model, replay=False):
         run_step(root, "history", "test")
     if (root / "reference-filter.json").is_file():
         run_step(root, "reference_filter", "test")
+    run_step(root, "client_audit", "--final")
 
 
 def main():

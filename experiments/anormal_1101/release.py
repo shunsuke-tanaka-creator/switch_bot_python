@@ -246,6 +246,12 @@ def data_members(root, *, prefix_only=False):
     references = list(baseline["code"]) + [
         "__init__.py",
         "daybook.py",
+        "client_view.py",
+        "client_policy.py",
+        "client_audit.py",
+        "docs/keyboard-source.json",
+        "docs/keyboard.md",
+        "docs/implementation.md",
         "quality.py",
         "audit.py",
         "wording.py",
@@ -258,6 +264,11 @@ def data_members(root, *, prefix_only=False):
     members = {}
     attach(members, root, dataset_files(root, prefix_only=prefix_only))
     attach(members, HERE, [HERE / f for f in references], "reference")
+    for part in (("prefix",) if prefix_only else ("prefix", "final")):
+        folder = root / "diagnostics" / "keyboard" / part
+        if (folder / "audit.json").exists():
+            members_dir = f"reference/reports/{part}/keyboard"
+            attach(members, folder, [folder / "audit.json", folder / "people.csv"], members_dir)
     attach(members, HERE / "docs", [HERE / "docs" / "READ-DATA.md"])
     return members
 
@@ -292,6 +303,8 @@ def publish(root, output, figures=None, only=None):
         attach(sets["study"], HERE, tree(HERE, CODE_SUFFIXES), "experiments/anormal_1101")
     if "review" in sets:
         attach(sets["review"], root, review_files(root), "review")
+        attach(sets["review"], root, tree(root / "diagnostics" / "keyboard", {".json", ".csv"}), "review")
+        attach(sets["review"], HERE, [HERE / "docs" / "keyboard.md", HERE / "docs" / "keyboard-source.json"], "review")
         attach(
             sets["review"],
             HERE,

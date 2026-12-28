@@ -78,6 +78,11 @@ def snapshot(root):
             reference_policy=digest(root / "reference-filter.json"),
             reference_filter=digest(root / "filter" / "test" / "manifest.json"),
         )
+    folder_audit = root / "diagnostics" / "keyboard" / "final"
+    if (folder_audit / "audit.json").exists():
+        extra["keyboard"] = {
+            f: digest(folder_audit / f) for f in ("audit.json", "people.csv")
+        }
     return dict(
         **extra,
         dataset=VERSION,
