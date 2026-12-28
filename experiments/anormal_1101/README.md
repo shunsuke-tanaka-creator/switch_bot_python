@@ -134,6 +134,8 @@ python -m "$P.replay_audit" "$REPLAY" --compare "$REPLAY/replay-reference.json"
 
 r39 の学習済みモデルを固定し、本人の曜日・時刻別の平均を、本人の時刻別の平均や他の架空人物の曜日・時刻別の平均と差し替える。[操作する入力と制約](docs/personal-reference.md)を記録した。`python -m "$P.personal_reference" "$LAB" dev` は開発用。`seal` までに開発側の結果を、`evaluate` と `replay` で最終評価の結果を `personal-reference/` に保存する。配布モデルからの再推論では開発用の再計算は不要。
 
+[水準と曜日・時刻による変動を分けた場合](docs/reference-components.md)についても `reference-components/` に保存する。開発では上記の検査の後、`python -m "$P.reference_components" "$LAB" dev` で確認できる。どちらも、入力の一部を推論時だけ変える検査である。
+
 ## 本人確認の再生
 
 同じ人物で後の時間に進めると、過去に確認した拠点・行動がそれぞれのマップに反映される。空欄で見送りも可能。主観回答は受信後の推定から履歴に加える。再生用の追記は実験領域の `replay` 以下に保存し、比較結果に混ぜない。

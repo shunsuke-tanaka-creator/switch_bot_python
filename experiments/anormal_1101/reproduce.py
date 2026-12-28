@@ -161,6 +161,7 @@ def evaluate(root, jobs, model, replay=False):
     if (root / "reference-filter.json").is_file():
         run_step(root, "reference_filter", "test")
         run_step(root, "personal_reference", "test")
+        run_step(root, "reference_components", "test")
     run_step(root, "client_audit", "--final")
     run_step(root, "client_sensitivity", "test")
     if (root / "keyboard-aligned.json").is_file():
@@ -199,6 +200,7 @@ def main():
         run_step(root, "client_match", "dev")
         run_step(root, "score_history", "pilot")
         run_step(root, "personal_reference", "dev")
+        run_step(root, "reference_components", "dev")
         print("reference filter sha256", digest(root / "reference-filter.json"), flush=True)
         run_step(root, "freeze", cfg.plan, "--seal")
         print("selection sha256", digest(lock), flush=True)

@@ -369,6 +369,16 @@ def publish(root, output, figures=None, only=None):
         if "review" in sets:
             attach(sets["review"], root, tree(root / personal_reference.DIR / "test", {".csv"}), "review")
             attach(sets["review"], HERE, [HERE / "docs/personal-reference.md"], "review")
+    if (root / "reference-components" / "test" / "manifest.json").is_file():
+        from . import reference_components
+
+        reference_components.verify(root, "test")
+        if "study" in sets:
+            reference_components.verify(root, "dev")
+            attach(sets["study"], root, tree(root / reference_components.FOLDER, {".npz", ".json", ".csv"}))
+        if "review" in sets:
+            attach(sets["review"], root, tree(root / reference_components.FOLDER / "test", {".csv"}), "review")
+            attach(sets["review"], HERE, [HERE / "docs/reference-components.md"], "review")
     if (root / "client" / "test" / "manifest.json").is_file():
         from . import client_sensitivity
 

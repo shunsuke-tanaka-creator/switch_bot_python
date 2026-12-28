@@ -89,6 +89,11 @@ def snapshot(root):
 
         personal_reference.verify(root, "test")
         extra["personal_reference"] = digest(root / personal_reference.DIR / "test" / "manifest.json")
+    if (root / "reference-components" / "test" / "manifest.json").is_file():
+        from . import reference_components
+
+        reference_components.verify(root, "test")
+        extra["reference_components"] = digest(root / reference_components.FOLDER / "test" / "manifest.json")
     if (root / "client" / "test" / "manifest.json").is_file():
         from . import client_sensitivity
 
