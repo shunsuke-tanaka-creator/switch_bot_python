@@ -19,11 +19,11 @@ python review/recheck.py review/evaluation/1101-v1 --save-influence influence.cs
 
 ## 学習済みモデルから再推論した場合
 
-データとモデルの配布ファイルを別の空フォルダに展開し、`reproduce ... replay` が終わってから、本体リポジトリのルートで次のコマンドを使う。`REPLAY` は再推論先である。
+データとモデルの配布ファイルを別の空フォルダに展開し、`reproduce ... replay` が終わってから、同じ版の本体リポジトリのルートで次のコマンドを使う。`REPLAY` は再推論先である。照合に使う `replay-reference.json` はモデルZIPに収める。
 
 ```bash
 python -m experiments.anormal_1101.replay_audit "$REPLAY" \
-    --compare experiments/anormal_1101/reports/replay.json
+    --compare "$REPLAY/replay-reference.json"
 ```
 
 元の予測に含まれる閾値適用前の全配列を、ファイル単位の SHA-256 で照合する。主条件だけでなく別経路、追加欠測、補助比較も対象とする。評価に使ったデータ、採用した設計と重みの記録、評価表、図示した出来事の推移も照合する。評価表のうち、再推論時に測り直す `infer_s`、`with_maps_s`、`us_per_hour` の3列だけは除外する。測定時刻を含むログや別途行う速度計測は照合しない。

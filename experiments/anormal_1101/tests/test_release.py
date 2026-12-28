@@ -1,3 +1,4 @@
+import json
 import zipfile
 
 import pytest
@@ -60,3 +61,32 @@ def test_minimal_verification_kit_has_disjoint_paths_and_no_model_or_text(tmp_pa
     assert {p.name for p in paths if p.suffix != ".csv"} == {"verdict.json", "hourly-test-observed.npz"}
     for required in ("person_counts.csv", "intervals.csv", "primary_runs_mean.csv"):
         assert any(p.name == required for p in paths)
+
+
+def test_model_bundle_has_a_portable_audit_record_and_checks_it_on_reuse(tmp_path, monkeypatch):
+    from experiments.anormal_1101 import replay_audit
+
+    expected = dict(selection="lock", forecasts={"a.npz": "b"}, scores={"f.csv": "c"})
+    monkeypatch.setattr(replay_audit, "snapshot", lambda root: expected)
+    item = tmp_path / "selection.json"
+    item.write_text("{}")
+    inputs = {"selection.json": item}
+    output = tmp_path / "models.zip"
+    assert release.write_models(output, inputs, tmp_path) == 2
+    assert list(inputs) == ["selection.json"]
+    checksum = digest(output)
+    with zipfile.ZipFile(output) as bundle:
+        record = json.loads(bundle.read("replay-reference.json"))
+        assert record == expected
+        assert b"  replay-reference.json\n" in bundle.read("models.SHA256SUMS")
+    assert not (tmp_path / "replay-reference.json").exists()
+    release.write_models(output, inputs, tmp_path)
+    expected["selection"] = "changed"
+    with pytest.raises(ValueError):
+        release.write_models(output, inputs, tmp_path)
+    assert digest(output) == checksum
+
+
+def test_study_contains_the_graph_referenced_by_the_development_report():
+    charts = release.HERE / "reports" / "figures"
+    assert charts / "development-39.svg" in release.tree(charts, release.CODE_SUFFIXES)

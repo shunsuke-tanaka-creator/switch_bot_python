@@ -9,11 +9,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from .common import HERE, PEOPLE, VERSION, corpus, digest, read_json, verify_files
+from .common import HERE, PEOPLE, VERSION, corpus, digest, read_json, verify_files, write_json
 
 COMPRESSED = {".npz", ".png", ".pdf", ".gz", ".zip"}
 RUN_FILES = ("best.pt", "statistics.npz", "settings.json", "result.json", "epochs.json")
-CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".in", ".bib"}
+CODE_SUFFIXES = {".py", ".md", ".txt", ".json", ".csv", ".tex", ".png", ".svg", ".in", ".bib"}
 
 
 def tree(folder, allowed):
@@ -156,6 +156,19 @@ def write_zip(path, members):
         temp.replace(path)
 
 
+def write_models(path, members, root):
+    """Keep replay checksums with the frozen weights, independent of the source workspace."""
+    from .replay_audit import snapshot
+
+    with tempfile.TemporaryDirectory() as tmp:
+        reference = Path(tmp) / "replay-reference.json"
+        write_json(reference, snapshot(root), exclusive=True)
+        complete = dict(members)
+        attach(complete, Path(tmp), [reference])
+        write_zip(path, complete)
+    return len(complete)
+
+
 BUNDLES = ("data", "models", "study", "review")
 
 
@@ -237,8 +250,12 @@ def publish(root, output, figures=None, only=None):
     for label, members in sets.items():
         path = output / f"anormal-{VERSION}-{label}.zip"
         # Separate checksum manifests allow extraction of several archives into one folder.
-        write_zip(path, members)
-        print(path.name, len(members), path.stat().st_size, digest(path), flush=True)
+        if label == "models":
+            count = write_models(path, members, root)
+        else:
+            write_zip(path, members)
+            count = len(members)
+        print(path.name, count, path.stat().st_size, digest(path), flush=True)
 
 
 if __name__ == "__main__":
