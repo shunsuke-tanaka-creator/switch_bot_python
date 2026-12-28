@@ -30,7 +30,7 @@ def test_eligibility_and_coverage_for_every_possible_proposal(configs):
         plan, additions = planning.construct(configs, choices)
         assert json.loads(json.dumps(plan)) == plan
         assert all(len(plan["eligible"][m]) == 50 for m in MODES)
-        assert len(plan["interactions"]) == 50
+        assert len(plan["interactions"]) == 56
         assert len(plan["factorials"]) == 14
         assert all(r["name"] == key and key.startswith("a") for key, r in additions.items())
         roster = official_jobs(choices, plan["ablations"])
@@ -46,6 +46,19 @@ def test_eligibility_and_coverage_for_every_possible_proposal(configs):
     assert original == configs
 
 
+def test_reference_interactions_hold_non_reference_settings_fixed(configs):
+    plan, _ = planning.construct(configs, pretend_winners("r39"))
+    for variant, lag in (("r39", 1), ("r40", 5), ("r41", 49)):
+        control = copy.deepcopy(configs[variant])
+        control["name"] = "r17"
+        assert control["windows"].pop("anchor_gap") == lag
+        assert control == configs["r17"]
+        contrasts = [r for r in plan["interactions"] if r["augmented"] == variant]
+        assert {row["control"] for row in contrasts} == set(PROTOCOL["controls"])
+        assert len(contrasts) == 3
+        assert all(r["base"] == "r17" and r["seeds"] == PROTOCOL["development_seeds"] for r in contrasts)
+
+
 def test_no_duplicate_fit_for_an_existing_ablation(configs):
     plan, additions = planning.construct(configs, pretend_winners("r17"))
     assert "a10" not in additions
@@ -58,8 +71,8 @@ def test_no_duplicate_fit_for_an_existing_ablation(configs):
 def test_r35_activation_keeps_same_inputs_and_budget_for_controls(configs):
     choices = pretend_winners("r35")
     plan, additions = planning.construct(configs, choices)
-    assert len(plan["contrasts"]) == 109
-    assert len(official_jobs(choices, plan["ablations"])) == 364
+    assert len(plan["contrasts"]) == 115
+    assert len(official_jobs(choices, plan["ablations"])) == 378
     assert "a08" not in additions
     assert additions["a09"]["arch"]["paired_initial"]
     assert additions["a09"]["windows"] == configs["r35"]["windows"]
