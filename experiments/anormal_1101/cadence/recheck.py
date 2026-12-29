@@ -114,7 +114,7 @@ def load_truth(root, part):
     top = root / "corpus" / STUDY
     marker = root / "checks" / "final" / "complete.json"
     index = checked(top / "final.json", read(marker)[f"corpus/{STUDY}/final.json"])
-    people, intervals = [], []
+    people, intervals, changes, names = [], [], [], []
     for pid in PEOPLE:
         folder = top / part / pid
         leaf = folder / "manifest.json"
@@ -130,9 +130,15 @@ def load_truth(root, part):
         )
         with np.load(folder / "truth.npz", allow_pickle=False) as archive:
             truth = archive["y"]
+            changes.append(int(archive["change"]))
         require(truth.shape == (HOURS, 3) and truth.dtype == bool, "label axes")
         events = checked(folder / "episodes.json", meta["files"]["episodes.json"])
-        spans = sorted((e["start"], e["stop"]) for e in events if e["scale"] == 2)
+        spells = {(e["start"], e["stop"]): e["name"] for e in events if e["scale"] == 2}
+        names.append(spells)
+        require(
+            sum(e["scale"] == 2 for e in events) == len(spells), "duplicate episode"
+        )
+        spans = sorted(spells)
         require(len(spans) == 4, "long events per person")
         union = np.zeros(HOURS, dtype=np.int8)
         for start, end in spans:
@@ -141,7 +147,7 @@ def load_truth(root, part):
         np.testing.assert_array_equal(union, truth[:, 2])
         people.append(truth)
         intervals.append(spans)
-    return np.stack(people), intervals
+    return np.stack(people), intervals, changes, names
 
 
 def measure(truth, flags, spans):
@@ -214,7 +220,86 @@ def read_flags(folder, manifest, name):
     ).astype(bool)
 
 
-def samples(root, seal):
+def long_detail(row, start, end, family, flags):
+    """Verify the exact onset clock as well as hit and pre-existing alarm counts."""
+    column = flags[start:end]
+    seen = np.flatnonzero(column)
+    before = start > 0 and bool(flags[start - 1])
+    risen = np.flatnonzero(column & ~np.r_[before, column[:-1]])
+    first = int(seen[0]) + 1 if len(seen) else 0
+    onset = int(risen[0]) + 1 if len(risen) else 0
+    expect = {
+        "family": family,
+        "horizon": "long",
+        "start_h": start,
+        "duration_h": end - start,
+        "detected": int(bool(first)),
+        "first_h": first or "",
+        "capped_h": first or end - start,
+        "already_on": int(before),
+        "onset_h": onset or "",
+        "hits": len(seen),
+        "within24": int(0 < first <= 24),
+        "new_within24": int(0 < onset <= 24),
+    }
+    for name, value in expect.items():
+        require(str(value) == row[name], ("event", start, name))
+
+
+def recovery_detail(row, day, clean, alarm):
+    """Verify adaptation using daily prefix sums instead of slicing moving windows."""
+    require(56 <= day <= len(clean) // 24 - 28, "settled day")
+    totals = np.stack([clean, alarm & clean], axis=1).reshape(-1, 24, 2).sum(1)
+    sums = np.vstack((np.zeros((1, 2), int), totals.cumsum(axis=0)))
+    n, hits = sums[day - 28] - sums[day - 56]
+    base = hits / n if n else None
+    stop = day + np.arange(7, 29)
+    mask, hits = (sums[stop] - sums[stop - 7]).T
+    rates = np.divide(hits, mask, out=np.full(len(mask), np.nan), where=mask > 0)
+    windows = int(np.count_nonzero(mask))
+    valid = base is not None and windows > 0
+    meets = np.flatnonzero(rates <= base + 0.02) if valid else []
+    first = int(meets[0]) + 7 if len(meets) else None
+    expected = {
+        "completed_day": day + 1,
+        "base_n": n,
+        "base_fpr": base,
+        "windows": windows,
+        "week_one_fpr": rates[0] if mask[0] else None,
+        "week_four_fpr": rates[-1] if mask[-1] else None,
+        "assessable": int(valid),
+        "recovery_d": first,
+        "capped_d": (first or 28) if valid else None,
+        "censored": int(first is None) if valid else None,
+    }
+    for name, value in expected.items():
+        if value is None:
+            require(row[name] == "", ("missing recovery value", name))
+        else:
+            close(float(row[name]), value, ("recovery", name))
+
+
+def audit_trace(tables, case, method, seed, truth, flags, changes, families):
+    arm, part, regime = case
+    copies = (
+        ("changing", "active", "all")
+        if (arm, regime) == ("timely", "changing")
+        else (regime,)
+    )
+    quiet = ~truth.any(-1)
+    alert = flags.any(-1)
+    for j, rule in enumerate(RULES):
+        for i, pid in enumerate(PEOPLE):
+            for copied in copies:
+                key = (arm, part, copied, rule, method, str(seed), pid)
+                row = tables["adaptation"].pop(key)
+                recovery_detail(row, changes[i], quiet[i], alert[j, i])
+                for (start, end), family in families[i].items():
+                    event = tables["events"].pop((*key, str(start)))
+                    long_detail(event, start, end, family, flags[j, i, :, 2])
+
+
+def samples(root, seal, detailed):
     paths = root / "predictions"
     meta = read(root / "evaluation" / "manifest.json")
     source = meta["source"]
@@ -227,7 +312,7 @@ def samples(root, seal):
     actual = {}
     support = {}
     for part in PATHS:
-        truth, spans = load_truth(root, part)
+        truth, spans, changes, families = load_truth(root, part)
         support[part] = truth.sum((0, 1)).tolist()
         manifests = {}
         for arm, regime in product(ARMS, REGIMES):
@@ -254,6 +339,9 @@ def samples(root, seal):
                 seeds = []
                 for seed in seed_list(method):
                     bits = read_flags(dest, manifest, f"{method}-s{seed}")
+                    audit_trace(
+                        detailed, case, method, seed, truth, bits, changes, families
+                    )
                     seeds.append(measure(truth, bits, spans))
                 actual[case, method] = np.stack(seeds)
     require(len(index) == len(ARMS) * len(PATHS) * len(REGIMES), "condition count")
@@ -379,12 +467,22 @@ def verify_intervals(actual, intervals, effects, repeats=5000):
 def check(root):
     root = Path(root)
     seal = expected_source(root)
-    actual, support = samples(root, seal)
+    details = {
+        name: table(root, name + ".csv", fields)
+        for name, fields in (
+            ("events", (*FIELDS, "seed", "person", "start_h")),
+            ("adaptation", (*FIELDS, "seed", "person")),
+        )
+    }
+    detail_rows = {k: len(v) for k, v in details.items()}
+    actual, support = samples(root, seal, details)
+    require(not any(details.values()), "unexpected episodes or adaptation rows")
     seeds = table(root, "seeds.csv", (*FIELDS, "seed"))
     people = table(root, "people.csv", (*FIELDS, "seed", "pid"))
     intervals = table(root, "intervals.csv", (*FIELDS, "metric"))
     effects = table(root, "effects.csv", (*FIELDS, "axis", "reference", "metric"))
     rows = {
+        **detail_rows,
         "seeds": len(seeds),
         "people": len(people),
         "intervals": len(intervals),

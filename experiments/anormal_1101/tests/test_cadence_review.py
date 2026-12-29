@@ -197,3 +197,53 @@ def test_only_manifested_sources_and_separate_truth_enter_the_kit(
     (base / "test" / "1101" / "truth.npz").write_bytes(b"wrong")
     with pytest.raises(ValueError, match="Checksum"):
         list(bundles.source_paths(tmp_path, review=True))
+
+
+def test_independent_day_sums_and_missing_support_for_adaptation():
+    from experiments.anormal_1101 import outcomes
+    from experiments.anormal_1101.cadence import recheck as rc
+
+    # All early windows missing, immediate recovery, last possible day, none,
+    # no reference period and no monitoring period, respectively.
+    step = 60
+    y = np.zeros((6, 90 * 24, 3), bool)
+    hit = np.zeros_like(y)
+    y[0, step * 24 : (step + 7) * 24, 1] = True
+    hit[2, step * 24 : (step + 21) * 24, 0] = True
+    hit[3, step * 24 :, 2] = True
+    y[4, : step * 24, :] = True
+    y[5, step * 24 :, :] = True
+    rows = outcomes.adaptation(y, hit, [step] * len(y))
+    assert [v["recovery_d"] for v in rows] == [8, 7, 28, None, None, None]
+    for i, row in enumerate(rows):
+        text = {k: "" if v is None else str(v) for k, v in row.items()}
+        rc.recovery_detail(text, step, ~y[i].any(-1), hit[i].any(-1))
+        with pytest.raises(ValueError):
+            rc.recovery_detail(
+                {**text, "base_n": "17"}, step, ~y[i].any(-1), hit[i].any(-1)
+            )
+
+
+def test_check_event_ongoing_at_entry_first_rise_and_censoring():
+    from experiments.anormal_1101 import outcomes
+    from experiments.anormal_1101.cadence import recheck as rc
+
+    h = np.zeros((1, 160, 3), bool)
+    h[0, 0:3, 2] = True
+    h[0, 24:26, 2] = True
+    h[0, 26:30, 2] = True
+    h[0, 76:80, 2] = True
+    es = [
+        [
+            {"start": i, "stop": i + 32, "scale": 2, "name": "試験"}
+            for i in (0, 25, 52, 91)
+        ]
+    ]
+    for e in outcomes.event_outcomes(es, h):
+        e["within24"] = int(0 < (e["first_h"] or 0) <= 24)
+        e["new_within24"] = int(0 < (e["onset_h"] or 0) <= 24)
+        data = {k: "" if v is None else str(v) for k, v in e.items()}
+        i = e["start_h"]
+        rc.long_detail(data, i, i + 32, "試験", h[0, :, 2])
+        with pytest.raises(ValueError):
+            rc.long_detail({**data, "hits": "999"}, i, i + 32, "試験", h[0, :, 2])
