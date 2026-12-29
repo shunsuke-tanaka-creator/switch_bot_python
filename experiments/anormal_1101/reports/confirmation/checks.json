@@ -1,0 +1,12 @@
+{
+  "conditions": 40,
+  "files": {
+    "counts.csv": "a678a9028414d5db956a2d0861003c98253180de02674a16dbc6224052eabfe9",
+    "intervals.csv": "00b1ba231a3d509f3756b7729f2c05d479971365319594445b759bf90cc93b36",
+    "manifest.json": "cd873c88e8a6dd19ff2ad8fc608ffc0aef48dab48c06fcb3f75820be4a73e78c",
+    "source.json": "8bf163218ccf8da7aa6e4e32d520b87a4eff989137aadd09df56ae1f0940cbf9",
+    "summary.csv": "2eb65bca8893eccf6fa452f03c74dcc8969ebf75bb1820e855d895eaa769e7a5"
+  },
+  "intervals": 264,
+  "rows": 2640
+}

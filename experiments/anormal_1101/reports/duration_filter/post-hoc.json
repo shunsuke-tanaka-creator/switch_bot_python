@@ -1,0 +1,88 @@
+{
+  "h1_intervals": 256,
+  "h1_seed_rows": 132,
+  "id_intervals": 264,
+  "independent_long_timing": {
+    "age": {
+      "already_on": 0.0748299319727891,
+      "capped_h": 77.21088435374149,
+      "new_alarm_within24": 0.2789115646258503,
+      "within24": 0.3129251700680272
+    },
+    "blend": {
+      "already_on": 0.15646258503401358,
+      "capped_h": 65.10884353741497,
+      "new_alarm_within24": 0.23129251700680273,
+      "within24": 0.31292517006802717
+    },
+    "history": {
+      "already_on": 0.24489795918367346,
+      "capped_h": 53.09523809523811,
+      "new_alarm_within24": 0.20408163265306123,
+      "within24": 0.3605442176870749
+    },
+    "innovation": {
+      "already_on": 0.04081632653061224,
+      "capped_h": 87.04081632653062,
+      "new_alarm_within24": 0.24489795918367346,
+      "within24": 0.25850340136054417
+    },
+    "raw": {
+      "already_on": 0.18367346938775508,
+      "capped_h": 44.82993197278912,
+      "new_alarm_within24": 0.46258503401360546,
+      "within24": 0.49659863945578225
+    },
+    "repeat": {
+      "already_on": 0.12925170068027209,
+      "capped_h": 74.41496598639456,
+      "new_alarm_within24": 0.1836734693877551,
+      "within24": 0.25850340136054417
+    }
+  },
+  "independent_people_with_display": {
+    "behavior/context": 2,
+    "behavior/context_live": 2,
+    "behavior/original": 0,
+    "behavior/original_live": 0,
+    "behavior/time": 0,
+    "place/context": 12,
+    "place/context_live": 12,
+    "place/original": 7,
+    "place/original_live": 7,
+    "place/time": 0
+  },
+  "long_incidents": 21,
+  "post_hoc_blend_minus_raw_estimate_lo_hi": {
+    "any_fpr": [
+      -0.024974571904801665,
+      -0.042663750440176465,
+      -0.00827991920689645
+    ],
+    "long": [
+      0.007887701062974317,
+      -0.026316326794675295,
+      0.036277168466388794
+    ],
+    "long_fpr": [
+      -0.024505873905019876,
+      -0.04202552287992432,
+      -0.0076859140316094384
+    ],
+    "macro": [
+      0.0017162892554745124,
+      -0.010390376068114004,
+      0.012376425081909328
+    ],
+    "medium": [
+      -0.004727314147650596,
+      -0.011993429949151351,
+      0.0021240335177250672
+    ],
+    "short": [
+      0.00198848085109804,
+      -0.0032933148703278847,
+      0.007310595428494354
+    ]
+  }
+}
