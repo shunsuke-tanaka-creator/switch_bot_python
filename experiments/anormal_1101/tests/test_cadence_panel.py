@@ -70,3 +70,51 @@ def test_panel_has_no_remote_dependency_and_json_cannot_escape():
     assert "%%RESULTS%%" not in result
     with pytest.raises(ValueError):
         panel.render({"bad": float("nan")}, template)
+
+
+def test_table_reduction_does_not_treat_no_support_as_success(monkeypatch, tmp_path):
+    import csv
+
+    from experiments.anormal_1101.cadence import publication as pub
+
+    monkeypatch.setattr(rc, "PEOPLE", ("1", "2", "3"))
+    monkeypatch.setattr(rc, "SEEDS", (1, 2))
+    monkeypatch.setattr(rc, "ARMS", ("a",))
+    monkeypatch.setattr(rc, "REGIMES", ("b",))
+    monkeypatch.setattr(rc, "RULES", ("c",))
+    monkeypatch.setattr(rc, "PATHS", ("d",))
+    case = ("a", "d", "b")
+    aux = {}
+    events = {}
+    for m in rc.METHODS:
+        for seed in rc.seed_list(m):
+            key = (*case, m, str(seed))
+            aux[key] = dict.fromkeys(pub.SIDE, "3")
+            for j, pid in enumerate(rc.PEOPLE):
+                events[(*case, "c", m, str(seed), pid)] = {
+                    "assessable": "1" if j < 2 else "0",
+                    "recovery_d": "7" if j == 0 else "",
+                    "capped_d": ("7", "28", "")[j],
+                    "base_fpr": "0.3" if j < 2 else "",
+                    "week_one_fpr": "0.1",
+                    "week_four_fpr": "",
+                }
+    tables = {
+        "coverage.csv": {
+            (*case, pid): dict.fromkeys(pub.COUNTS, "4") for pid in rc.PEOPLE
+        },
+        "adaptation.csv": events,
+        "auxiliary.csv": aux,
+    }
+    monkeypatch.setattr(rc, "table", lambda root, name, keys: tables[name])
+    pub.ancillary(None, tmp_path)
+    with (tmp_path / "additional_outputs.csv").open(encoding="utf-8") as f:
+        results = list(csv.DictReader(f))
+    assert len(results) == 4
+    for row in results:
+        assert float(row["assessable_people"]) == 2
+        assert float(row["recovered_fraction"]) == 0.5
+        assert float(row["capped_d"]) == 17.5
+        assert row["week_four_fpr"] == ""
+    with (tmp_path / "coverage_totals.csv").open(encoding="utf-8") as f:
+        assert next(csv.DictReader(f))["displayed"] == "12"

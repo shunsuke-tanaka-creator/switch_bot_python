@@ -48,3 +48,13 @@ python k1-review/review/panel.py k1-review/review anormal-1101-k1.html
 ```
 
 画面上部には追試の事前指定条件を常に表示し、ほかの組合せの結果は下の表で確認する。表の数値を選ぶと対応する学習・送信条件に移動する。CSV保存では、表示中の条件に限らず全6,600行の区間推定または全9,504行の比較結果を出力する。数値は元の単位のまま、F1や割合の差は100倍するとポイント差になる。
+
+## 論文用の表と図を作る
+
+リポジトリ直下で、検算用ZIPの展開先を指定する。図を作るときは `experiments/anormal_1101/requirements-figures.txt` の依存関係を使用する。
+
+```bash
+python -m experiments.anormal_1101.cadence.publication k1-review/review k1-tables --figures k1-figures
+```
+
+`coverage_totals.csv` は質問の機会、回答の数、送信と採用の数を12人で合計したもの。`additional_outputs.csv` では、IDと主観状態の集計をシードで平均する。同じ出力を使う5通りの逸脱判定でIDや主観状態を別々に学習したとはみなさない。習慣の定着から誤警報率が落ち着くまでの日数は、評価できる人を分母に、回復した人での平均と、28日打ち切りでの平均を分けた。初週や第4週に平常時がなければ、その期間の率は欠測とした。
