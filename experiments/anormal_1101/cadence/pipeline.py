@@ -31,7 +31,9 @@ def register(root):
         or PROTOCOL["simulation_seeds"] != PLAN["simulation_seeds"]
         or VERSION != "1101-k1"
     ):
-        raise ValueError("Run python -m experiments.anormal_1101.cadence in a new workspace")
+        raise ValueError(
+            "Run python -m experiments.anormal_1101.cadence in a new workspace"
+        )
     plan = root / "registered.json"
     record = {
         "version": VERSION,
@@ -39,7 +41,12 @@ def register(root):
         "protocol": PROTOCOL,
         "generator": source_digest(generate.GENERATOR),
         "observation_rules": source_digest(
-            ("cadence/plan.json", "cadence/PLAN.md", "cadence/reports.py", "recipes/r39.json")
+            (
+                "cadence/plan.json",
+                "cadence/PLAN.md",
+                "cadence/reports.py",
+                "recipes/r39.json",
+            )
         ),
     }
     if plan.exists():
@@ -62,7 +69,10 @@ def corpus(root, jobs, encoder, *, final=False):
         return
     if not final and (root / "selection.json").exists():
         raise RuntimeError("No changes to training data after the follow-up lock")
-    if encoder is None and not (root / "vectors" / VERSION / (label + ".json")).exists():
+    if (
+        encoder is None
+        and not (root / "vectors" / VERSION / (label + ".json")).exists()
+    ):
         raise ValueError("Supply a local --encoder for new sentences")
     index = generate.build(root, finals=final, jobs=jobs)
     print(utc(), label, "corpus", index, flush=True)
@@ -80,7 +90,9 @@ def corpus(root, jobs, encoder, *, final=False):
         *check.parent.glob("*.json"),
         *check.parent.glob("*.csv"),
     ]
-    write_json(check, {str(p.relative_to(root)): digest(p) for p in files}, exclusive=True)
+    write_json(
+        check, {str(p.relative_to(root)): digest(p) for p in files}, exclusive=True
+    )
     print(utc(), label, result["n"], "new text vectors", flush=True)
 
 
@@ -102,15 +114,20 @@ def run(args):
                     training.fit(root, name, args.jobs)
             if args.stage == "fit":
                 return
-        if args.stage in ("seal", "all"):
+        if args.stage in ("calibrate", "seal", "all"):
             from . import calibration
 
+            if args.stage == "calibrate":
+                for arm in PLAN["training"]:
+                    if args.arm is None or args.arm == arm:
+                        calibration.calibrate(root, arm, args.jobs)
+                return
             calibration.seal(root, args.jobs)
             if args.stage == "seal":
                 return
-        from . import evaluation
+        from . import calibration, evaluation
 
-        evaluation.verify_seal(root)
+        calibration.verify_seal(root)
         corpus(root, args.jobs, args.encoder, final=True)
         evaluation.run(root, args.jobs)
 
@@ -118,13 +135,15 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("stage", choices=("prefix", "fit", "seal", "evaluate", "all"))
+    p.add_argument(
+        "stage", choices=("prefix", "fit", "calibrate", "seal", "evaluate", "all")
+    )
     p.add_argument("--arm", choices=PLAN["training"])
     p.add_argument("--encoder", type=Path)
     p.add_argument("--jobs", type=int, default=3)
     args = p.parse_args()
-    if args.arm and args.stage != "fit":
-        p.error("Individual training arms can only be specified for fit")
+    if args.arm and args.stage not in ("fit", "calibrate"):
+        p.error("Use --arm for fitting or calibration")
     if args.encoder:
         args.encoder = args.encoder.resolve()
     os.umask(0o077)
