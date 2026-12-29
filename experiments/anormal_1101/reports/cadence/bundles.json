@@ -1,0 +1,70 @@
+{
+  "bundles": {
+    "anormal-1101-k1-data.zip": {
+      "bytes": 89564770,
+      "files": 333,
+      "sha256": "f1b6efc2d9f2805f77a503512a1faa1c379ecb5485354e19f9c96279ae54ad4c"
+    },
+    "anormal-1101-k1-models-dense.zip": {
+      "bytes": 195619096,
+      "files": 269,
+      "sha256": "0d653c9dc51733c6ac264e6890b143a369c2252aebe437c358491724cae9a3b4"
+    },
+    "anormal-1101-k1-models-timely.zip": {
+      "bytes": 195173772,
+      "files": 269,
+      "sha256": "e4842800eb4b08fd8d37eb28c14628c918a575c800e54df6486af36cf44fcbb3"
+    },
+    "anormal-1101-k1-models-varied.zip": {
+      "bytes": 195593427,
+      "files": 269,
+      "sha256": "8e80efa415f06337e476fe81433984a3f35b815fda7f33029035fdec36203d71"
+    },
+    "anormal-1101-k1-review.zip": {
+      "bytes": 34703584,
+      "files": 1020,
+      "sha256": "efe27e1424ac751d3233a6a2648d87584c3aab9d1ca86a37c74214604900e23a"
+    }
+  },
+  "rechecked": {
+    "best_control": "shared",
+    "bootstrap_replicates": 5000,
+    "five_point_gain": false,
+    "gap_pp": -0.26341140338290714,
+    "hours_per_case": 105120,
+    "interval_pp": [
+      -1.1094536929563237,
+      0.32296470628749907
+    ],
+    "positive_hours": {
+      "replication": [
+        3531,
+        4455,
+        24288
+      ],
+      "test": [
+        3576,
+        4908,
+        23280
+      ]
+    },
+    "scores": {
+      "independent": 0.5599182054199571,
+      "shared": 0.5625523194537861,
+      "single": 0.5617038492781108,
+      "weekday": 0.40009864921410615
+    },
+    "selection": "b36798aca35de243521a3df8687ceca2fff85ae6c573e088f53d8944a3d41542",
+    "status": "passed",
+    "verified_rows": {
+      "adaptation": 31680,
+      "effects": 9504,
+      "events": 126720,
+      "intervals": 6600,
+      "people": 31680,
+      "seeds": 2640
+    },
+    "version": "1101-k1"
+  },
+  "selection": "b36798aca35de243521a3df8687ceca2fff85ae6c573e088f53d8944a3d41542"
+}
