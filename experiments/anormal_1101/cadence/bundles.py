@@ -182,7 +182,7 @@ def publish(root, out):
     attach(
         bundles["review"],
         HERE,
-        [HERE / n for n in ("recheck.py", "REVIEW.md")],
+        [HERE / n for n in ("recheck.py", "panel.py", "panel.html.in", "REVIEW.md")],
         "review",
     )
     included = {"registered.json"}

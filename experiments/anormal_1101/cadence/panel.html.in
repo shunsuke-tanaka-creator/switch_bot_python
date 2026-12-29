@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>状態報告の頻度と生活の変化の検出 ｜ 追試 1101-k1</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif;--ink:#142c3f;--muted:#455e70;--accent:#076558;--line:#c8d5da;--paper:#fff;--wash:#f2f6f7;--pale:#e1f1eb;--navy:#325d7d;--amber:#a24e15;--hilite:#f3d994;color:var(--ink);background:var(--wash);line-height:1.65;font-size:15px;font-variant-numeric:tabular-nums}
+body{margin:0}
+header,main,footer{max-width:1090px;padding:0 3%;margin:auto}
+header{padding-top:30px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-weight:720;line-height:1.4;font-size:clamp(1.42rem,3.1vw,2.12rem);margin:.32rem 0 .6rem;letter-spacing:.008em}
+h2{font-size:1.24rem;line-height:1.5;margin-bottom:.7rem}
+p+p{margin-top:.55rem}
+.eyebrow{font-size:.81rem;font-weight:700;color:var(--accent);letter-spacing:.065em}
+header>p:nth-child(3){font-size:.96rem;max-width:66em;color:var(--muted)}
+fieldset,section,details{background:var(--paper);border-radius:8px;border:1px solid var(--line);margin:15px 0;padding:20px 24px;min-width:0}
+fieldset{margin-top:20px}
+.controls{display:grid;grid-template-columns:1fr 1.38fr 1.18fr 1.25fr;gap:10px}
+label,button,select,summary{font:inherit;color:var(--ink);font-size:.9rem}
+label{display:flex;flex-direction:column;gap:3px;font-size:.81rem;font-weight:600;min-width:0}
+select,button{border:1px solid var(--line);border-radius:6px;padding:8px 13px;background:var(--paper);font-weight:500;cursor:pointer;min-height:42px}
+select{width:100%;padding-left:10px}
+select:hover,button:hover,summary:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.row h2{margin:0}
+.banner{padding:13px 17px;border-left:4px solid var(--accent);background:var(--pale);font-size:.93rem;border-radius:0 6px 6px 0;margin-top:17px}
+.small,.hint,footer{font-size:.84rem;color:var(--muted)}
+.hint{margin-top:12px}
+.tag{font-size:.82rem;font-weight:600;color:var(--accent)}
+#metric{max-width:19.8rem}
+.axis{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);line-height:1;margin-bottom:0}
+.rank{display:grid;grid-template-columns:9.8em minmax(100px,1fr) 15.8em;gap:8px 14px;margin-top:16px;align-items:center}
+.bar{position:relative;height:26px;background:var(--wash);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.bar::before{content:"";position:absolute;left:50%;height:100%;border-left:1px dotted var(--line)}
+.ink{background:var(--navy);height:12px;position:absolute;top:2px;border-radius:0 2px 2px 0}
+.proposal .ink{background:var(--accent)}
+.ci{position:absolute;height:7px;top:17px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);min-width:2px}
+.ci::after{content:"";position:absolute;top:3px;height:1px;width:100%;background:var(--ink)}
+.center{text-align:center}
+.value{text-align:right;white-space:nowrap}
+.big{font-size:1.14rem;font-weight:650}
+.proposal,.emph{color:var(--accent);font-weight:700}
+.rule{border-top:1px solid var(--line);padding-top:11px;margin-top:13px}
+#gap{font-size:1rem;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%;padding:1px}
+table{border-collapse:collapse;width:100%;font-size:.91rem;line-height:1.5}
+th,td{text-align:right;font-weight:450;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:.85rem;font-weight:620}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.chosen,tr.emph{background:var(--pale)}
+#grid th,#grid td{text-align:center;padding:8px 6px}
+#grid th:first-child,#grid td:first-child{text-align:left;padding-left:0}
+#grid button{width:100%;border-radius:5px;color:var(--ink);font-weight:620;background:color-mix(in srgb,var(--accent) var(--amount),var(--paper));border:1px solid transparent}
+#grid button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:0}
+#grid button:hover{border-color:var(--accent)}
+#grid button:focus-visible{outline:3px solid var(--amber)}
+#grid tr:last-child td{border-bottom:0}
+#method{max-width:13rem}
+summary{font-weight:650;cursor:pointer;font-size:1rem}
+details[open] summary{margin-bottom:.8rem}
+details[open] p{margin-top:9px}
+#effects small{display:block;color:var(--muted);font-size:.78rem}
+ul{margin:0;padding-left:1.4em}
+li+li{margin-top:7px}
+footer{padding-top:6px;padding-bottom:28px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.actions button{color:var(--accent);font-size:.87rem}
+.nojs{color:var(--amber)}
+.compact{display:none}
+@media(max-width:800px){.controls{grid-template-columns:1fr 1fr}section,fieldset,details{padding:16px} .rank{grid-template-columns:8rem minmax(65px,1fr) 14.9rem;gap:10px}.rank .small{font-size:.78rem}#grid button{padding:6px 5px}}
+@media(max-width:590px){:root{font-size:14px}header{padding-top:20px}.rank{grid-template-columns:1fr auto;gap:2px 4px}.rank .bar{grid-row:span 1;grid-column:1/-1;margin-bottom:10px}.axis,.axislabel{display:none}.value{grid-column:2;grid-row:var(--row)}.rank .title{grid-column:1;grid-row:var(--row)}.rank .bar{grid-row:calc(var(--row) + 1)}.rank .title{font-size:.86rem}.big{font-size:1.01rem}.row h2{font-size:1.1rem}#method,#metric{max-width:none}section,fieldset,details{padding:13px 12px}.controls{column-gap:7px}#grid td,#grid th{padding:7px 3px;font-size:.78rem}#grid button{font-size:.83rem}th,td{padding:8px}#grid th:first-child,#grid td:first-child{padding-right:5px}.controls label{font-size:.8rem}select{font-size:.86rem;padding-left:6px}.banner{font-size:.88rem;padding:11px}}
+@media screen and (max-width:590px){
+  .compact{display:table;table-layout:fixed}
+  .wide{display:none}
+  .compact th,.compact td{font-size:.83rem;padding:7px 3px}
+  .compact th:first-child,.compact td:first-child{width:25%;white-space:normal;padding-left:0}
+  #personsCompact th:first-child,#personsCompact td:first-child{width:29%}
+  #personsCompact td:first-child small{display:block;color:var(--muted)}
+  .compact tr>*:nth-child(4){background:var(--pale);color:var(--accent);font-weight:680}
+  #effects,#effects tbody,#effects tr{display:block}
+  #effects thead{display:none}
+  #effects tr{margin-top:12px}
+  #effects td{padding:5px;display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+  #effects td:first-child{color:var(--muted);background:var(--wash);font-weight:600}
+  #effects td:not(:first-child)::before{content:attr(data-label);font-size:.82rem;margin-right:auto}
+  #effects small{font-size:.77rem}
+}
+@media screen and (max-width:365px){
+  .compact td,.compact th{font-size:.73rem;padding:7px 1px}
+  #grid th,#grid td{font-size:.71rem;padding:7px 2px}
+  #grid button{padding:5px 2px;font-size:.74rem}
+}
+@media(max-width:365px){.controls{grid-template-columns:1fr}.value .small{font-size:.72rem}.rank .title{font-size:.78rem}header,main,footer{padding-left:10px;padding-right:10px}.rank .title{align-self:center}.rank .value{white-space:normal}.controls label{display:grid;grid-template-columns:6em 1fr;align-items:center}}
+@media(prefers-color-scheme:dark){:root{--ink:#ecf5fb;--muted:#b7cbd7;--paper:#142735;--wash:#0b1c28;--line:#385261;--navy:#8aafda;--pale:#123b38;--accent:#78dbc0;--amber:#ffc679;color-scheme:dark}}
+@media print{:root{--ink:#142c3f;--muted:#455e70;--paper:white;--wash:#f2f6f7;--line:#c8d5da;--accent:#076558;--pale:#e1f1eb;--navy:#325d7d;color-scheme:light;font-size:10pt}header,main,footer{max-width:100%;padding:0}body{background:white;print-color-adjust:exact}section,details,fieldset{break-inside:avoid;padding:12px}#reset,.actions{display:none}.controls{grid-template-columns:repeat(4,1fr)}.scroll{overflow:visible}td,th{padding:5px}#effects small{font-size:.7rem}}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">個人の生活パターンの研究　／　追試 1101-k1</p>
+<h1>状態報告の頻度は、逸脱の検出にどう影響するか</h1>
+<p>架空の12人の生活を学習期間から別の乱数で生成し直し、2034年の2つの生活経路で比較した。各経路は105,120人時間。本人の普段の生活からの逸脱を、短期・中期・長期に分けて検出する。</p>
+<div class="banner" id="anchor"></div>
+</header>
+<main>
+<noscript><p class="nojs">このページの操作にはJavaScriptが必要です。数値は検算用ZIPの evaluation/intervals.csv でも読めます。</p></noscript>
+<fieldset aria-label="比較条件">
+<div class="controls">
+<label>生活経路<select id="part"></select></label>
+<label>学習時の扱い<select id="arm"></select></label>
+<label>評価時の送信<select id="regime"></select></label>
+<label>判定方法<select id="rule"></select></label>
+</div>
+<div class="row" style="margin-top:13px"><p class="tag" id="status"></p><button id="reset" type="button">事前指定の条件に戻す</button></div>
+<p id="context" class="hint"></p>
+</fieldset>
+<section>
+<div class="row"><h2>4方式の比較</h2><select aria-label="比較する指標" id="metric"></select></div>
+<p class="hint" id="definition"></p>
+<div id="rank" class="rank"></div>
+<p class="rule" id="gap" aria-live="polite"></p>
+<p class="hint">棒は平均、下の線と角括弧は個別の95%区間。人物と乱数シードを対応させて5,000回復元抽出し、差の区間では指標ごとに毎回最良の対照を選び直した。多数の比較に対する補正はしていない。</p>
+</section>
+<section>
+<div class="row"><h2>報告の扱いを変えたとき</h2><select id="method" aria-label="報告条件を比較する方式"></select></div>
+<p class="hint" id="heatCaption"></p>
+<div class="scroll" tabindex="0" aria-label="報告条件の組合せ"><table id="grid"></table></div>
+<p class="hint">表の値を選ぶと上の条件が切り替わる。「入力と照合」の行では、変動・元の頻度・入力時のみの3条件で、実際の入力配列が一致した。同じ推論結果を3回分の証拠としては扱えない。</p>
+</section>
+<section>
+<h2>時間尺度別の検出と誤警報</h2>
+<div class="scroll" tabindex="0"><table id="summary"></table></div>
+<p class="hint">各尺度で逸脱を陽性とするF1を人物ごとに計算した。平常時の誤警報率は、3尺度とも逸脱がない時間のうち、いずれかで発報した割合の人物平均。</p>
+</section>
+<details open>
+<summary>長期の変化に気づくまで</summary>
+<div class="scroll" tabindex="0"><table id="timing"></table></div>
+<p class="hint">1経路につき長期48件。発生から24時間以内に発報があれば「初日」に含めた。「新規」はその間に警報がオフからオンに変わった場合。「直前」は発生前の1時間に発報していた割合。平均時間では未検出を各事例の終了時点で打ち切った。</p>
+</details>
+<details>
+<summary>判定方法や学習条件を一つだけ変えた差</summary>
+<p id="effectHint" class="small"></p>
+<div class="scroll" tabindex="0"><table id="effects"></table></div>
+</details>
+<details>
+<summary>人物ごとの結果</summary>
+<p class="small" id="personHint"></p>
+<div class="scroll" tabindex="0"><table id="persons"></table></div>
+</details>
+<details>
+<summary>拠点・行動と主観状態の推定</summary>
+<div class="scroll" tabindex="0"><table id="extra"></table></div>
+<p class="hint" id="nAux"></p>
+</details>
+<details>
+<summary>条件と対象範囲</summary>
+<ul class="small">
+<li>5分間に入力セッションがあるときにキーボードを使用中とする。状態報告は入力や本人の回答とは別の記録で、入力中に届かないこともある。今回の頻度は合成した条件で、実機の計測値ではない。</li>
+<li>入力と照合する条件では、同じ5分枠のセッションが推定時刻に間に合ったときだけ、その枠の状態報告を学習と推論に使う。質問の表示は全方式で同じ上限を設けた。</li>
+<li>2031〜32年に学習し、2033年前半に校正した。すべて同じモデル設定 r39 を使う。LSTMは方式ごとに共通の7シード、統計は決定的な1回。追加の回帰は2033年1〜3月に学習し、4〜6月に閾値を決めた。</li>
+<li>3種類の学習条件、4種類の送信条件、5種類の判定、2経路で120通り。追試の指定条件は本経路、入力と照合、28日ごとに変動、日数と履歴。ほかの条件を見て最初の判定を入れ替えない。</li>
+<li>対象者の設定は初回実験と共通。生活経路は別々に作ったが、同じ人の過去を使う。未見の人物や実機での性能は判断できない。</li>
+</ul>
+</details>
+<div class="actions"><button type="button" id="export">全条件の区間推定をCSV保存</button><button type="button" id="pairExport">全条件の差をCSV保存</button></div>
+</main>
+<footer><p>1101-k1　評価に使う設定とモデルを固定したファイルの SHA-256</p><p id="sha"></p><p>画面の表示とCSV出力に外部通信は使わない。キーボードの入力文は収録していない。</p></footer>
+<script id="data" type="application/json">%%RESULTS%%</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id), D = JSON.parse(el("data").textContent);
+const L = {
+  test:"本経路", replication:"再現経路",
+  timely:"入力と照合", dense:"元の頻度で学習", varied:"14日ごとに変動",
+  changing:"28日ごとに変動", all:"元の頻度", active:"入力時のみ", loss:"入力中も半減",
+  raw:"28日・元の閾値", point:"28日・現在値", duration:"3通りの日数", history:"28日と履歴", multi:"日数と履歴",
+  single:"単一LSTM", shared:"三階層・共有", independent:"三階層・独立", weekday:"曜日・時間帯別",
+  regular:"定時勤務", hybrid:"在宅併用", study:"学業・実習", shift:"交代勤務",
+  macro:"Macro-F1",short:"短期F1",medium:"中期F1",long:"長期F1",any_fpr:"平常時の誤警報率",long_fpr:"長期の偽陽性率",found:"長期の期間内検出率",
+  within24:"長期の初日検出率",capped_h:"長期の平均検出時間",new_within24:"初日の新規発報率",already_on:"長期の直前発報率"
+};
+const detail = {
+  timely:"締切までに同じ5分枠の入力が届いた場合に限り、対応する状態報告を使う。",dense:"学習では届いた状態報告をすべて使う。",varied:"学習では入力中以外の報告の保持率を14日ごとに0%、25%、60%、100%の間で変える。",
+  changing:"評価では入力中以外の報告を残す確率が28日ごとに0%、100%、10%、40%と変わる。",
+  all:"評価では元から欠測している報告以外をすべて残す。",active:"評価では入力中以外の報告をすべて落とす。",loss:"評価では28日ごとに保持率を変え、入力中の報告も半分の確率で落とす。",
+  raw:"28日分を読んだモデルの元の閾値で判定する。",point:"28日分から得た3尺度の現在値で判定を補正する。",duration:"2・7・28日分を同じ重みで読み出し、各尺度の現在値で補正する。",
+  history:"28日分の現在値と本人の過去の判定スコアで補正する。",multi:"2・7・28日分の現在値と、28日分のスコアの履歴を組み合わせる。",
+  macro:"短期・中期・長期の陽性F1を人物と尺度で等しく平均。",short:"打鍵の変化など1〜3時間の逸脱を対象とする。",medium:"移動や行動の順序など4〜12時間の逸脱を対象とする。",long:"15〜26日にわたる活動量や時間配分の変化を対象とする。",
+  any_fpr:"3尺度とも正常な時間に、1つ以上の発報があった割合。", long_fpr:"長期の逸脱がない時間に、長期の発報があった割合。", found:"期間中に1度以上、対応する長期の発報があった事例の割合。",within24:"発生から24時間以内に1度以上、長期の発報があった割合。",
+  capped_h:"発生後の最初の発報までの時間。未検出は各事例の終了までを算入。", new_within24:"長期の逸脱の発生後24時間以内に、オフからオンに変わった割合。",already_on:"長期の変化が始まる直前の1時間に、長期の発報があった割合。"
+};
+const short = {timely:"入力と照合", dense:"元の頻度", varied:"変動学習",changing:"変動",all:"元",active:"入力時",loss:"半減",raw:"元",point:"現在値",duration:"日数",history:"履歴",multi:"両方"};
+const idOrder=["arm","part","regime","rule"];
+const key=xs=>xs.join("/"), fields=()=>idOrder.map(id=>el(id).value);
+const lower=m=>["any_fpr","long_fpr","capped_h","already_on"].includes(m);
+const f1=m=>["macro","short","medium","long"].includes(m);
+const unit=m=>m==="capped_h"?"時間":"ポイント";
+const norm=(n,d)=>Math.abs(n)<0.5*Math.pow(10,-d)?0:n;
+const fmt=(n,m)=>m==="capped_h"?n.toFixed(1)+" h":f1(m)?n.toFixed(4):(100*n).toFixed(2)+"%";
+const delta=(n,m)=>{
+  const x=norm(n*(m==="capped_h"?1:100),2);
+  return (x<0?"−":x>0?"+":"")+Math.abs(x).toFixed(2);
+};
+const range=(v,m,change=false)=>"["+[v[1],v[2]].map(x=>change?delta(x,m):fmt(x,m)).join("〜")+"]";
+const selected=(t,on)=>on?'<span class="proposal">'+t+'</span>':t;
+const names=D.methods.map(m=>L[m]);
+const num=n=>n.toLocaleString("ja-JP");
+function table(id,head,rows){
+  el(id).innerHTML="<thead><tr>"+head.map(c=>'<th scope="col">'+c+'</th>').join("")+"</tr></thead><tbody>"+rows.map((cells,r)=>
+  '<tr'+(["summary","timing","extra"].includes(id)&&r===2?' class="emph"':"")+">"+cells.map((c,i)=>'<td'+(id==="effects"&&i?' data-label="'+head[i]+'"':'')+'>'+c+'</td>').join("")+"</tr>").join("")+"</tbody>";
+  if(["summary","timing","extra","persons"].includes(id))compact(id,head,rows);
+}
+function compact(id,head,rows){
+  const cols=["単一","共有","独立","統計"];
+  const labels={"平常時の誤警報率":"誤警報率"};
+  const root=el(id);root.classList.add("wide");
+  if(!el(id+"Compact")){
+    const small=document.createElement("table");
+    small.id=id+"Compact";small.className="compact";root.after(small);
+  }
+  const data=id==="persons"?rows.map(row=>[row[0].replace("　","<small>")+"</small>",...row.slice(1)]):
+    head.slice(1).map((h,j)=>[labels[h]||h,...rows.map(r=>r[j+1])]);
+  table(id+"Compact",[id==="persons"?"合成ID":"指標",...cols],data);
+}
+function fill(id,list){
+  for(const v of list){const op=document.createElement("option");op.value=v;op.textContent=L[v]; el(id).append(op)}
+  el(id).addEventListener("change",paint);
+}
+function select(xs){xs.forEach((v,i)=>el(idOrder[i]).value=v)}
+function reset(){select(D.anchor);el("metric").value="macro";el("method").value="independent";paint()}
+function scores(val,k,m){
+  const limit=m==="capped_h"?624:1, x=v=>Math.max(0,Math.min(100,100*v/limit))+"%";
+  const order=D.methods.map((v,i)=>i);
+  const guess=order.map(i=>val[i][k][0]);
+  const rival=order.filter(i=>i!==2).sort((a,b)=>(lower(m)?1:-1)*(guess[a]-guess[b]))[0];
+  el("definition").textContent=detail[m]+(m==="already_on"?"発生直前にすでに警報が出ていたかを確認する指標。":lower(m)?"小さいほど良い。":"大きいほど良い。");
+  el("rank").innerHTML='<div class="axislabel"></div><div class="axis"><span>0</span><span>'+fmt(limit/2,m)+'</span><span>'+fmt(limit,m)+'</span></div><div class="axislabel value small">平均 ［95%区間］</div>'+
+    order.map((i)=>{
+      const r=val[i][k],style='style="--row:'+(i*2+1)+'"',cls=i===2?" proposal":"";
+      return '<div class="title'+cls+'" '+style+'>'+names[i]+'</div><div aria-hidden="true" class="bar'+cls+'" '+style+'><i class="ink" style="width:'+x(r[0])+'"></i><i class="ci" style="left:'+x(r[1])+';width:'+x(r[2]-r[1])+'"></i></div>'+
+      '<div class="value" '+style+'><span class="big'+cls+'">'+fmt(r[0],m)+'</span> <span class="small">'+range(r,m)+'</span></div>';
+    }).join("");
+  const gap=val[4][k];
+  el("gap").textContent="独立型 − "+names[rival]+"　"+delta(gap[0],m)+unit(m)+"　"+range(gap,m,true);
+}
+function heat(part,rule,k,m){
+  const method=el("method").value,j=D.methods.indexOf(method);
+  const data=D.arms.map(a=>D.regimes.map(r=>D.values[key([a,part,r,rule])][j][k][0]));
+  const hi=Math.max(...data.flat()),lo=Math.min(...data.flat());
+  el("heatCaption").textContent=L[method]+"の"+L[m]+"。行は学習時の扱い、列は評価時の送信条件。濃い色はこの表の中で"+(lower(m)?"小さい":"大きい")+"値を示す。";
+  const focus=document.activeElement?.dataset?.cell;
+  table("grid",["学習 ＼ 送信",...D.regimes.map(r=>short[r])],data.map((row,i)=>[short[D.arms[i]],...row.map((n,h)=>{
+    const a=D.arms[i],r=D.regimes[h],pressed=a===el("arm").value&&r===el("regime").value;
+    const frac=hi===lo?0.5:(lower(m)?hi-n:n-lo)/(hi-lo);
+    const label=L[a]+"、"+L[r]+"、"+fmt(n,m);
+    return '<button type="button" aria-pressed="'+pressed+'" data-cell="'+a+'-'+r+'" title="'+label+'" aria-label="'+label+'" style="--amount:'+(2+23*frac).toFixed(1)+'%">'+fmt(n,m)+'</button>';
+  })]));
+  if(focus)el("grid").querySelector('[data-cell="'+focus+'"]')?.focus({preventScroll:true});
+}
+function paired(xs,k,m){
+  const rows=[];
+  for(const axis of ["arm","rule"]){
+    const index=idOrder.indexOf(axis);
+    for(const [high,low] of D.pairs[axis]){
+      const a=xs.slice();a[index]=high;
+      const val=D.effects[key([...a,axis,low])];
+      rows.push([(index===0?"学習　":"判定　")+short[high]+" − "+short[low],...val.map(v=>delta(v[k][0],m)+"<small>"+range(v[k],m,true)+"</small>")]);
+    }
+  }
+  el("effectHint").textContent=L[m]+"の差（"+unit(m)+"）。比較する軸以外を上の選択に固定した。値は左から右を引いた結果で、角括弧は個別の95%区間。判定の「両方」は日数と履歴の併用を指す。";
+  table("effects",["変更",...names],rows);
+}
+function paint(){
+  const xs=fields(),[a,p,r,t]=xs,tag=key(xs), val=D.values[tag], m=el("metric").value,k=D.metrics.indexOf(m);
+  const isAnchor=tag===key(D.anchor);
+  el("status").textContent=isAnchor?(m==="macro"?"追試で事前指定した比較":"事前指定の条件で別の指標を表示中"):"補足比較を表示中";
+  el("context").textContent=detail[a]+detail[r]+detail[t];
+  scores(val,k,m);heat(p,t,k,m);paired(xs,k,m);
+  const measurements=(id,head,metrics)=>table(id,["方式",...head],D.methods.map((method,i)=>[L[method],...metrics.map(f=>fmt(val[i][D.metrics.indexOf(f)][0],f))]));
+  measurements("summary",["Macro-F1","短期F1","中期F1","長期F1","平常時の誤警報率"],["macro","short","medium","long","any_fpr"]);
+  measurements("timing",["期間内","初日","新規","直前","平均時間"],["found","within24","new_within24","already_on","capped_h"]);
+  el("personHint").textContent=L[m]+"のシード平均。統計方式は1回。人物ごとの違いを記述した値で、各群は3人。";
+  table("persons",["合成ID・生活",...names],D.pids.map((pid,h)=>[pid+"　"+L[D.patterns[pid]],...D.methods.map((_,i)=>selected(fmt(D.people[tag][i][h][k],m),i===2))]));
+  const extra=D.extra[key([a,p,r])];
+  table("extra",["方式","拠点","行動","総合MAE","現在MAE","日次MAE"],extra.map((row,i)=>[names[i],...row.slice(2).map((v,h)=>h<2?fmt(v,"pct"):v.toFixed(4))]));
+  el("nAux").textContent="回答があった拠点"+num(extra[0][0])+"件と行動"+num(extra[0][1])+"件で、必ず1つのIDを選ぶ場合の正解率を示す。主観状態は回答時だけの1〜5尺度で、平均絶対誤差が小さいほどよい。判定方法を変えてもこれらの推定は変わらない。";
+}
+function download(diff){
+  const names2=diff?D.methods:[...D.methods,"independent-best"];
+  const header=["arm","part","regime","rule","method",...(diff?["axis","reference"]:[]),"metric","estimate","lo","hi","seed_sd"];
+  const rows=[header.join(",")];
+  for(const [tag,group] of Object.entries(diff?D.effects:D.values)){
+    const xs=tag.split("/");
+    group.forEach((measurements,i)=>measurements.forEach((v,k)=>{
+      rows.push([...xs.slice(0,4),names2[i],...xs.slice(4),D.metrics[k],...v.slice(0,3),v[3]??""].join(","));
+    }));
+  }
+  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  link.download="1101-k1-"+(diff?"effects":"intervals")+".csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+}
+fill("part",D.parts);fill("arm",D.arms);fill("regime",D.regimes);fill("rule",D.rules);fill("metric",D.metrics);fill("method",D.methods);
+el("sha").textContent=D.sha;
+const gap=D.values[key(D.anchor)][4][0];
+el("anchor").textContent="追試の事前指定条件で、独立型のMacro-F1と最良対照の差は "+delta(gap[0],"macro")+"ポイント（95%区間 "+delta(gap[1],"macro")+"〜"+delta(gap[2],"macro")+"）。初回実験1101-v1の差は +1.28ポイント。目標は +5ポイントで、2つの結果は別々に扱う。";
+el("reset").addEventListener("click",reset);
+el("grid").addEventListener("click",e=>{const item=e.target.closest("button");if(!item)return;const [a,r]=item.dataset.cell.split("-");el("arm").value=a;el("regime").value=r;paint()});
+el("export").addEventListener("click",()=>download(false));
+el("pairExport").addEventListener("click",()=>download(true));
+reset();
+</script>
+</body>
+</html>

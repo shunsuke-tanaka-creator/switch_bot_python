@@ -38,3 +38,13 @@ python -m "$P.cadence.bundles" "$REPLAY" --compare "$REVIEW"
 データZIPの `registered.json` は追試の登録内容、`selection.json` は学習の終了後かつ最終年生成前に検証したモデル・プログラムの一覧。年ごと、人物ごとの `stream.npz` は観測値と受信時刻、`answers.npz` は表示候補と回答の原本、`truth.npz` と `episodes.json` は採点用の別ファイル。端末報告と質問の制約は観測を読み出す際に適用する。2031、2032、2033年の後に2034年の `test` と `replication` が分岐する。`checks` には品質検査、`vectors` には確定文のベクトルがある。データの解釈はリポジトリの `docs/dataset.md` と `cadence/PLAN.md` も参照する。
 
 配布物を作り直す場合は、全ての採点が完了した実験領域を `KLAB` とし、別の保存先を指定して `python -m "$P.cadence.bundles" "$KLAB" "$OUTPUT"` を実行する。ZIP内のファイルとチェックサムを照合し、既存の別内容のZIPは上書きしない。
+
+## 全条件を画面で比較する
+
+検算用ZIPを展開したディレクトリに `panel.py` と `panel.html.in` がある。NumPyだけで毎時の判定から検算し、120条件、4方式、12人の数値を1つのHTMLファイルにまとめられる。既に生成済みの `anormal-1101-k1.html` も同じもの。ファイルをブラウザで開くと、報告頻度や判定方法を変えながら、評価値、区間、人物差を確認できる。ネットワークやモデルは不要。
+
+```bash
+python k1-review/review/panel.py k1-review/review anormal-1101-k1.html
+```
+
+画面上部には追試の事前指定条件を常に表示し、ほかの組合せの結果は下の表で確認する。表の数値を選ぶと対応する学習・送信条件に移動する。CSV保存では、表示中の条件に限らず全6,600行の区間推定または全9,504行の比較結果を出力する。数値は元の単位のまま、F1や割合の差は100倍するとポイント差になる。
