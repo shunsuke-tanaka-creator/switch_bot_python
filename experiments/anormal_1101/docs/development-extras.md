@@ -40,3 +40,11 @@ python -m "$P.development_extras" "$WORK/reconfirm" "$WORK/refit" "$WORK/verifie
 - `h1/source` にあるのは2033年の校正・開発の3尺度のスコア。開始・終了の率は2031〜32年の学習ラベルで計算する。1〜3月の既存の履歴回帰は元の係数を使用。期間ごとに未来を含めず、4〜6月のラベルで決めた閾値を7〜12月に適用する。
 - `confirmation` には本人が確認した合成ID、対象時刻、受信時刻、直近入力の有無、元の2軸の32次元出力がある。逐次追加を使う場合も、当該回答を読む前に候補を決定する。
 - 元の1101-v1の学習・校正・開発結果を全て持つ場合、`python -m "$P.duration_filter.study" "$LAB" "$HLAB"` と `python -m "$P.confirmation.inputs" "$LAB" "$FLAB"` で中間出力から作れる。各出力は元の実験と別のディレクトリに置く。後者では引き続き `confirmation.replay` と `confirmation.summary` を実行する。両方の結果が揃ったら `python -m "$P.development_extras" "$FLAB" "$HLAB" anormal-1101-v1-extras.zip` で配布物を作成できる。
+
+## 図の再生成
+
+作図用の `japanize-matplotlib==1.1.3` と Matplotlib を使い、リポジトリにある集計表からPNGとPDFを作成する。独立型の本人確認と継続時間の図は次の指定で再現できる。
+
+```bash
+python -m experiments.anormal_1101.extras_figures experiments/anormal_1101/reports "$WORK/figures" --only confirmation duration_filter
+```
