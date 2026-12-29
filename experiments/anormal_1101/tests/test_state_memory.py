@@ -110,3 +110,26 @@ def test_statistical_channels_pool_only_observed_values():
     assert np.all(state[0, :, 0] == -1.5) and np.all(state[0, :, 16] == 1.5)
     assert not np.any(state[1])
     assert set(read_json(study.EXPECTED)) == {study.name(k) for k in study.roster()}
+
+
+def test_all_paired_differences_and_little_endian_alarms():
+    from experiments.anormal_1101.state_memory import results
+
+    assert len(views.RULES) == 11
+    assert len(set(results.PAIRS)) == 12
+    assert ("weekly", "state") == results.CENTER
+    assert all(("weekly", k) in results.PAIRS for k in views.RULES if k != "weekly")
+    shape = (len(PEOPLE), readout.DEV, 3)
+    flags = np.zeros(shape, dtype=bool)
+    flags[3, [0, 1, 7, 8, 23, -1], 1] = 1
+    packed = np.packbits(flags, axis=1, bitorder="little")
+    assert packed[3, 0, 1] == 131
+    records = dict.fromkeys(views.RULES, packed)
+    outputs = dict(results.unpack(records))
+    assert set(outputs) == set(views.RULES)
+    for v in outputs.values():
+        np.testing.assert_array_equal(v, flags)
+    with pytest.raises(ValueError, match="Wrong decision"):
+        list(results.unpack({**records, "raw": packed[:, :-1]}))
+    with pytest.raises(ValueError, match="treatments"):
+        list(results.unpack({"weekly": packed}))
