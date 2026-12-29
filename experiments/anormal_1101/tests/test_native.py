@@ -117,3 +117,58 @@ def test_control_optimizes_the_same_people_and_days_and_forbids_evaluation():
     for part in ("train", "test", "replication"):
         with pytest.raises(ValueError):
             forecast(None, bank, part, stream=True)
+
+
+def test_s1_matching_preserves_seeds_people_and_weekday():
+    from experiments.anormal_1101.native.results import ARMS, estimate
+
+    rng = np.random.default_rng(74)
+    counts = rng.integers(0, 7, size=(4, 3, 12, 3, 3, 4))
+    counts[-1] = counts[-1, :1]
+    arms = {k: counts.copy() for k in ARMS}
+    arms["stream"][2, ..., 0] += 3
+    rows = list(estimate(arms))
+    assert len(rows) == 5 * 8 * 4 + 4 * 3 * 4
+    positive = next(
+        r
+        for r in rows
+        if (r["setting"], r["contrast"], r["scope"])
+        == ("stream-window", "independent", "macro")
+    )
+    assert positive["lo"] > 0
+    zero = [r for r in rows if r["setting"] == "switch-base"]
+    assert len(zero) == 12
+    assert all(r["estimate"] == r["lo"] == r["hi"] == 0 for r in zero)
+
+
+def test_held_out_state_cannot_overwrite_a_source_run(tmp_path):
+    from experiments.anormal_1101.native.fit import register, tasks
+
+    assert len(set(tasks())) == 18
+    for src, dst in (
+        (tmp_path, tmp_path),
+        (tmp_path, tmp_path / "runs"),
+        (tmp_path / "runs", tmp_path),
+    ):
+        with pytest.raises(ValueError):
+            register(src, dst)
+    assert not list(tmp_path.iterdir())
+
+
+def test_s1_replay_compares_typed_arrays_and_all_outputs(tmp_path):
+    from experiments.anormal_1101.native.replay import compare
+
+    file = tmp_path / "dev.npz"
+    x = np.zeros(8, np.float32)
+    y = np.ones(4, np.int16)
+    np.savez(file, prob=x, ids=y)
+    assert compare(file, {"ids": y, "prob": x}) == x.nbytes + y.nbytes
+    with pytest.raises(ValueError):
+        compare(file, {"prob": x})
+    with pytest.raises(ArithmeticError):
+        compare(file, {"ids": y, "prob": x.reshape(4, 2)})
+    with pytest.raises(ArithmeticError):
+        compare(file, {"ids": y.astype(np.int64), "prob": x})
+    x[0] = -0.0
+    with pytest.raises(ArithmeticError):
+        compare(file, {"ids": y, "prob": x})
