@@ -168,3 +168,30 @@ def test_initial_logits_exact_and_day_projection_can_learn(method, tmp_path):
     net, spec, cut = training.load_model(tmp_path / "test.pt")
     assert spec == windows and np.all(cut == 0.5)
     assert torch.equal(net(obs)["logits"], first["logits"])
+
+
+def test_registered_grid_and_first_day_distinguish_a_continuing_alert():
+    from experiments.anormal_1101.clock_shape import results, study
+
+    keys = set(study.tasks())
+    assert len(keys) == 30
+    assert all((k, "weekday", 0) in keys for k in shape.EXTRA)
+    assert results.CENTER == ("clock", "relative")
+    assert len(set(results.PAIRS)) == 7
+    cases = [[{"name": "A", "scale": 2, "start": 3, "stop": 40}]]
+    flags = np.zeros((1, 40, 3), bool)
+    flags[0, 2:5, 2] = True
+    flags[0, 27, 2] = True
+    (event,) = results.long_events(cases, flags)
+    assert (event["first_24h"], event["onset_24h"], event["onset_h"]) == (1, 0, 25)
+    flags[0, 26, 2] = True
+    assert results.long_events(cases, flags)[0]["onset_24h"] == 1
+
+
+def test_magnitude_and_clock_input_have_registered_parameter_counts():
+    for rule, n in shape.EXTRA.items():
+        b = torch.nn.Linear(48, 40, bias=False)
+        layer = shape.ClockProjection(b, rule)
+        assert layer.weight.numel() == (1280 if rule == "magnitude" else 3840)
+        with pytest.raises(ValueError, match="components"):
+            layer(torch.rand(2, 28, n + 50))
