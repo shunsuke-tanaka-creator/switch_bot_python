@@ -178,11 +178,14 @@ def difference_figure(rows, dest, name, caption, show_target=False):
     ax.set_ylim(-0.5, n - 0.5)
     ax.set_yticks(range(n - 1, -1, -1), [label for label, _, _ in rows], fontsize=10)
     ax.axvline(0, lw=1.15, color=INK)
+    # Offsets in axes coordinates grow with the number of rows. Keep
+    # the header inside the fixed 0.32-inch top margin on tall plots.
+    header_y = 1 + min(0.045, 0.1 / (fig.get_figheight() * ax.get_position().height))
     if show_target:
         ax.axvline(5, lw=1.25, ls="--", color=COLORS["shared"])
         ax.text(
             5,
-            1.045,
+            header_y,
             "目標 +5",
             color=COLORS["shared"],
             ha="center",
@@ -192,7 +195,7 @@ def difference_figure(rows, dest, name, caption, show_target=False):
         )
     ax.text(
         1.06,
-        1.045,
+        header_y,
         "差（ポイント）と95%区間",
         color=SUB,
         ha="left",
