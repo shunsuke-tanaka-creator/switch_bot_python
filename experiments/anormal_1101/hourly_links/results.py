@@ -7,8 +7,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import release, uncertainty
-from ..common import CLOCK, HERE, digest, load_npz, read_json, write_json
+from .. import release
+from ..common import HERE, digest, load_npz, read_json, write_json
+from ..development_pairs import paired_effects
 from ..native.results import audit, scoring_episodes
 from ..network import MODES
 from ..prepare import features_dir
@@ -57,42 +58,7 @@ def locate(root, dest, key):
 
 
 def effects(blocks):
-    """Rows are paired across the input, connection and method dimensions."""
-
-    def summarize_diff(name, contrast, values, draws):
-        # The first is [seed, horizon], the second is [replicate, horizon].
-        for i, label in enumerate((*CLOCK, "macro")):
-            v, d = [x[:, i] if label != "macro" else x.mean(1) for x in (values, draws)]
-            yield {
-                "setting": name,
-                "scope": label,
-                "contrast": contrast,
-                "estimate": float(v.mean()),
-                "seeds": 1 if contrast == "weekday" else len(v),
-                "seed_sd": None if contrast == "weekday" else float(v.std(ddof=1)),
-                **uncertainty.percentile(d),
-            }
-
-    est, boot = {}, {}
-    for rule in SETTINGS:
-        x = blocks[rule]
-        yield from ({"setting": rule, **r} for r in uncertainty.comparisons(x))
-        est[rule] = uncertainty.f1_values(x.sum(3)).mean(2)
-        boot[rule] = np.moveaxis(uncertainty.bootstrap(x)[1], 1, 0)
-    for high, low in PAIRS:
-        name = f"{high}-{low}"
-        delta = est[high] - est[low]
-        resamples = boot[high] - boot[low]
-        for i, method in enumerate(MODES):
-            yield from summarize_diff(name, method, delta[i], resamples[i])
-        if high == "aligned" and low == "extended":
-            i, j = MODES.index("independent"), MODES.index("shared")
-            yield from summarize_diff(
-                name,
-                "independent-shared",
-                delta[i] - delta[j],
-                resamples[i] - resamples[j],
-            )
+    return paired_effects(blocks, PAIRS, ("aligned", "extended"))
 
 
 def build(root, dest):

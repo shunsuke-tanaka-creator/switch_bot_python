@@ -75,3 +75,62 @@ def test_odd_slots_never_contribute_a_spurious_pair():
     rest = np.delete(block.codes, np.r_[block.left, block.right])
     who, hour = unpack(rest)
     assert sorted(zip(who, hour % 168, strict=True)) == [(0, 0), (0, 1), (1, 0), (1, 1)]
+
+
+def test_registered_comparison_and_paired_interaction():
+    from experiments.anormal_1101.development_pairs import paired_effects
+    from experiments.anormal_1101.weekly_pairs import replay, results
+
+    roster = list(replay.queue())
+    assert (
+        len(roster) == len(set(roster)) == 46
+        and sum(m == "weekday" for _, m, _ in roster) == 1
+    )
+    counts = np.broadcast_to([1, 0, 2, 10], (4, 3, 12, 2, 3, 4))
+    groups = {r: counts.copy() for r in results.SETTINGS}
+    # Independent gains 0.50 vs the rotated control, shared gains 0.30.
+    groups["matched"][2] = [3, 0, 0, 10]
+    groups["matched"][1] = [2, 0, 1, 10]
+    rows = list(paired_effects(groups, results.PAIRS, results.CENTER))
+    assert len(rows) == 260
+    main = [
+        r for r in rows if r["setting"] == "matched-unmatched" and r["scope"] == "macro"
+    ]
+    assert len(main) == 5
+    for r in main:
+        expected = {"independent": 0.5, "shared": 0.3, "independent-shared": 0.2}.get(
+            r["contrast"], 0
+        )
+        for key in ("estimate", "lo", "hi"):
+            assert r[key] == pytest.approx(expected)
+    groups.pop("repeat")
+    with pytest.raises(ValueError, match="missing"):
+        list(paired_effects(groups, results.PAIRS, results.CENTER))
+
+
+def test_verify_epoch_rejects_unbalanced_coverage_sampling_and_wrong_discordance():
+    from experiments.anormal_1101.weekly_pairs import results
+
+    y = np.zeros((*ids_for("train").shape, 3), bool)
+    y[0, :, 0] = True  # constant for this participant, only rotated pairs can differ
+    y[:, ::168, 1] = True  # constant for each same-slot group
+    y[:, :168, 2] = True  # first week can pair with any other week
+    expected = results.recount(y, 37, 1)
+    assert expected["matched"][:2] == [0, 0] and expected["matched"][2] > 0
+    assert min(expected["unmatched"]) > 0
+    assert (
+        expected["pairs"] == 100800
+        and expected["steps"] == 791
+        and expected["hours"] == 202464
+    )
+    refs = {k: expected[k] for k in ("hours", "steps", "pairs", "coincidence")}
+    logs = {
+        r: dict(**refs, discordant=expected.get(r, [0] * 3), schedule="same")
+        for r in pairs.RULES
+    }
+    assert results.verify_epoch(logs, expected) == "same"
+    for patch in ({"pairs": 0}, {"schedule": "different"}, {"discordant": [0] * 3}):
+        with pytest.raises(ValueError):
+            results.verify_epoch(
+                {**logs, "matched": dict(logs["matched"], **patch)}, expected
+            )

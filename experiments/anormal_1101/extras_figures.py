@@ -24,6 +24,13 @@ LINKS = {
     "extended": "24時間・末尾",
     "aligned": "24時間・全位置",
 }
+WEEKLY = {
+    "base": "追加前",
+    "repeat": "追加学習のみ",
+    "local": "各層の分類",
+    "unmatched": "相手を入替",
+    "matched": "曜日・時刻一致",
+}
 DURATION = {
     "raw": "元の判定",
     "history": "本人の履歴",
@@ -210,7 +217,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("reports", type=Path)
     p.add_argument("destination", type=Path)
-    choices = ("confirmation", "duration_filter", "native", "hourly_links")
+    choices = (
+        "confirmation",
+        "duration_filter",
+        "native",
+        "hourly_links",
+        "weekly_pairs",
+    )
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
     f.setup()
@@ -225,6 +238,14 @@ def main():
             "native",
             NATIVE,
             "単一型では継承とともに系列の読込順も変わる。統計方式は状態を持たず、同じ予測を各段に再掲した。",
+        )
+    if "weekly_pairs" in args.only:
+        recurrent(
+            args.reports,
+            args.destination,
+            "weekly_pairs",
+            WEEKLY,
+            "追加学習は同じ順の観測に対し4回。下の2段は順位を学ぶ相手を変えた。統計方式は同じ予測を再掲した。",
         )
     if "hourly_links" in args.only:
         recurrent(
