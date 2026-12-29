@@ -78,3 +78,23 @@ def test_schedule():
     roster = list(tasks())
     assert len(roster) == len(set(roster)) == 28
     assert sum(k[1] == "weekday" for k in roster) == 1
+
+
+def test_effects_keep_clock_person_and_seed_paired():
+    import numpy as np
+
+    from experiments.anormal_1101.hourly_links import results
+
+    # No time/seed/person variation. A one-hour TP replaces one FN in
+    # the aligned independent condition only, so the exact gain is 1/3.
+    original = np.broadcast_to([1, 0, 1, 10], (4, 3, 12, 1, 3, 4))
+    blocks = {k: original.copy() for k in results.SETTINGS}
+    blocks["aligned"][2] = [2, 0, 0, 10]
+    rows = list(results.effects(blocks))
+    assert len(rows) == 196
+    for r in rows:
+        if r["setting"] == "aligned-extended":
+            ref = 1 / 3 if r["contrast"].startswith("independent") else 0
+            assert r["estimate"] == pytest.approx(ref)
+            assert r["lo"] == pytest.approx(ref)
+            assert r["hi"] == pytest.approx(ref)
