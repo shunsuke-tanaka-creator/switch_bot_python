@@ -140,3 +140,55 @@ def test_compare_both_panel_rosters_and_never_count_an_extra_seed():
         r.read(None, "test")
     with pytest.raises(ValueError):
         study.source(None, None, "replication", False)
+
+
+def test_reapply_thresholds_and_separate_new_alarm_after_the_first_day():
+    from experiments.anormal_1101.response_updates import results
+
+    y = np.zeros((1, 72, 3), bool)
+    y[0, 4:42, 2] = True
+    pred = np.zeros_like(y)
+    pred[0, 3:6, 2] = True
+    pred[0, 28, 2] = True
+    _, row = results.metrics_by_clock(
+        y, pred, [[{"scale": 2, "start": 4, "stop": 42, "name": "x"}]]
+    )
+    assert row["found_24h"] == 1 and row["onset_24h"] == 0
+    assert row["capped_h"] == 1 and row["any_fpr"] == pytest.approx(1 / (72 - 38))
+    pred[0, 27, 2] = True
+    assert (
+        results.metrics_by_clock(
+            y, pred, [[{"scale": 2, "start": 4, "stop": 42, "name": "x"}]]
+        )[1]["onset_24h"]
+        == 1
+    )
+
+
+def test_development_grid_reuses_the_same_primary_predictions():
+    from experiments.anormal_1101.response_updates import results, study
+
+    totals = {}
+    for key in study.roster():
+        for rule in readout.RULES:
+            totals[key, rule] = np.broadcast_to([1, 0, 1, 8], (12, 1, 3, 4)).copy()
+            if key[1] == "independent" and rule == "both":
+                totals[key, rule][:] = [2, 0, 0, 8]
+    rows = list(results.intervals(totals))
+    assert len(rows) == 840
+    for panel, seeds in study.PANELS.items():
+        estimates = [
+            row
+            for row in rows
+            if row["panel"] == panel
+            and row["setting"] == "both-answer"
+            and row["scope"] == "macro"
+        ]
+        assert len(estimates) == 5
+        for row in estimates:
+            value = (
+                1 / 3 if row["contrast"] in ("independent", "independent-shared") else 0
+            )
+            assert row["estimate"] == pytest.approx(value) and row[
+                "lo"
+            ] == pytest.approx(value)
+            assert row["seeds"] == (1 if row["contrast"] == "weekday" else len(seeds))
