@@ -31,6 +31,26 @@ WEEKLY = {
     "unmatched": "相手を入替",
     "matched": "曜日・時刻一致",
 }
+RESPONSES = {
+    "raw": "元の判定",
+    "personal": "スコア履歴",
+    "forecast": "補助出力",
+    "receipt": "受信時刻",
+    "answer": "回答内容",
+    "residual": "推定のずれ",
+    "both": "内容とずれ",
+    "week": "1週遅らせる",
+}
+MEMORY = {
+    "raw": "元の判定",
+    "history": "スコア履歴",
+    "scores": "スコアの差",
+    "state": "各層の現在値",
+    "daily": "直近8日",
+    "offset": "曜日をずらす",
+    "remote": "5〜12週前",
+    "weekly": "直近8週",
+}
 DURATION = {
     "raw": "元の判定",
     "history": "本人の履歴",
@@ -213,6 +233,45 @@ def recurrent(root, out, key, settings, sub):
     f.emit(fig, out, key.replace("_", "-"))
 
 
+def phases(root, out, key):
+    responses = key == "response_updates"
+    rows = f.load(root / key, "intervals")
+    if responses:
+        rows = f.subset(rows, panel="selected")
+    treatments = RESPONSES if responses else MEMORY
+    effect = "both-answer" if responses else "weekly-state"
+    title = "推定のずれを加えた差" if responses else "週ごとの比較を加えた差"
+    fig, axes = f.plt.subplots(1, 2, figsize=(9.2, 6.15))
+    fig.subplots_adjust(left=0.153, right=0.94, top=0.842, bottom=0.173, wspace=0.60)
+    highlight = 1 if responses else 0
+    group(axes[0], "開発 Macro-F1", list(treatments.values()), highlight=highlight)
+    group(
+        axes[1],
+        title + "（ポイント）",
+        ["Macro-F1", "短期", "中期", "長期"],
+        highlight=3,
+    )
+    axes[1].axvline(0, lw=0.9, color=f.SUB, zorder=1)
+    for j, method in enumerate(f.METHODS):
+        for i, setting in enumerate(reversed(treatments)):
+            row = f.pick(rows, setting=setting, contrast=method, scope="macro")
+            f.mark(axes[0], row, i + 0.30 - 0.20 * j, method=method, marker_size=5.3)
+        for i, scope in enumerate(("long", "medium", "short", "macro")):
+            row = f.pick(rows, setting=effect, contrast=method, scope=scope)
+            f.mark(axes[1], row, i + 0.30 - 0.20 * j, method=method, scale=100)
+    f.legend(fig, y=0.994, size=9.8)
+    note(
+        fig,
+        [
+            "右図は「内容とずれ」から「回答内容」を引いた値。初回の採用条件で、受信済みの回答だけを使った。"
+            if responses
+            else "右図は「直近8週」から「各層の現在値」を引いた値。統計方式は各窓の観測を要約した。",
+            "横線は人物とシードを対応させた個別の95%区間。全て初回実験の2033年後半の成績。",
+        ],
+    )
+    f.emit(fig, out, key.replace("_", "-"))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("reports", type=Path)
@@ -223,10 +282,15 @@ def main():
         "native",
         "hourly_links",
         "weekly_pairs",
+        "response_updates",
+        "state_memory",
     )
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
     f.setup()
+    for name in ("response_updates", "state_memory"):
+        if name in args.only:
+            phases(args.reports, args.destination, name)
     if "confirmation" in args.only:
         confirmation(args.reports, args.destination)
     if "duration_filter" in args.only:
