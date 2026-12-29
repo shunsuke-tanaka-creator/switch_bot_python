@@ -1,0 +1,15 @@
+{
+  "prefix": "08e8b4d6026d42629bb396cd56b4a2869d9943ad045897540957916c8dd17c66",
+  "program": {
+    "alert_budget/PLAN.md": "30efc8223d7a37655fde81772cf49af8ec953649880fc9c74ccde2a7be3213fd",
+    "alert_budget/study.py": "a547288c47705c5f501b2ffdd2d687ad6cfab03c0857865918556207921f5334",
+    "alert_budget/thresholds.py": "654f65500f22fe490268bd67790367fcffdb45456463208c1b462166778133f2",
+    "duration_filter/study.py": "a1fb075baad3a1f7a97f6b3d762e7d35490cf79435fc1a1fad239122b48a87d3",
+    "metrics.py": "0da38fb5d6f599f0f50e8f7a9fffcc4b70de59edac037318dc4c528fbf2bf4f4",
+    "native/results.py": "1e64ea43b42f0b3c8d22a445f17d3aa58ed1b8b36c1a2b8a9a8af7ad492434ab",
+    "outcomes.py": "48b8d5fa8db4d4ff55adabc4db7dedda67073085a40157665ae15a5543bf4d75",
+    "reports/decision-policy.json": "7c27edff84e53957ec76b01de645223fadad32ee27e7f020040c341bc1eff166",
+    "uncertainty.py": "e4abc4b1f7f96b719e38a3694777c333f85aa06dfcf9910f973e1eafff013af9"
+  },
+  "scores": "079d3859434ba6f98fef74b74b4c1ad8dbef866fae4bfb49cbf12afd7efe9616"
+}
