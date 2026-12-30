@@ -116,3 +116,45 @@ def test_substitute_changes_only_text_and_cannot_mutate_source():
         np.testing.assert_array_equal(source, before)
     with pytest.raises(IndexError):
         x[0]
+
+
+def test_j1_roles_and_retraining_budget(tmp_path):
+    from experiments.anormal_1101.message_content import study, training
+
+    keys = set(training.roster())
+    assert len(keys) == 50
+    assert len(set(training.active())) == 40
+    assert len(set(study.parents(tmp_path))) == 40
+    files = [
+        p for key in training.active() for p in study.training_files(tmp_path, key)
+    ]
+    assert len(set(files)) == 116
+    for label in text.TYPES:
+        subset = [k for k in keys if k[0] == label]
+        assert len(subset) == 10
+        assert [k[2] for k in subset if k[1] == "weekday"] == [0]
+        assert all(k[0] != "sentence" for k in training.active())
+    with pytest.raises(ValueError, match="Unknown"):
+        training.folder(tmp_path, ("blank", "weekday", 37))
+    with pytest.raises(ValueError, match="Reuse"):
+        training.prepare(tmp_path, tmp_path, ("sentence", "single", 37), "prefix")
+
+
+def test_blank_view_also_obscures_next_step_teacher_and_training_profiles():
+    from types import SimpleNamespace
+
+    from experiments.anormal_1101.windows import WindowBank
+
+    base = np.ones((2, 36, 98), dtype=np.float32)
+    bank = object.__new__(WindowBank)
+    bank.windows = SimpleNamespace(micro_hours=1, residual=False, text=True)
+    bank.base = 0
+    bank.source = {"hour": base, "day": base}
+    bank.micro = np.ones((2, 36, 12, 98), dtype=np.float32)
+    inputs.apply(bank, "blank", None)
+    future, mask = bank.supervise(np.array([4, 100_006]))
+    assert not np.any(future[:, -32:]) and np.all(future[:, :-32])
+    assert np.all(mask)
+    for k in ("hour", "day"):
+        assert not np.any(bank.source[k][0, np.arange(8)][:, -32:])
+    assert np.all(base)
