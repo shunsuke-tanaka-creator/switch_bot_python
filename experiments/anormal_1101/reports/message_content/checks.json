@@ -1,0 +1,47 @@
+{
+  "cases": 1050,
+  "center": [
+    {
+      "contrast": "independent",
+      "estimate": -0.004561289597607562,
+      "hi": 0.011529841966682561,
+      "lo": -0.019607785486757484,
+      "scope": "macro",
+      "seed_sd": 0.0133133349411564,
+      "seeds": 3,
+      "setting": "clock-sentence"
+    },
+    {
+      "contrast": "independent-shared",
+      "estimate": 0.0012657738808937722,
+      "hi": 0.019282918553504266,
+      "lo": -0.015106899355101226,
+      "scope": "macro",
+      "seed_sd": 0.010578845890825432,
+      "seeds": 3,
+      "setting": "clock-sentence"
+    }
+  ],
+  "estimates": "d27b72db2d5770ebf39e1e79860824b7b799fc72765562e46c1b5f74a280b70c",
+  "files": {
+    "by_text.csv": "f50b6091051406e77b7db582c5c638cd2653fc44ebc8cc0f514e4f0c8dee7b20",
+    "intervals.csv": "f358b8d8a5fb4230a8cc6e0004f7a3de23cf23332d6c6544afb67e12ecded576",
+    "long_events.csv": "fc3c6af0dd1cede76166db730d3b8f64808a9547d0371ede6f835e0050811226",
+    "seeds.csv": "83b263ad533fd8712440629dcea2747d6fbd7cdf88b3e2bbc2527316d24ef267"
+  },
+  "groups": {
+    "absent": 36728,
+    "mixed": 0,
+    "new": 7766,
+    "other": 3399,
+    "own": 5099
+  },
+  "hours": 52992,
+  "intervals": 260,
+  "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+  "long_events": 21,
+  "reused": 10,
+  "rows": 50,
+  "slices": 1000,
+  "underway": 2
+}
