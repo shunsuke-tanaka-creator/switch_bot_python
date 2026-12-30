@@ -1,0 +1,791 @@
+{
+  "arrays": 230,
+  "bytes": 175509504,
+  "checked": [
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "2c3386d07b7066c50e3ec1ec90d202df149148bd7922f32362e0ab64aa2b6e9a",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "8ad94d9858446d2d73a0025a103fcf3809540de487813c2489222d9bba50d111",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "5a1f84559cc38929882c50694411b70df4c3b150e26113d8f1d783a77a5fcd45",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "757afe58c1ec91e308d216dc008338bb02c2f2932ac5cc7a76c1dae74b1938a0",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "08ee5c36a41967329ff31e25c028458eea5c1d2f9c1e994e26c12b8b5b862962",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "58d40fc82a5bc27bde655442e5c96575cab88daa65897b84c3f23d6ca8af2d4a",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "fae148deab441926fb98a3bbb7b2a184fa41e8c84763681dff6792a6e55c0f46",
+      "hours": 52992,
+      "trial": [
+        "base",
+        "weekday",
+        0
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "a3dd2a737b6ecb6f87bfb4a13740091488cea4f9db5b0d04deeb06d6666e0f53",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "9efc2ca5b49242d0a6791a5125e21beca19b044a4ecc202dcc54b7427be2276c",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "445ef5ecb79d2479ca4d999f079a0b4081cf2957a3c5de03d1d98cb99f7e1e78",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "6c9e46d18399486793b739162b53f5a8fb7d8dac6e886f5443882f660ccaeb3e",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0eb66fa00e4beddd9114c1af3c82370dbca9ad80ae09efcad2c69813b083b791",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0ce469953022a9458eca2a6cb8aed46a83f29078b82ac49da0d72feaf5be7fd0",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "08ee5c36a41967329ff31e25c028458eea5c1d2f9c1e994e26c12b8b5b862962",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "08ee5c36a41967329ff31e25c028458eea5c1d2f9c1e994e26c12b8b5b862962",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "5a1f84559cc38929882c50694411b70df4c3b150e26113d8f1d783a77a5fcd45",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "5a1f84559cc38929882c50694411b70df4c3b150e26113d8f1d783a77a5fcd45",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "5a1f84559cc38929882c50694411b70df4c3b150e26113d8f1d783a77a5fcd45",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "5a1f84559cc38929882c50694411b70df4c3b150e26113d8f1d783a77a5fcd45",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "c4fab5ab805dfb22c17c2a6e45adb47d1083382d5d39e62d893e55939bcfbc87",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "312ddf9a9cfdf9a05140320ba5c65a856fb8c777c092bca6625e46f795972bd6",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "4565a36065ac278980db1f8275ee7bd3c669f70855cfc6f65f41a2c244d1de8c",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "1b63656794207ab3b727635799610083d6bae9ed76953abfd54d57d7f0f81a43",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "a7a239ba596ebb734eaaebb80aae86a74aaca027969b823eada2b8c76176af4f",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "d14e0331454c1a56fa02ed22a8764dc57f8b8ba5753c33f71fcdd41ac2d0549d",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "eca54c748f8bc443c03b052a70631dc1c00899ec43c96f7abfb561e9137e1574",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "181312569080e9358a8bd3f2142a7de5202ad84429fd9d442bec716453d883b9",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "58d40fc82a5bc27bde655442e5c96575cab88daa65897b84c3f23d6ca8af2d4a",
+      "hours": 52992,
+      "trial": [
+        "repeat",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "58d40fc82a5bc27bde655442e5c96575cab88daa65897b84c3f23d6ca8af2d4a",
+      "hours": 52992,
+      "trial": [
+        "local",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "58d40fc82a5bc27bde655442e5c96575cab88daa65897b84c3f23d6ca8af2d4a",
+      "hours": 52992,
+      "trial": [
+        "unmatched",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast_sha256": "e1c506c1cfa8c577286665f983355d8392ee542414af213f6e3b0e5f0c7bb472",
+      "hours": 52992,
+      "trial": [
+        "matched",
+        "independent",
+        127
+      ]
+    }
+  ],
+  "exact": true,
+  "forecasts": 46,
+  "plan": "607a22295cdf859403342ed1cd5d3bcb8e105e06ad24664f9bd23e12c39b1e76"
+}

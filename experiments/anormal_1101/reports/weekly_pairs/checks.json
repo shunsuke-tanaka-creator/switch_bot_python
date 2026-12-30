@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "contrast": "independent",
+      "estimate": -0.001861065828061016,
+      "hi": 8.889063871724626e-05,
+      "lo": -0.006958870061237793,
+      "scope": "macro",
+      "seed_sd": 0.0032234605704319244,
+      "seeds": 3,
+      "setting": "matched-unmatched"
+    },
+    {
+      "contrast": "independent-shared",
+      "estimate": -0.004026861496633943,
+      "hi": 0.0,
+      "lo": -0.011990194141190706,
+      "scope": "macro",
+      "seed_sd": 0.004931574282942915,
+      "seeds": 3,
+      "setting": "matched-unmatched"
+    }
+  ],
+  "distinct_fits": 46,
+  "files": {
+    "intervals.csv": "c7eb359f0fc81e623a030280c12f83f83234557e7b4d96a75715d91a4c09e944",
+    "pairing.csv": "7e127d79c6a5029aee3e8f33697bc61a8cb8ecbe020924ab96f335adcdf7c3d3",
+    "seeds.csv": "5ccc3c6bdd062c4ae8caf15d6b4be5258b00229cfc1fb4cf8ae67b0f9836b394"
+  },
+  "hours": 52992,
+  "intervals": 260,
+  "protocol": "607a22295cdf859403342ed1cd5d3bcb8e105e06ad24664f9bd23e12c39b1e76",
+  "rows": 50,
+  "schedules_matching": 36,
+  "underway": 2
+}
