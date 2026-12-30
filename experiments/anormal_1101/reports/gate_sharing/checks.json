@@ -1,0 +1,43 @@
+{
+  "cases": 1092,
+  "center": {
+    "best": "",
+    "estimate": 4.5155656919204645e-05,
+    "hi": 0.013741848379518105,
+    "joint_hi": 0.026043069121222676,
+    "joint_lo": -0.025952757807384267,
+    "kind": "same_size",
+    "label": "f-g",
+    "lo": -0.012510696480006639,
+    "scope": "macro",
+    "seed_sd": 0.00893060963640041
+  },
+  "estimates": "7311f90ae1ac93724d4c9e5c59d6bca5e845e5241f6d43a723e313790edcc4da",
+  "files": {
+    "intervals.csv": "0c5a298ed76370be466a13f803a60e5ccdd805a5925ec4b715511e7c736ae89f",
+    "long_events.csv": "16bd004afad1b0008de4e62dabc28f9430cd246cec7175830bdfb90d63df0973",
+    "people.csv": "2390cfb1a39637e7d2a7d6717f583a2d465fe52c3152ea9159fe9a4e153aa4cd",
+    "seeds.csv": "7a6b9eb3ec57e62481c20b5b090dab0117e46679f8244d61d1692056e4b51c96"
+  },
+  "gap": {
+    "best": "none",
+    "estimate": 0.0008315930923525894,
+    "hi": 0.012741218611757869,
+    "joint_hi": null,
+    "joint_lo": null,
+    "kind": "control",
+    "label": "ifgo-best",
+    "lo": -0.013377226674455173,
+    "scope": "macro",
+    "seed_sd": 0.0010461016006032382
+  },
+  "hours": 52992,
+  "intervals": 236,
+  "joint_half_width": 0.02599791346430347,
+  "lock": "919c5cbe2c91eab6cfeaed5350c9920d1bc59888bd1075c91c488d4f678a037d",
+  "long_events": 21,
+  "people": 624,
+  "rows": 52,
+  "same_size_pairs": 27,
+  "underway": 2
+}

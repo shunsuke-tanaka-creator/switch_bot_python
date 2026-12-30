@@ -38,6 +38,13 @@ SHAPE = {
     "relative": "窓の終端が基準",
     "clock": "午前0時が基準",
 }
+FORECAST = {
+    "base": "追加前",
+    "direct": "直近の観測",
+    "inclusive": "全期間で予測",
+    "paired": "予測と観測を並べる",
+    "error": "予測との差",
+}
 MESSAGES = {
     "sentence": "文の意味",
     "blank": "本文を除く",
@@ -392,6 +399,7 @@ def main():
         "identity_text",
         "gate_sharing",
         "message_content",
+        "forecast_error",
     )
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
@@ -405,6 +413,14 @@ def main():
         confirmation(args.reports, args.destination, identity=True)
     if "gate_sharing" in args.only:
         gate_sharing(args.reports, args.destination)
+    if "forecast_error" in args.only:
+        recurrent(
+            args.reports,
+            args.destination,
+            "forecast_error",
+            FORECAST,
+            "下の2段は予測器の補助学習を平常時に限った。上から3段目は逸脱時も含めて学習し、予測との差を使った。",
+        )
     if "message_content" in args.only:
         recurrent(
             args.reports,
