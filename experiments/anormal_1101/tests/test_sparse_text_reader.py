@@ -189,3 +189,37 @@ def test_small_staged_training_resume_and_reject_different_draws(staged, tmp_pat
                     study.matched(
                         tmp_path, key, {**result, "initial": "different"}, proofs
                     )
+
+
+@pytest.mark.parametrize("length,expected", [(27, ""), (28, "0.5")])
+def test_sparse_language_statistics_preserve_empty_denom(
+    staged, tmp_path, monkeypatch, length, expected
+):
+    import csv
+    from collections import Counter
+
+    audit = importlib.import_module(f"{PACKAGE}.audit")
+    output = tmp_path / "checks" / "prefix"
+    word = "あ" * length
+    monkeypatch.setattr(
+        audit, "observations", lambda *_: ([], [{"episodes": 1}], Counter({word: 2}))
+    )
+    monkeypatch.setattr(audit, "sample_for_review", lambda *_: None)
+    columns = dict.fromkeys([clock + "_fraction" for clock in audit.CLOCK], 0.1)
+    monkeypatch.setattr(
+        audit,
+        "bucket_statistics",
+        lambda _: [
+            {"group": g, **columns}
+            for g in ("person", "pattern", "month")
+            for _ in range(2)
+        ],
+    )
+    audit.audit(tmp_path)
+    with (output / "text_stats.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 36
+    assert {r["unique_over_27"] for r in rows} == {expected}
+    assert read_json(output / "balance.json")["long_message_distinct"] in (
+        (None,) if not expected else (1 / 72,)
+    )

@@ -100,6 +100,20 @@ def staging_changes(out):
         '    "cohort/dialogues.csv",\n    "cohort/intensity.py",\n    "cohort/families.json",\n',
     )
 
+    # A person with four short notes per month need not have any long text.
+    # Retain the 28-character cutoff and report an undefined ratio as missing.
+    audit = out / "audit.py"
+    change(
+        audit,
+        "unique_over_27=len(extra) / sum(v for _, v in extra),",
+        "unique_over_27=len(extra) / sum(v for _, v in extra) if extra else None,",
+    )
+    change(
+        audit,
+        "long_message_distinct=_unique_ratio(long_strings),",
+        "long_message_distinct=_unique_ratio(long_strings) if long_strings else None,",
+    )
+
     data = case / "data.py"
     change(data, 'VERSION != "1201-n1"', 'VERSION != "1301-u1"')
     change(
