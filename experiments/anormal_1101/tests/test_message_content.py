@@ -158,3 +158,47 @@ def test_blank_view_also_obscures_next_step_teacher_and_training_profiles():
     for k in ("hour", "day"):
         assert not np.any(bank.source[k][0, np.arange(8)][:, -32:])
     assert np.all(base)
+
+
+def test_partitions_include_empty_groups_and_never_turn_no_recall_into_zero():
+    from experiments.anormal_1101.message_content.results import partitions
+
+    labels = np.array([[0, 1, 2, 3], [0, 0, 0, 3]])
+    truth = np.zeros((2, 4, 3), bool)
+    flag = truth.copy()
+    truth[:, 3, 0] = True
+    flag[0, 3, 0] = True
+    flag[1, 0, 1] = True
+    rows = partitions(truth, flag, labels)
+    new = next(r for r in rows if r["level"] == "new" and r["horizon"] == "any")
+    assert new["tp"] == new["fn"] == 1
+    assert new["recall"] == 0.5 and new["precision"] == 1
+    for row in rows:
+        if row["level"] == "mixed":
+            assert row["n"] == 0 and row["f1"] is None
+        if row["level"] == "absent":
+            assert row["recall"] is None
+    with pytest.raises(ValueError, match="Incorrect"):
+        partitions(truth, flag, labels + 3)
+
+
+def test_paired_effect_budget_and_deterministic_control():
+    from experiments.anormal_1101.message_content import results, training
+
+    rng = np.random.default_rng(520)
+    observed = {key: rng.integers(0, 20, (12, 2, 3, 4)) for key in training.roster()}
+    estimates = results.comparisons(observed)
+    assert len(estimates) == 260
+    center = next(
+        r
+        for r in estimates
+        if r["scope"] == "macro"
+        and r["contrast"] == "independent"
+        and r["setting"] == "clock-sentence"
+    )
+    point = {
+        r["setting"]: r["estimate"]
+        for r in estimates
+        if r["scope"] == "macro" and r["contrast"] == "independent"
+    }
+    assert center["estimate"] == pytest.approx(point["clock"] - point["sentence"])
