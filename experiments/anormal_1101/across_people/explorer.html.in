@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>36人の生活と4方式の判定　2034年</title>
+<style>
+:root{color-scheme:light;--ink:#142f40;--soft:#506572;--line:#ccd9dd;--accent:#075e62;--bg:#fff;--base:#ecf1f3;--hint:#edf7f5;--tp:#09796f;--fp:#bf4d14;--fn:#505eb0;--y:#2a4254}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans CJK JP","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:23px clamp(12px,3vw,36px) 52px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3vw,31px);line-height:1.45;padding:3px 0 13px}
+h2{font-size:18px;line-height:1.45}
+header,.flex,.head,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px}
+header,.head{justify-content:space-between}
+.kicker{font-size:13px;letter-spacing:.07em;color:var(--accent);font-weight:650}
+.small,small,label{font-size:13px;color:var(--soft)}
+select,input,button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border-radius:5px;border:1px solid var(--line);min-height:36px;max-width:100%;padding:3px 9px}
+button,summary,select{cursor:pointer}
+button:hover:enabled,select:hover{background:var(--hint);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.settings{padding:11px 0 13px;border-top:2px solid var(--ink);display:grid;grid-template-columns:1.05fr 1fr 1.2fr 1.1fr 1fr .7fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;min-width:0}
+label select{width:100%;min-width:0}
+#bio{border-left:3px solid var(--accent);padding:7px 12px;background:var(--hint);font-size:14px}
+section{margin-top:21px}
+.head{margin-bottom:7px}
+.legend{font-size:13px}
+.legend i{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:5px;border-radius:2px}
+.tp{background:var(--tp)}.fp{background:var(--fp)}.fn{background:var(--fn)}.y{background:var(--y)}.tn{background:var(--base)}
+#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:10px 0 5px}
+#months button{min-height:50px;padding:4px 1px;font-size:13px;text-align:left}
+#months button[aria-pressed=true]{border:2px solid var(--ink);background:var(--hint);color:var(--ink)}
+#months button span{display:block;padding:0 5px}
+#months button b{display:flex;height:6px;background:var(--base);margin:5px 3px 1px}
+#months button i{height:100%;display:block}
+#months strong{font-size:11px;font-weight:500;display:block;padding:0 5px;color:var(--soft)}
+.matrix{display:grid;grid-template-columns:77px repeat(var(--columns),minmax(0,1fr));gap:2px;margin:6px 0}
+.row{font-weight:550;display:flex;align-items:center;font-size:13px;grid-column:1}
+.col{display:grid;grid-row:1/span 6;grid-template-rows:20px repeat(5,25px);gap:2px;padding:0;border:0;min-width:0;border-radius:0;background:transparent}
+#hours .col{grid-template-rows:20px repeat(5,21px)}
+.col[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:0;z-index:1}
+.col:focus-visible,.col:hover:enabled{outline:2px solid var(--accent);z-index:2}
+.col .num{font-size:12px;color:var(--soft)}
+.slot{background:var(--base);display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:2px}
+.slot i{display:block;width:100%}
+#readout{background:var(--hint);padding:9px 13px;margin:11px 0;justify-content:space-between;font-size:14px}
+.controls{gap:6px}
+.compare{margin-top:17px;border:1px solid var(--line);border-radius:8px;padding:13px 16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:4px 0 8px}
+.metrics div{border-left:2px solid var(--line);padding-left:10px}
+.metrics div:first-child{border-color:var(--accent)}
+.metrics span{font-size:13px;color:var(--soft);display:block}
+.metrics b{font-size:22px;line-height:1.4}
+.metrics i{font-style:normal;font-size:13px;margin-left:4px}
+table{border-collapse:collapse;width:100%;margin:8px 0;line-height:1.5;font-size:14px}
+td,th{padding:7px;border-bottom:1px solid var(--line);font-weight:450;text-align:right}
+th{font-weight:600}tr>*:first-child{text-align:left}
+tbody tr:nth-child(3){background:var(--hint)}td:last-child{border-left:1px solid var(--line)}
+thead th{font-size:12px;color:var(--soft)}
+#scores small{display:inline-block;margin-left:10px;overflow-wrap:anywhere}
+details{margin-top:16px}summary{color:var(--accent)}details p{max-width:80ch;margin-top:7px}
+#check{overflow-wrap:anywhere}.nowrap{white-space:nowrap}
+@media(max-width:820px){
+ .settings{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #months{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #months button{text-align:center}
+ .matrix{grid-template-columns:57px repeat(var(--columns),minmax(0,1fr));gap:1px}
+ th,td{padding:7px 3px;font-size:13px}
+ #scores small{display:none}
+ .col .minor{visibility:hidden}
+ .controls{flex-wrap:wrap}
+ .metrics b{font-size:19px}
+}
+@media(max-width:540px){
+ main{padding-top:14px}
+ .kicker{font-size:11px;letter-spacing:.02em}
+ .settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+ input,select,button{font-size:16px;min-height:42px;padding:4px 6px}
+ .row{font-size:12px}
+ .matrix{grid-template-columns:45px repeat(var(--columns),minmax(0,1fr))}
+ .col .even{visibility:hidden}.col .num{font-size:11px}
+ .legend{gap:5px 9px;font-size:12px}
+ #months button{font-size:12px}
+ .controls{display:grid;grid-template-columns:auto 1fr auto;width:100%}
+ .controls input,.controls select{width:100%;min-width:0}
+ .controls button{font-size:14px}
+ #readout{gap:6px 12px;justify-content:flex-start}
+ #readout b{width:100%}
+ #readout span{min-width:41%}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .compare{padding:10px 11px}
+ .metrics b{font-size:21px}
+ th,td,thead th{padding:7px 2px;font-size:11px}
+ #download{width:100%}
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#10212c;--ink:#e4f0f3;--soft:#b6c7ce;--line:#445b69;--base:#253946;--hint:#173b41;--accent:#7cd9cf;--tp:#48c7b1;--fp:#ffa268;--fn:#a1afff;--y:#d7ebf3}
+}
+@media print{button,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid}#download,.controls,details{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">2034年　合成生活ログ　／　36人・2経路</div><span class="small" id="routeInfo"></span></header>
+<h1>本人の普段との違いを、<wbr>いつ検出したか</h1>
+<div class="settings">
+ <label>人物群<select id="cohort"><option value="1101-v1">初回 1101</option><option value="1201-n1">追試 1201</option><option value="1301-u1">週1通 1301</option></select></label>
+ <label>架空ID<select id="person"></select></label>
+ <label>比較する設定<select id="design"><option value="chosen">方式別選択</option><option value="r39">共通条件</option></select></label>
+ <label>生活シナリオ<select id="route"><option value="test">第1経路</option><option value="replication">第2経路</option></select></label>
+ <label>時間尺度<select id="scale"><option value="short">短期</option><option value="medium">中期</option><option value="long">長期</option><option value="any">いずれか</option></select></label>
+ <label>シード<select id="seed"></select></label>
+</div>
+<p id="bio"></p>
+<noscript>この比較にはJavaScriptが必要です。外部通信は行いません。</noscript>
+<section aria-labelledby="year">
+ <div class="head"><h2 id="year">独立型の月別集計</h2><span class="small" id="monthScale"></span></div>
+ <div id="months" role="group" aria-label="月を選ぶ"></div>
+ <div class="legend"><span><i class="y"></i>正解の逸脱</span><span><i class="tp"></i>検出</span><span><i class="fp"></i>誤検出</span><span><i class="fn"></i>見逃し</span><span><i class="tn"></i>平常・発報なし</span></div>
+</section>
+<section aria-labelledby="month">
+ <div class="head">
+  <h2 id="month"></h2>
+  <div class="flex controls">
+   <button id="prev" type="button">前日</button>
+   <input id="day" aria-label="日付" type="date" min="2034-01-01" max="2034-12-31">
+   <button id="next" type="button">翌日</button>
+  </div>
+ </div>
+ <div id="days" class="matrix" role="group" aria-label="日を選ぶ"></div>
+ <p class="small">日ごとに24時間分を下から積み上げました。日を選ぶと、1時間ずつの判定を確認できます。</p>
+</section>
+<section aria-labelledby="date">
+ <div class="head">
+  <h2 id="date"></h2>
+  <div class="flex controls">
+   <button id="earlier" type="button">1時間前</button>
+   <select id="hour" aria-label="時刻"></select>
+   <button id="later" type="button">1時間後</button>
+  </div>
+ </div>
+ <div id="hours" class="matrix" role="group" aria-label="時刻を選ぶ"></div>
+ <div id="readout" class="flex" role="status" aria-live="polite"></div>
+</section>
+<section aria-labelledby="pair" class="compare">
+ <div class="head"><h2 id="pair">どの判定がF1の差を生んだか</h2>
+  <label>独立型と比べる対照<select id="control"><option value="1">共有型</option><option value="0">単一LSTM</option><option value="3">曜日・時刻統計</option></select></label>
+ </div>
+ <div id="summary" class="metrics"></div>
+ <div class="head">
+  <span class="small" id="matches"></span>
+  <div class="flex controls">
+   <button type="button" id="back">前の該当時刻</button>
+   <select id="filter" aria-label="移動先を選ぶ">
+    <option value="start">逸脱の始まり</option>
+    <option value="different">判定が異なるとき</option>
+    <option value="ind_tp">独立だけ検出</option>
+    <option value="ctl_tp">対照だけ検出</option>
+    <option value="ind_fp">独立だけ誤検出</option>
+    <option value="ctl_fp">対照だけ誤検出</option>
+    <option value="both_miss">両方が見逃し</option>
+   </select>
+   <button type="button" id="forward">次の該当時刻</button>
+  </div>
+ </div>
+ <p class="small" id="explain"></p>
+</section>
+<section aria-labelledby="total">
+ <div class="head"><h2 id="total">年間の成績</h2><button type="button" id="download">毎時の判定をCSVに保存</button></div>
+ <p class="small" id="scope"></p>
+ <table id="annual">
+  <thead><tr><th>方式</th><th>検出<br>時間</th><th>誤検出<br>時間</th><th>見逃し<br>時間</th><th>偽陽性率</th><th>F1</th><th>群全体の<br>Macro-F1</th></tr></thead>
+  <tbody id="scores"></tbody>
+ </table>
+ <p class="small" id="reference"></p>
+ <details><summary>集計と比較の読み方</summary>
+ <p>各列は日本時間の区間の始まりです。その1時間が終わった時点の推定を示します。正解は生活を生成する前に決めた逸脱の区間です。複数の尺度が重なることがあります。「いずれか」では3つのうち一つでも該当すれば陽性とします。主指標では3尺度の陽性F1を別々に計算して平均します。</p>
+ <p>F1は検出時間の2倍を、正解の陽性時間と発報時間の和で割った値です。分母が0のときは0とします。偽陽性率は平常時間のうち誤検出した時間の割合です。独立型と対照のF1の差を、検出数だけを入れ替えた効果と誤検出数だけを入れ替えた効果に分けます。先にどちらを入れ替えるかで値が変わるため、2通りの順で計算して平均します。</p>
+ <p>共通条件では初回のr39にそろえて3シードを使います。初回の第2経路にはこの目的で別途推論した対照7試行を含みます。方式別選択では開発成績から決めた設定を7シードで評価します。統計方式は常に1回分です。同じ群の12人が別の2034年を過ごす2つの経路であり、2倍の人数とは数えません。</p>
+ <p>選択した人物と1シードの判定は、方式間の違いが生じた時刻を確認するための資料です。個別の成功例から全員への優位性は判断できません。全て架空のログで、実在の人の生活や健康を表しません。</p>
+ <p id="check" class="small"></p>
+ </details>
+</section>
+</main>
+<script type="application/json" id="records">@@RECORDS@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const DATA=JSON.parse($("records").textContent);
+const N=8760;
+const labels=["正解","単一","共有","独立","統計"];
+const states=["平常","誤検出","見逃し","検出"];
+const COLORS=["tn","fp","fn","tp"];
+const time0=Date.UTC(2034,0,1);
+const dayCode=d=>new Date(time0+d*86400000).toISOString().slice(0,10);
+const pad=n=>String(n).padStart(2,"0");
+const num=n=>n.toLocaleString("ja-JP");
+const signed=d=>(Math.abs(d)<.00005?"":d>0?"+":"−")+(Math.abs(d)*100).toFixed(2);
+const hour=h=>pad(h)+"時";
+const textOption=(e,caption,value)=>e.add(new Option(caption,value));
+const monthStart=Array.from({length:13},(_,m)=>(Date.UTC(2034,m,1)-time0)/86400000);
+const monthOf=d=>monthStart.findIndex(x=>x>d)-1;
+const chosen=id=>$(id).selectedOptions[0].text;
+const val=id=>$(id).value;
+const stream=id=>$(id).selectedIndex;
+const f1=(p,tp,fp)=>2*tp/Math.max(1,p+tp+fp);
+let time=0,records,info,person,series,truth,counts,filtered=[];
+function decode(code,person,k){
+ const bytes=atob(code),result=new Uint8Array(N);
+ if(bytes.length!==12*3*N/8)throw new Error("Unexpected hour count");
+ for(const h of k===3?[0,1,2]:[k]){
+  const first=(person*3+h)*N/8;
+  for(let j=0;j<N;j++)result[j]|=(bytes.charCodeAt(first+(j>>3))>>(j&7))&1;
+ }
+ return result;
+}
+function stats(values,start,end){
+ const a=[0,0,0,0];
+ for(let j=start;j<end;j++)a[truth[j]*2+values[j]]++;
+ return a;
+}
+function monthly(){
+ const target=$("months");
+ target.replaceChildren();
+ const months=monthStart.slice(0,12).map((day,i)=>stats(series[2],day*24,monthStart[i+1]*24));
+ const peak=Math.max(1,...months.map(r=>r[1]+r[2]+r[3]));
+ $("monthScale").textContent="数字は検出時間。棒の全幅は"+peak+"時間";
+ months.forEach((r,m)=>{
+  const b=document.createElement("button"),label=document.createElement("span"), count=document.createElement("strong");
+  const desc=(m+1)+"月　検出"+r[3]+"、誤検出"+r[1]+"、見逃し"+r[2]+"時間";
+  b.type="button";b.title=desc;b.setAttribute("aria-label",desc);
+  label.textContent=(m+1)+"月";count.textContent=r[3]+"h";
+  const bar=document.createElement("b");
+  for(const i of [3,1,2]){
+   const block=document.createElement("i");
+   block.className=COLORS[i];block.style.width=100*r[i]/peak+"%";
+   bar.append(block);
+  }
+  b.append(label,bar,count);
+  b.onclick=()=>move(24*monthStart[m]+time%24);
+  target.append(b);
+ });
+}
+function grid(node,from,length,step){
+ node.replaceChildren();
+ node.style.setProperty("--columns",length);
+ [step===24?"日":"時",...labels].forEach((name,i)=>{
+  const label=document.createElement("span");
+  label.textContent=name;label.className="row";label.style.gridRow=i+1;node.append(label);
+ });
+ for(let j=0;j<length;j++){
+  const start=from+j*step,b=document.createElement("button"),num=document.createElement("span");
+  b.type="button";b.className="col";b.style.gridColumn=j+2;
+  const day=dayCode(Math.floor(start/24)).slice(5).replace("-","/");
+  const title=[day+(step===1?" "+hour(j):"")];
+  b.dataset.start=start;
+  num.className="num "+(j%4===0?"major":j%2===0?"even":"minor");
+  num.textContent=j+(step===24?1:0);b.append(num);
+  for(let i=0;i<=4;i++){
+   const cell=document.createElement("span");cell.className="slot";
+   const fill=(n,kind)=>{
+    if(!n)return;
+    const bar=document.createElement("i");
+    bar.className=kind;bar.style.height=100*n/step+"%";cell.append(bar);
+   };
+   if(i===0){
+    const n=truth.slice(start,start+step).reduce((a,v)=>a+v,0);
+    title.push("逸脱"+n+"時間");fill(n,"y");
+   }else{
+    const pred=series[i-1],row=stats(pred,start,start+step);
+    title.push(labels[i]+" "+(step===1?states[2*truth[start]+pred[start]]:"検出"+row[3]+" 誤検出"+row[1]+" 見逃し"+row[2]));
+    for(const ix of [3,1,2])fill(row[ix],COLORS[ix]);
+   }
+   b.append(cell);
+  }
+  b.title=title.join("、");b.setAttribute("aria-label",b.title);
+  b.onclick=()=>move(start+(step===1?0:time%24));
+  node.append(b);
+ }
+}
+function mark(id,active){
+ $(id).querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===active?"true":"false"));
+}
+function updateMatches(){
+ const pos=filtered.indexOf(time);
+ $("matches").textContent=filtered.length===0?"該当なし":(pos<0?"年間 "+num(filtered.length)+" 件":num(pos+1)+" / "+num(filtered.length)+" 件")+"　年内を循環";
+ $("back").disabled=$("forward").disabled=filtered.length===0;
+}
+function move(next,force=false){
+ if(!Number.isInteger(next))return;
+ const old=Math.floor(time/24);
+ time=Math.min(N-1,Math.max(next,0));
+ const day=Math.floor(time/24),m=monthOf(day),h=time%24;
+ const code=dayCode(day);
+ $("day").value=code;$("hour").selectedIndex=h;
+ $("prev").disabled=day===0;$("next").disabled=day===364;
+ $("earlier").disabled=time===0;$("later").disabled=time===N-1;
+ if(force||monthOf(old)!==m){
+  $("month").textContent=(m+1)+"月の判定";
+  grid($("days"),monthStart[m]*24,monthStart[m+1]-monthStart[m],24);
+ }
+ if(force||old!==day){
+  $("date").textContent=(m+1)+"月"+Number(code.slice(8))+"日（"+"日月火水木金土"[new Date(code+"T00:00:00Z").getUTCDay()]+"）";
+  grid($("hours"),day*24,24,1);
+ }
+ mark("months",m);mark("days",day-monthStart[m]);mark("hours",h);
+ const box=$("readout"),title=document.createElement("b");
+ title.textContent=hour(h)+"〜"+hour(h+1)+"　"+(truth[time]?"逸脱あり":"平常");
+ box.replaceChildren(title);
+ series.forEach((a,i)=>{
+  const cell=document.createElement("span");
+  cell.textContent=labels[i+1]+"　"+states[2*truth[time]+a[time]];
+  box.append(cell);
+ });
+ updateMatches();
+}
+function filter(){
+ const i=series[2],c=series[Number(val("control"))],type=val("filter");
+ filtered=[];
+ for(let t=0;t<N;t++){
+  const y=truth[t];
+  if(type==="different"?i[t]!==c[t]:
+     type==="start"?y&&!truth[t-1]:
+     type==="ind_tp"?y&&i[t]&&!c[t]:
+     type==="ctl_tp"?y&&!i[t]&&c[t]:
+     type==="ind_fp"?!y&&i[t]&&!c[t]:
+     type==="ctl_fp"?!y&&!i[t]&&c[t]:y&&!i[t]&&!c[t])filtered.push(t);
+ }
+ updateMatches();
+}
+function jump(direction){
+ if(!filtered.length)return;
+ const at=direction>0?(filtered.find(x=>x>time)??filtered[0]):(filtered.findLast(x=>x<time)??filtered.at(-1));
+ move(at);
+}
+function pair(){
+ const i=Number(val("control")),[,b1,n1,t1]=counts[2],[,b0,,t0]=counts[i],p=t1+n1;
+ const delta=f1(p,t1,b1)-f1(p,t0,b0),cross=f1(p,t1,b0)-f1(p,t0,b1);
+ const rows=[
+  ["対"+labels[i+1]+"のF1差",signed(delta),"ポイント"],
+  ["検出数の寄与",signed((delta+cross)/2),"ポイント"],
+  ["誤検出数の寄与",signed((delta-cross)/2),"ポイント"],
+  ["判定が異なる時間",num(series[2].reduce((s,v,j)=>s+(v!==series[i][j]),0)),"時間"]
+ ];
+ const target=$("summary");target.replaceChildren();
+ rows.forEach(([name,value,unit])=>{
+  const cell=document.createElement("div"),caption=document.createElement("span"),x=document.createElement("b"),u=document.createElement("i");
+  caption.textContent=name;x.textContent=value;u.textContent=unit;cell.append(caption,x,u);target.append(cell);
+ });
+ $("explain").textContent="ID "+person.id+"の"+chosen("scale")+"・シード"+val("seed")+"、年間8,760時間。独立型から"+chosen("control")+"を引きました。検出が増えた場合や誤検出が減った場合は、その寄与がプラスになります。";
+ filter();
+}
+function annual(){
+ const positive=truth.reduce((a,v)=>a+v,0);
+ const table=$("scores");table.replaceChildren();
+ $("scope").textContent="ID "+person.id+"　"+chosen("scale")+"　シード "+val("seed")+"　／　逸脱 "+num(positive)+" 時間、平常 "+num(N-positive)+" 時間";
+ counts.forEach(([tn,fp,fn,tp],i)=>{
+  const row=table.insertRow(),name=document.createElement("th"),v=document.createElement("small");
+  name.scope="row";name.textContent=labels[i+1];v.textContent=info[i].version;
+  name.append(v);row.append(name);
+  for(const x of [num(tp),num(fp),num(fn),tn+fp?(fp*100/(tn+fp)).toFixed(1)+"%":"—",f1(positive,tp,fp).toFixed(4),info[i].metrics[0].toFixed(4)])row.insertCell().textContent=x;
+ });
+ $("reference").textContent="右端の列は"+val("cohort")+"・"+chosen("route")+"・"+chosen("design")+"の12人、3尺度、"+DATA.seeds[val("design")].length+"シードの平均です。統計は1回分です。";
+}
+function refresh(reset){
+ const study=DATA.sources[val("cohort")],k=stream("scale"),pid=stream("person"),s=stream("seed");
+ person=study.profiles[pid];records=study.routes[val("route")];info=records.designs[val("design")];
+ if(person.id!==records.people[pid])throw new Error("ID mismatch");
+ $("routeInfo").textContent=val("cohort")+"　"+chosen("route")+"　日本時間";
+ $("bio").textContent=person.id+"　"+person.pattern+"・"+person.role+"　　"+person.bio;
+ truth=decode(records.truth,pid,k);
+ series=info.map(a=>decode(records.flags[a.keys[s]||a.keys[0]],pid,k));
+ counts=series.map(a=>stats(a,0,N));
+ monthly();annual();pair();move(reset?(filtered[0]??0):time,true);
+}
+function setupPerson(){
+ const picker=$("person");picker.replaceChildren();
+ DATA.sources[val("cohort")].profiles.forEach(p=>textOption(picker,p.id+" "+p.pattern,p.id));
+}
+function setupSeed(){
+ const seed=val("seed"),picker=$("seed");picker.replaceChildren();
+ DATA.seeds[val("design")].forEach(s=>textOption(picker,String(s),s));
+ if(DATA.seeds[val("design")].includes(Number(seed)))picker.value=seed;
+}
+function exportCsv(){
+ const header=["cohort","route","design","interval_start_jst","person","horizon","neural_seed","truth",...DATA.methods];
+ const rows=[header.join(",")];
+ for(let j=0;j<N;j++)rows.push([val("cohort"),val("route"),val("design"),dayCode(Math.floor(j/24))+"T"+pad(j%24)+":00:00+09:00",person.id,val("scale"),val("seed"),truth[j],...series.map(x=>x[j])].join(","));
+ const url=URL.createObjectURL(new Blob([rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;
+ a.download=[val("cohort"),val("route"),val("design"),person.id,val("scale"),val("seed")].join("-")+".csv";
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+for(let j=0;j<24;j++)textOption($("hour"),hour(j)+"から",j);
+for(const [id,offset] of [["prev",-24],["next",24],["earlier",-1],["later",1]])$(id).onclick=()=>move(time+offset);
+$("hour").onchange=()=>move(Math.floor(time/24)*24+stream("hour"));
+$("day").onchange=()=>{
+ if(!val("day")||!$("day").validity.valid){$("day").value=dayCode(Math.floor(time/24));return;}
+ move(($("day").valueAsNumber-time0)/3600000+time%24);
+};
+$("cohort").onchange=()=>{setupPerson();refresh(true);};
+$("person").onchange=$("route").onchange=$("scale").onchange=()=>refresh(true);
+$("seed").onchange=()=>refresh(false);
+$("design").onchange=()=>{setupSeed();refresh(false);};
+$("control").onchange=pair;
+$("filter").onchange=()=>{filter();if(filtered.length)move(filtered[0]);};
+$("back").onclick=()=>jump(-1);$("forward").onclick=()=>jump(1);
+$("download").onclick=exportCsv;
+$("check").textContent="集計記録のSHA-256　"+DATA.proof;
+setupSeed();setupPerson();refresh(true);
+</script>
+</body>
+</html>
