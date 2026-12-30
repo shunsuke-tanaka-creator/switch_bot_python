@@ -198,3 +198,54 @@ def test_e1_roster_preserves_three_paired_seeds_and_one_statistical_run():
             assert {
                 s for r, m, s in training.roster() if m == method and r == rule
             } == {37, 73, 127}
+
+
+def test_forecast_diagnostic_counts_exclude_unobserved_values_only():
+    from experiments.anormal_1101.forecast_error.diagnostics import Quality
+
+    stats = Quality()
+    pids = np.arange(len(PEOPLE))
+    z = np.full((len(PEOPLE), 3, iv.N), 1.0)
+    m = np.full_like(z, 0.5)
+    m[1, 0] = 0
+    z[1, 0] = -3.0
+    mu = np.full_like(z, 0.75)
+    p = np.full_like(z, 0.25)
+    stats.add(pids, z, m, mu, p)
+    first = stats.report(1)
+    assert first[0]["mae"] == 0.25
+    assert first[0]["zero_mae"] == 1.0
+    assert first[3]["mae"] is None and first[3]["observed"] == 0
+    assert first[3]["entries"] == iv.N
+    assert first[3]["rate_mse"] == 0.0625
+    with pytest.raises(ValueError):
+        stats.report(2)
+
+
+def test_forward_audit_leaves_the_predictions_unchanged():
+    from experiments.anormal_1101.forecast_error.diagnostics import Quality
+
+    net = make()
+    batch = sample()
+    audit = Quality()
+    with torch.inference_mode():
+        normal = net(batch)
+        handle = net.register_forward_hook(audit.tap)
+        with_audit = net(batch)
+        handle.remove()
+    assert audit.totals[:3, :, 0].sum() == 9 * iv.N
+    assert not audit.totals[3:].any()
+    for k in ("logits", "ema", "similarity"):
+        assert torch.equal(with_audit[k], normal[k])
+
+
+def test_seal_cannot_be_faked_by_an_empty_roster(tmp_path):
+    from experiments.anormal_1101.common import write_json
+    from experiments.anormal_1101.forecast_error import forecast, study
+
+    write_json(tmp_path / "plan.json", {"files": {}, "tasks": []})
+    with pytest.raises(ValueError, match="Different E1"):
+        study.inventory(tmp_path, tmp_path)
+    with pytest.raises(FileNotFoundError):
+        forecast.run(tmp_path, tmp_path, 1, False)
+    assert not (tmp_path / "estimates.json").exists()
