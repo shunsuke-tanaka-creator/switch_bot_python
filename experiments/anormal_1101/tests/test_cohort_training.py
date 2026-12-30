@@ -234,3 +234,11 @@ def test_weights_only_replay_and_resume(tmp_path):
 def test_mismatch_cannot_be_sealed(tmp_path):
     with pytest.raises(FileNotFoundError):
         study.inventory(tmp_path, "cal", weights=False)
+
+
+def test_statistical_profile_sees_the_original_hour_and_day_arrays():
+    signals = {"hour": object(), "day": object()}
+    bank = SimpleNamespace(source=signals)
+    wrapped = inputs.Observations(bank, "pooled", "cal", statistical=True)
+    assert wrapped.source is signals
+    assert wrapped.source_bank is bank

@@ -99,7 +99,7 @@ class Observations:
     """Reuse one source bank across all fits in a process without changing it."""
 
     def __init__(self, source, view, part, *, statistical=False, calendar=None):
-        self.source = source
+        self.source_bank = source
         self.statistical = statistical
         self.scope = part
         if view not in ("clock", "pooled"):
@@ -107,17 +107,17 @@ class Observations:
         self.calendar = None
         if view == "clock":
             self.calendar = calendar if calendar is not None else Calendar(source, part)
-            if self.calendar.source is not self.source:
+            if self.calendar.source is not self.source_bank:
                 raise ValueError("Cannot combine arms with different observations")
 
     def __getattr__(self, name):
-        return getattr(self.source, name)
+        return getattr(self.source_bank, name)
 
     def input(self, codes):
         _, hours = unpack(codes)
         if self.scope == "cal" and (hours >= CAL_END).any():
             raise ValueError("Training and calibration cannot access later hours")
-        values = self.source.input(codes)
+        values = self.source_bank.input(codes)
         if self.calendar is None:
             return values
         return self.calendar.attach(values, codes, self.statistical)
@@ -126,7 +126,7 @@ class Observations:
         allowed = ("train", "cal") if self.scope == "cal" else (self.scope,)
         if part not in allowed:
             raise ValueError("Different study partition")
-        return self.source.positions(part)
+        return self.source_bank.positions(part)
 
 
 class Banks:
