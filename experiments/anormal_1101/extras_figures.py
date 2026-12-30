@@ -38,6 +38,13 @@ SHAPE = {
     "relative": "窓の終端が基準",
     "clock": "午前0時が基準",
 }
+MESSAGES = {
+    "sentence": "文の意味",
+    "blank": "本文を除く",
+    "identity": "文字列の識別",
+    "person": "本人平均との差",
+    "clock": "同時刻との差",
+}
 IDENTITY = {
     "original": "元の表現",
     "context_live": "時刻と状態で検索",
@@ -292,6 +299,83 @@ def phases(root, out, key):
     f.emit(fig, out, key.replace("_", "-"))
 
 
+def gate_sharing(root, out):
+    from .gate_sharing.gates import GATES, MASKS
+
+    rows = f.subset(f.load(root / "gate_sharing", "intervals"), scope="macro")
+    fig = f.plt.figure(figsize=(9.1, 6.28))
+    grid = fig.add_gridspec(
+        2,
+        2,
+        left=0.108,
+        right=0.916,
+        top=0.918,
+        bottom=0.198,
+        width_ratios=[1.1, 1.0],
+        hspace=0.51,
+        wspace=0.98,
+    )
+    all_rules = fig.add_subplot(grid[:, 0])
+    labels = ["全共有", *MASKS[1:-1], "全独立"]
+    group(all_rules, "階層ごとに分けた重みと開発 Macro-F1", labels)
+    for start, end in ((1, 4), (11, 14)):
+        all_rules.axhspan(start - 0.5, end + 0.5, color=f.FILL, zorder=-1)
+    for i, mask in enumerate(reversed(MASKS)):
+        row = f.pick(rows, kind="model", label=mask)
+        method = {"none": "shared", "ifgo": "independent"}.get(mask, "single")
+        v = f.mark(all_rules, row, i, method=method, marker_size=5.7)
+        all_rules.text(
+            1.044,
+            i,
+            f"{v:.4f}",
+            transform=all_rules.get_yaxis_transform(),
+            color=f.COLORS[method],
+            va="center",
+            fontsize=9.0,
+        )
+    panels = (
+        (
+            "allocation",
+            "全独立と全共有の差の内訳（ポイント）",
+            dict(zip(GATES, ("入力 i", "忘却 f", "候補 g", "出力 o"), strict=True)),
+        ),
+        (
+            "control",
+            "全独立と対照の差（ポイント）",
+            {
+                "ifgo-single": "単一",
+                "ifgo-none": "全共有",
+                "ifgo-weekday": "曜日時刻",
+                "ifgo-best": "最良対照",
+            },
+        ),
+    )
+    for k, (kind, title, names) in enumerate(panels):
+        ax = fig.add_subplot(grid[k, 1])
+        group(ax, title, list(names.values()))
+        ax.axvline(0, lw=0.9, color=f.SUB, zorder=1)
+        for i, key in enumerate(reversed(names)):
+            r = f.pick(rows, kind=kind, label=key)
+            v = f.mark(ax, r, i, scale=100, marker_size=6.5)
+            ax.text(
+                1.039,
+                i,
+                f"{v:+.2f}",
+                transform=ax.get_yaxis_transform(),
+                color=f.GREEN if v >= 0 else f.TERRA,
+                va="center",
+                fontsize=9.1,
+            )
+    note(
+        fig,
+        [
+            "左図の英字は独立にした要素。1、2、3個ずつ独立にした条件は、同じ個数の中でパラメータ数が等しい。",
+            "右上は重みを分ける順番を24通り試し、各要素での増減を平均した値。横線は個別の95%区間。",
+        ],
+    )
+    f.emit(fig, out, "gate-sharing")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("reports", type=Path)
@@ -306,6 +390,8 @@ def main():
         "state_memory",
         "clock_shape",
         "identity_text",
+        "gate_sharing",
+        "message_content",
     )
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
@@ -317,6 +403,16 @@ def main():
         confirmation(args.reports, args.destination)
     if "identity_text" in args.only:
         confirmation(args.reports, args.destination, identity=True)
+    if "gate_sharing" in args.only:
+        gate_sharing(args.reports, args.destination)
+    if "message_content" in args.only:
+        recurrent(
+            args.reports,
+            args.destination,
+            "message_content",
+            MESSAGES,
+            "本文を除いた条件にも、打鍵数、修正、文章の長さ、文の有無などは残した。本人の履歴は直前の56日間。",
+        )
     if "clock_shape" in args.only:
         recurrent(
             args.reports,
