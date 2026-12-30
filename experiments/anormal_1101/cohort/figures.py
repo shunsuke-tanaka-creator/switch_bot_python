@@ -1,8 +1,9 @@
-"""Publication graphics for N1, produced from tabulated outputs with no fitting code."""
+"""Publication graphics for N1 and U1, produced from tabulated outputs with no fitting code."""
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -18,23 +19,55 @@ CASES = (
 )
 PRIMARY = {"part": "test", "condition": "observed"}
 VIEWS = {"pooled": "集約", "clock": "時刻を追加"}
-TARGETS = {"original": "元の損失", "local": "現在", "change": "現在と変化"}
 
 
-def decisions(rows):
+@dataclass(frozen=True)
+class Labels:
+    code: str
+    plan: dict
+    factor: str
+    titles: tuple
+    effects: tuple
+
+    def __post_init__(self):
+        if (
+            len(self.titles) != 3
+            or len(self.effects) != 3
+            or len(self.plan["neural"]) != 3
+        ):
+            raise ValueError("Expected three reader or training conditions")
+
+    def targets(self):
+        return zip(self.plan["neural"], self.titles, strict=True)
+
+    def pairs(self):
+        a, b, c = self.plan["neural"]
+        return zip(self.effects, (f"{b}-{a}", f"{c}-{b}", f"{c}-{a}"), strict=True)
+
+
+N1 = Labels(
+    "n1",
+    PLAN,
+    "学習目標",
+    ("元の損失", "現在", "現在と変化"),
+    ("現在を追加", "変化を追加", "両方を追加"),
+)
+
+
+def decisions(rows, scheme=N1):
     """Return one primary result per method and measure, without ranking on final data."""
     selected = chart.subset(rows, selected="1", **PRIMARY)
     for method in chart.METHODS:
         group = chart.subset(selected, method=method)
         keys = {(r["view"], r["objective"]) for r in group}
-        n = 1 if method == "weekday" else len(PLAN["seeds"])
+        n = 1 if method == "weekday" else len(scheme.plan["seeds"])
         if len(keys) != 1 or not all(int(r["seeds"]) == n for r in group):
-            raise ValueError("Missing or conflicting N1 selection")
+            raise ValueError("Missing or conflicting selection")
         for metric in chart.HEADINGS:
             yield dict(chart.pick(group, metric=metric), scope=metric, contrast=method)
 
 
-def comparisons(rows, output):
+def comparisons(rows, output, scheme=N1):
     def gap(key, part="test", condition="observed"):
         return chart.pick(
             rows,
@@ -51,7 +84,7 @@ def comparisons(rows, output):
             for part, condition, label in CASES
         ],
         output,
-        "n1-gap",
+        scheme.code + "-gap",
         "各条件で独立型から最良対照を引いたMacro-F1の差。開発時に選んだ設定を固定した。",
         show_target=True,
     )
@@ -59,20 +92,20 @@ def comparisons(rows, output):
         [
             (vl + "・" + label, gap(view + "-" + objective), "estimate")
             for view, vl in VIEWS.items()
-            for objective, label in TARGETS.items()
+            for objective, label in scheme.targets()
         ],
         output,
-        "n1-same",
-        "第1経路の通常観測。入力と学習目標をそろえた6比較。各点の区間は多重性を補正していない。",
+        scheme.code + "-same",
+        f"第1経路の通常観測。入力と{scheme.factor}をそろえた6比較。各点の区間は多重性を補正していない。",
         show_target=True,
     )
 
 
-def treatment(rows, output):
+def treatment(rows, output, scheme=N1):
     macro = chart.subset(rows, metric="macro")
     counts = {int(r["joint_n"]) for r in macro}
     if counts != {len(macro)}:
-        raise ValueError("Incomplete family of N1 effects")
+        raise ValueError("Incomplete family of effects")
     for method, suffix in (
         ("independent", "effects"),
         ("independent-shared", "interaction"),
@@ -95,13 +128,9 @@ def treatment(rows, output):
                 effect("input", target, "clock-pooled"),
                 "estimate",
             )
-            for target, title in TARGETS.items()
+            for target, title in scheme.targets()
         ]
-        for name, key in (
-            ("現在を追加", "local-original"),
-            ("変化を追加", "change-local"),
-            ("両方を追加", "change-original"),
-        ):
+        for name, key in scheme.pairs():
             for view, label in VIEWS.items():
                 data.append(
                     (f"{name}　／{label}", effect("objective", view, key), "estimate")
@@ -114,12 +143,12 @@ def treatment(rows, output):
         chart.difference_figure(
             data,
             output,
-            "n1-" + suffix,
+            scheme.code + "-" + suffix,
             f"第1経路。{label}横線は2経路の全{len(macro)}効果をまとめた同時95%区間。",
         )
 
 
-def profiles(rows, output):
+def profiles(rows, output, scheme=N1):
     chosen = chart.subset(rows, selected="1", **PRIMARY)
     names = {
         "regular": "出勤中心",
@@ -128,13 +157,13 @@ def profiles(rows, output):
         "shift": "交替勤務",
     }
     values, labels = [], []
-    for person in PLAN["participants"]:
+    for person in scheme.plan["participants"]:
         all_rows = chart.subset(chosen, person=person)
         (pattern,) = {r["pattern"] for r in all_rows}
         labels.append(f"{names[pattern]}  {person}")
         scores = []
         for m in chart.METHODS:
-            seeds = [0] if m == "weekday" else PLAN["seeds"]
+            seeds = [0] if m == "weekday" else scheme.plan["seeds"]
             data = [
                 float(chart.pick(all_rows, method=m, seed=str(s))["macro"])
                 for s in seeds
@@ -146,11 +175,11 @@ def profiles(rows, output):
         values,
         output,
         title="第1経路の通常観測　人物別 Macro-F1",
-        name="n1-people",
+        name=scheme.code + "-people",
     )
 
 
-def timing(rows, output):
+def timing(rows, output, scheme=N1):
     """Separate false alerts and delay, and distinguish alert hours from new episodes."""
     columns = (
         ("any_fpr", "平常時の誤警報率（%）", 100),
@@ -194,17 +223,23 @@ def timing(rows, output):
         fontsize=8.9,
         color=chart.SUB,
     )
-    chart.emit(fig, output, "n1-timing")
+    chart.emit(fig, output, scheme.code + "-timing")
 
 
-def make(source, output):
+def make(source, output, scheme=N1):
     chart.setup()
     rows = chart.load(source, "intervals")
-    chart.primary_figure(list(decisions(rows)), output, "n1-primary")
-    comparisons(chart.load(source, "comparisons"), output)
-    treatment(chart.load(source, "effects"), output)
-    profiles(chart.load(source, "people"), output)
-    timing(rows, output)
+    if {p["person"] for p in chart.load(source, "people")} != set(
+        scheme.plan["participants"]
+    ):
+        raise ValueError("Plot source belongs to a different cohort")
+    chart.primary_figure(
+        list(decisions(rows, scheme)), output, scheme.code + "-primary"
+    )
+    comparisons(chart.load(source, "comparisons"), output, scheme)
+    treatment(chart.load(source, "effects"), output, scheme)
+    profiles(chart.load(source, "people"), output, scheme)
+    timing(rows, output, scheme)
 
 
 if __name__ == "__main__":
