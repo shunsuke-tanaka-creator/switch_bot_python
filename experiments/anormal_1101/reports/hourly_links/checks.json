@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "contrast": "independent",
+      "estimate": -0.0006440640270573252,
+      "hi": 0.002087325125391215,
+      "lo": -0.0035073833282322467,
+      "scope": "macro",
+      "seed_sd": 0.001443681941613567,
+      "seeds": 3,
+      "setting": "aligned-extended"
+    },
+    {
+      "contrast": "independent-shared",
+      "estimate": -0.0013786364510662596,
+      "hi": 0.0025669432401407254,
+      "lo": -0.006004200325802793,
+      "scope": "macro",
+      "seed_sd": 0.001468189119315477,
+      "seeds": 3,
+      "setting": "aligned-extended"
+    }
+  ],
+  "distinct_fits": 38,
+  "files": {
+    "intervals.csv": "61221f2b0eef28c78a1149cf8de7bb865c0602f50142d40d56c00ef17bd66b62",
+    "seeds.csv": "d61827e560631c29a8787d1ae3f3710b60d4e393a5f5b51d8b136cb76a3c2e5e"
+  },
+  "hours": 52992,
+  "intervals": 196,
+  "protocol": "eb52b9481591f973b1bb0bb5fa125cc7375f3e1a7d8ccdb49fdd143f0bb79a60",
+  "rows": 40,
+  "underway": 2
+}

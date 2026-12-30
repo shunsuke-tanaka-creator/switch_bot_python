@@ -1,0 +1,40 @@
+{
+  "center": [
+    {
+      "contrast": "independent",
+      "estimate": 0.006136109478248854,
+      "hi": 0.015641978290555945,
+      "lo": -0.0037421823592443766,
+      "scope": "macro",
+      "seed_sd": 0.0032997934037464947,
+      "seeds": 3,
+      "setting": "clock-relative"
+    },
+    {
+      "contrast": "independent-shared",
+      "estimate": -0.006858105504164522,
+      "hi": 0.005783770807364567,
+      "lo": -0.022886387379224653,
+      "scope": "macro",
+      "seed_sd": 0.010435942684168033,
+      "seeds": 3,
+      "setting": "clock-relative"
+    }
+  ],
+  "distinct_models": 49,
+  "estimates": "458616710364b4c4cca9f55da725686b463432d792513065718f37c66db0d2d4",
+  "files": {
+    "events.csv": "b4e3179c05d123d5ce72338673a80f5dd1cd93c6aeb57babcb036d82d1cf2243",
+    "intervals.csv": "1809323108c82e4b603fb32c6b6aa8eed2813bca645049cde2afeadc070290a2",
+    "schedule.csv": "65cef0c6b1eb0f854b814dddbf7f2e2afdefbda5895dd630907410bc3036917d",
+    "seeds.csv": "dcf612933ff98ed8cad81c2b865e9e725e355bdd96ab38af32fa943f35fb61a4"
+  },
+  "hours": 52992,
+  "intervals": 276,
+  "lock": "92a6d9e80d2e039612f56be9c76d75a36285591565e5fac4b2d62514746c8814",
+  "long_events": 21,
+  "rows": 50,
+  "schedules_matching": 108,
+  "underway": 2,
+  "w1": "607a22295cdf859403342ed1cd5d3bcb8e105e06ad24664f9bd23e12c39b1e76"
+}
