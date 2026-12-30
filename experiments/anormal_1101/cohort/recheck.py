@@ -15,6 +15,9 @@ METHODS = ("single", "shared", "independent", "weekday")
 CONTROLS = ("single", "shared", "weekday")
 CLOCK = ("short", "medium", "long")
 STAT = ("default", "weak", "strong")
+TIMES = ("capped_h", "found", "within24", "already_on", "new_within24")
+METRICS = ("macro", *CLOCK, "any_fpr", "long_fpr", *TIMES)
+LOWER = {"any_fpr", "long_fpr", "capped_h", "already_on"}
 PATHS = (
     ("test", "observed"),
     ("test", "drop_context"),
@@ -133,7 +136,7 @@ def scores(y, hit):
     return f1, fpr
 
 
-def delays(ledgers, hit):
+def delays(ledgers, hit, *, by_person=False):
     checks = []
     for i, episodes in enumerate(ledgers):
         for start, end in episodes:
@@ -150,7 +153,33 @@ def delays(ledgers, hit):
                     axis=-1,
                 )
             )
+    if by_person:
+        if len(checks) != 4 * hit.shape[1] or any(len(x) != 4 for x in ledgers):
+            raise ValueError("Missing per-person long episodes")
+        return (
+            np.asarray(checks)
+            .reshape(hit.shape[1], 4, len(hit), 5)
+            .mean(1)
+            .transpose(1, 0, 2)
+        )
     return np.mean(checks, axis=0)
+
+
+def measurements(y, events, hit):
+    f1, any_fpr = scores(y, hit)
+    normal = ~y[:, :, 2]
+    long_fpr = (hit[..., 2] & normal[None]).sum(2) / np.maximum(1, normal.sum(1))[None]
+    event = delays(events, hit, by_person=True)
+    return np.concatenate(
+        (
+            f1.mean(-1, keepdims=True),
+            f1,
+            any_fpr[..., None],
+            long_fpr[..., None],
+            event,
+        ),
+        axis=2,
+    )
 
 
 def selection(root, plan, lock, keys):
@@ -172,9 +201,21 @@ def selection(root, plan, lock, keys):
     if len(table) != 132 or len(cells) != 24:
         raise ValueError("Unequal search budget")
     chosen = {}
+    report = keyed(csv_rows(folder / "scores.csv"), ("method", "view", "objective"))
+    if report.keys() != cells.keys():
+        raise ValueError("Different candidate set")
     for method in METHODS:
         options = {k: math.fsum(x) / len(x) for k, x in cells.items() if k[0] == method}
-        chosen[method] = list(max(options, key=options.get)[1:])
+        winner = max(options, key=options.get)
+        chosen[method] = list(winner[1:])
+        for k, score in options.items():
+            row = report[k]
+            close(
+                [score, len(cells[k]), int(k == winner)],
+                [row["macro"], row["seeds"], row["selected"]],
+            )
+            if len(cells[k]) > 1:
+                close(np.std(cells[k], ddof=1), row["seed_sd"])
     if chosen != lock["winners"] or chosen != read(folder / "winners.json"):
         raise ValueError("Different development winners")
     return chosen
@@ -207,7 +248,8 @@ def verify_ci(observed, resampled, row):
     )
 
 
-def contrasts(samples, winners, plan):
+def contrasts(samples, winners, plan, metric="macro"):
+    choose, extreme = (min, np.minimum) if metric in LOWER else (max, np.maximum)
     sets = {"chosen": {m: (m, *winners[m]) for m in METHODS}}
     if len(samples) == 24:
         for v in plan["inputs"]:
@@ -218,7 +260,7 @@ def contrasts(samples, winners, plan):
     for name, mapping in sets.items():
         center = {m: samples[k][0] for m, k in mapping.items()}
         values = {m: samples[k][1] for m, k in mapping.items()}
-        best = max(CONTROLS, key=center.get)
+        best = choose(CONTROLS, key=center.get)
         for m in CONTROLS:
             yield (
                 name,
@@ -230,8 +272,91 @@ def contrasts(samples, winners, plan):
             name,
             "independent-best",
             center["independent"] - center[best],
-            values["independent"] - np.maximum.reduce([values[m] for m in CONTROLS]),
+            values["independent"] - extreme.reduce([values[m] for m in CONTROLS]),
         )
+
+
+def match_effects(table, stored, winners):
+    """Construct signed contrasts from their operands, independent of the scoring code."""
+    if len(table) != 86 * len(METRICS):
+        raise ValueError("Unexpected effect count")
+    deviations = []
+    for (part, factor, fixed, contrast, method, metric), row in table.items():
+        selected = stored[part, "observed", metric]
+        different = method == "independent-shared"
+        left, right = contrast.split("-")
+
+        def points(
+            side,
+            m,
+            source=selected,
+            category=factor,
+            held=fixed,
+            branch=part,
+            score=metric,
+        ):
+            if category == "objective":
+                return source[m, held, side]
+            if category == "input":
+                return source[m, side, held]
+            if category == "missing" and held == "chosen":
+                return stored[branch, side, score][m, *winners[m]]
+            raise ValueError("Unrecognized effect")
+
+        def delta(m, get=points, a=left, b=right):
+            u, v = get(a, m), get(b, m)
+            return u[0] - v[0], u[1] - v[1]
+
+        if different:
+            base = delta("shared")
+            other = delta("independent")
+            center, values = other[0] - base[0], other[1] - base[1]
+        else:
+            center, values = delta(method)
+        verify_ci(center, values, row)
+        if metric == "macro":
+            deviations.append(values - center)
+        elif any(row[k] not in ("", None) for k in ("joint_lo", "joint_hi", "joint_n")):
+            raise ValueError("The joint family pertains to Macro-F1 only")
+    radius = np.percentile(np.abs(deviations).max(axis=0), 95)
+    if len(deviations) != 86:
+        raise ValueError("Missing effects")
+    for row in table.values():
+        if row["metric"] == "macro":
+            a = float(row["estimate"])
+            close(
+                [a - radius, a + radius, len(deviations)],
+                [row["joint_lo"], row["joint_hi"], row["joint_n"]],
+            )
+    return float(radius)
+
+
+def check_verdict(samples, winners, plan, point, resampled, part, condition, verdict):
+    (anchor,) = [
+        r
+        for r in verdict["comparisons"]
+        if r["part"] == part and r["condition"] == condition
+    ]
+    lo, hi = np.percentile(resampled, [2.5, 97.5])
+    close([point, lo, hi], [anchor[k] for k in ("difference", "lo", "hi")])
+    if (
+        anchor["primary"] != ((part, condition) == PATHS[0])
+        or anchor["five_points"] != (point >= plan["goal_gap"])
+        or anchor["interval_above_zero"] != (lo > 0)
+    ):
+        raise ValueError("Changed decision rule")
+    result = {m: samples[m, *winners[m]][0] for m in METHODS}
+    if max(CONTROLS, key=result.get) != anchor["best"]:
+        raise ValueError("Different best control")
+    for m in METHODS:
+        close(result[m], anchor["macro"][m]["estimate"])
+    return {
+        "part": part,
+        "condition": condition,
+        "point": point,
+        "lo": float(lo),
+        "hi": float(hi),
+    }
 
 
 def run(root):
@@ -284,7 +409,18 @@ def run(root):
     verdict = read(evaluation / "verdict.json")
     if len(selected) != 22 or len(trials) != 308 or verdict["winners"] != winners:
         raise ValueError("Wrong number of evaluation arms")
+    people = keyed(
+        csv_rows(evaluation / "people.csv"),
+        (*fields, "method", "view", "objective", "seed", "person"),
+    )
+    if (
+        len(people) != 308 * 12
+        or len(estimates) != 56 * len(METRICS)
+        or len(diffs) != 64 * len(METRICS)
+    ):
+        raise ValueError("Wrong number of person-level results or contrasts")
     answers = []
+    stored = {}
     for part, condition in PATHS:
         y, events = truth(root, part, plan, lock)
         tested = keys if condition == "observed" else selected
@@ -294,62 +430,65 @@ def run(root):
             y,
             plan["participants"],
         )
-        f1, fpr = scores(y, hit)
-        timing = delays(events, hit)
+        data = measurements(y, events, hit)
         cells = {}
         for i, k in enumerate(tested):
             row = trials[part, condition, *k]
-            close(
-                [f1[i].mean(), *f1[i].mean(0), fpr[i].mean(), *timing[i]],
-                [
-                    row[v]
-                    for v in (
-                        "macro",
-                        *CLOCK,
-                        "any_fpr",
-                        "capped_h",
-                        "found",
-                        "within24",
-                        "already_on",
-                        "new_within24",
+            close(data[i].mean(0), [row[v] for v in METRICS])
+            participants = [
+                people[part, condition, *k, p] for p in plan["participants"]
+            ]
+            close(data[i], [[r[q] for q in METRICS] for r in participants])
+            if any(int(a["selected"]) != (k in selected) for a in [row, *participants]):
+                raise ValueError("Selection flag mismatch")
+            cells.setdefault(k[:3], []).append(data[i])
+        for j, metric in enumerate(METRICS):
+            samples = {}
+            for k, values in cells.items():
+                x = np.asarray(values)[:, :, j]
+                point, resampled = distribution(x, draws)
+                samples[k] = point, resampled
+                row = estimates[part, condition, *k, metric]
+                verify_ci(point, resampled, row)
+                if int(row["seeds"]) != len(x) or int(row["selected"]) != (
+                    list(k[1:]) == winners[k[0]]
+                ):
+                    raise ValueError("Changed number of seeds or selected condition")
+                if len(x) > 1:
+                    close(np.std(x.mean(1), ddof=1), row["seed_sd"])
+            for name, label, point, resampled in contrasts(
+                samples, winners, plan, metric
+            ):
+                verify_ci(point, resampled, diffs[part, condition, name, label, metric])
+                if (
+                    metric == "macro"
+                    and name == "chosen"
+                    and label == "independent-best"
+                ):
+                    answers.append(
+                        check_verdict(
+                            samples,
+                            winners,
+                            plan,
+                            point,
+                            resampled,
+                            part,
+                            condition,
+                            verdict,
+                        )
                     )
-                ],
-            )
-            cells.setdefault(k[:3], []).append(f1[i].mean(-1))
-        samples = {k: distribution(v, draws) for k, v in cells.items()}
-        for k, (point, resampled) in samples.items():
-            row = estimates[part, condition, *k, "macro"]
-            verify_ci(point, resampled, row)
-            if len(cells[k]) > 1:
-                close(np.std(np.mean(cells[k], 1), ddof=1), row["seed_sd"])
-        for name, label, point, resampled in contrasts(samples, winners, plan):
-            verify_ci(point, resampled, diffs[part, condition, name, label, "macro"])
-            if name == "chosen" and label == "independent-best":
-                (anchor,) = [
-                    r
-                    for r in verdict["comparisons"]
-                    if r["part"] == part and r["condition"] == condition
-                ]
-                close(
-                    [point, *np.percentile(resampled, [2.5, 97.5])],
-                    [anchor[k] for k in ("difference", "lo", "hi")],
-                )
-                if anchor["primary"] != ((part, condition) == PATHS[0]) or anchor[
-                    "five_points"
-                ] != (point >= plan["goal_gap"]):
-                    raise ValueError("Changed decision rule")
-                for m in METHODS:
-                    close(samples[m, *winners[m]][0], anchor["macro"][m]["estimate"])
-                answers.append(
-                    {
-                        "part": part,
-                        "condition": condition,
-                        "point": point,
-                        "lo": float(np.quantile(resampled, 0.025)),
-                        "hi": float(np.quantile(resampled, 0.975)),
-                    }
-                )
+            stored[part, condition, metric] = samples
+    effects = keyed(
+        csv_rows(evaluation / "effects.csv"),
+        ("part", "factor", "fixed", "contrast", "method", "metric"),
+    )
+    radius = match_effects(effects, stored, winners)
     return {
+        "checked_people": len(people),
+        "checked_intervals": len(estimates),
+        "checked_contrasts": len(diffs),
+        "checked_effects": len(effects),
+        "joint_macro_radius": radius,
         "checked_development": len(keys),
         "checked_final": len(trials),
         "winners": winners,

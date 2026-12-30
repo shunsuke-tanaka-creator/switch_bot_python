@@ -118,3 +118,82 @@ def test_manifest_scope_is_limited_to_review_folder(tmp_path):
     folder.mkdir()
     with pytest.raises(ValueError, match="Changed"):
         recheck.verify(folder, {"../x": recheck.sha(path)})
+
+
+def test_all_endpoint_measurements_match_per_person():
+    """One execution per person, including missed and ongoing events."""
+    from experiments.anormal_1101.cadence import analysis
+
+    generator = np.random.default_rng(107)
+    y = generator.random((12, 240, 3)) < 0.11
+    episodes = [[(10, 39), (40, 90), (120, 155), (167, 231)] for _ in y]
+    y[:, :, 2] = False
+    for participant, events in zip(y, episodes, strict=True):
+        for a, b in events:
+            participant[a:b, 2] = True
+    hit = generator.random((3, *y.shape)) < 0.065
+    hit[2, :, :40, 2] = False
+    hit[0, 0, 9:16, 2] = True
+    hit[1, 0, 9:34, 2] = False
+    hit[1, 0, 34, 2] = True
+    result = recheck.measurements(y, episodes, hit)
+    truth = {
+        "y": y,
+        "episodes": [
+            [{"start": a, "stop": b, "scale": 2, "name": "test"} for a, b in events]
+            for events in episodes
+        ],
+    }
+    for i, flags in enumerate(hit):
+        reference, _, _ = analysis.measure(truth, flags)
+        for j, metric in enumerate(units.MEASURES):
+            recheck.close(reference[:, j], result[i, :, recheck.METRICS.index(metric)])
+    with pytest.raises(ValueError, match="Missing per-person"):
+        recheck.measurements(y, episodes[:-1], hit)
+
+
+def test_direct_effects_match_86_joint_intervals_and_reject_a_changed_bound(
+    monkeypatch,
+):
+    from experiments.anormal_1101.cohort import forecast
+
+    monkeypatch.setitem(PLAN, "bootstrap", 47)
+    rng = np.random.default_rng(810)
+    winners = {
+        m: ["pooled", "weak" if m == "weekday" else "original"] for m in recheck.METHODS
+    }
+    pair = recheck.pairs(PLAN)
+    matrix = {}
+    independent = {}
+    for part, condition in forecast.branches():
+        arms = forecast.cases({"winners": winners}, part, condition)
+        values = {k: rng.uniform(0.05, 0.9, (12, len(units.MEASURES))) for k, _ in arms}
+        matrix[part, condition] = values
+        for j, metric in enumerate(units.MEASURES):
+            groups = {}
+            for key, row in values.items():
+                groups.setdefault(key[:3], []).append(row[:, j])
+            independent[part, condition, metric] = {
+                k: recheck.distribution(z, pair) for k, z in groups.items()
+            }
+    intervals, comparisons, effects = contrasts.comparisons(matrix, winners)
+    assert len(intervals) == 56 * 11 and len(comparisons) == 64 * 11
+    records = recheck.keyed(
+        effects, ("part", "factor", "fixed", "contrast", "method", "metric")
+    )
+    width = recheck.match_effects(records, independent, winners)
+    assert 0 < width < 1
+    row = next(r for r in records.values() if r["metric"] == "macro")
+    row["joint_lo"] += 0.0001
+    with pytest.raises(AssertionError):
+        recheck.match_effects(records, independent, winners)
+    reference = recheck.keyed(
+        comparisons, ("part", "condition", "comparison", "contrast", "metric")
+    )
+    for (part, condition, metric), scores in independent.items():
+        for name, label, point, resampled in recheck.contrasts(
+            scores, winners, PLAN, metric
+        ):
+            recheck.verify_ci(
+                point, resampled, reference[part, condition, name, label, metric]
+            )
