@@ -133,3 +133,5 @@ python -m experiments.anormal_1101.cadence.costs "$REPLAY" "$REVIEW" costs.csv
 [シード別](../reports/cadence/seeds.csv) ／ [全条件の個別区間](../reports/cadence/intervals.csv) ／ [学習と判定の変更による差](../reports/cadence/effects.csv) ／ [配布物の照合値](../reports/cadence/bundles.json) ／ [判定からの独立検算](../reports/cadence/recheck.json)
 
 検算用のZIPにはさらに、人物別、事例別、習慣の定着前後の表を収録した。モデルを読み込まない検算では、判定ビットと正解から全期間を採点し、事例126,720行、習慣変化31,680行、比較9,504行を含む集計と照合した。いずれも条件・シードを含む延べ行数である。
+
+また、別の作業先に配布用のデータと3組の学習済みモデルを展開し、判定までの入力を組み立て直した。保存済みの文章ベクトルから始め、全440通りの予測について、閾値適用前の出力の照合値、判定、補助出力が一致した。推論時間を除く9集計表も一致した。[再実行の記録](../reports/cadence/replay.json)に、固定したモデル一式の照合値を記載した。この検証に文章の再生成や重みの再学習は含まない。
