@@ -31,6 +31,22 @@ WEEKLY = {
     "unmatched": "相手を入替",
     "matched": "曜日・時刻一致",
 }
+SHAPE = {
+    "base": "追加前",
+    "repeat": "追加学習のみ",
+    "magnitude": "振幅のみ",
+    "relative": "窓の終端が基準",
+    "clock": "午前0時が基準",
+}
+IDENTITY = {
+    "original": "元の表現",
+    "context_live": "時刻と状態で検索",
+    "state": "状態で回帰",
+    "period": "時刻・曜日を追加",
+    "presence": "文の有無を追加",
+    "fixed": "文の内容、固定",
+    "message": "文の内容、更新",
+}
 RESPONSES = {
     "raw": "元の判定",
     "personal": "スコア履歴",
@@ -84,9 +100,11 @@ def note(fig, lines):
         fig.text(0.02, 0.022 + i * 0.054, s, fontsize=9.1, color=f.SUB)
 
 
-def confirmation(root, out):
-    rows = f.load(root / "confirmation", "intervals")
-    fig, axes = f.plt.subplots(2, 2, figsize=(8.8, 5.5))
+def confirmation(root, out, *, identity=False):
+    name_key = "identity_text" if identity else "confirmation"
+    policies = IDENTITY if identity else CONFIRM
+    rows = f.load(root / name_key, "intervals")
+    fig, axes = f.plt.subplots(2, 2, figsize=(8.8, 6.6 if identity else 5.5))
     fig.subplots_adjust(
         left=0.189, right=0.915, bottom=0.19, top=0.923, wspace=0.96, hspace=0.58
     )
@@ -100,9 +118,9 @@ def confirmation(root, out):
             ("independent", "shared"),
             strict=True,
         ):
-            group(ax, f"{title}を{name}（%）", list(CONFIRM.values()), highlight=0)
+            group(ax, f"{title}を{name}（%）", list(policies.values()), highlight=0)
             high = 0.0
-            for y, rule in enumerate(reversed(CONFIRM)):
+            for y, rule in enumerate(reversed(policies)):
                 r = f.pick(
                     rows,
                     axis=axis,
@@ -127,10 +145,12 @@ def confirmation(root, out):
         fig,
         [
             "独立型の開発比較。分母は非表示を含む全回答で、各シードで拠点689件、行動739件。横線は個別の95%区間。",
-            "更新は推定後に受信した回答を次回以降に反映する。軸の尺度は図ごとに異なる。実際の表示や通知は行っていない。",
+            "回帰の各行は「固定」以外で受信した回答を次回以降に反映する。軸の尺度は図ごとに異なる。表示は模擬した。"
+            if identity
+            else "更新は推定後に受信した回答を次回以降に反映する。軸の尺度は図ごとに異なる。実際の表示や通知は行っていない。",
         ],
     )
-    f.emit(fig, out, "confirmation")
+    f.emit(fig, out, name_key.replace("_", "-"))
 
 
 def duration(root, out):
@@ -284,6 +304,8 @@ def main():
         "weekly_pairs",
         "response_updates",
         "state_memory",
+        "clock_shape",
+        "identity_text",
     )
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
@@ -293,6 +315,16 @@ def main():
             phases(args.reports, args.destination, name)
     if "confirmation" in args.only:
         confirmation(args.reports, args.destination)
+    if "identity_text" in args.only:
+        confirmation(args.reports, args.destination, identity=True)
+    if "clock_shape" in args.only:
+        recurrent(
+            args.reports,
+            args.destination,
+            "clock_shape",
+            SHAPE,
+            "下の2段は直近28日について、各日24時間の中での偏差を同じ周期で表し、時刻の基準だけを変えた。",
+        )
     if "duration_filter" in args.only:
         duration(args.reports, args.destination)
     if "native" in args.only:

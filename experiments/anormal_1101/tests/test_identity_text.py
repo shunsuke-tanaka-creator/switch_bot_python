@@ -94,3 +94,44 @@ def test_content_presence_and_absence_are_different_inputs():
     data["text"][~data["has"], 2] = 1
     with pytest.raises(ValueError, match="text"):
         features("message")
+
+
+def test_i1_excluding_participant_counts_never_drops_non_displays():
+    from experiments.anormal_1101.identity_text.influence import compare
+
+    rows = [
+        {
+            "axis": "behavior",
+            "method": "a",
+            "person": p,
+            "seed": s,
+            "policy": k,
+            "n": n,
+            "shown": h,
+            "shown_right": c,
+        }
+        for s in (1, 2)
+        for p, k, n, h, c in (
+            ("a", "message", 4, 2, 1),
+            ("a", "presence", 4, 0, 0),
+            ("b", "message", 3, 0, 0),
+            ("b", "presence", 3, 0, 0),
+            ("c", "message", 2, 2, 2),
+            ("c", "presence", 2, 1, 0),
+        )
+    ]
+    a, b, c = compare(rows)
+    assert a["gain_right"] == 1 / 4
+    assert a["without_person_right"] == 2 / 5
+    assert a["without_person_wrong"] == -1 / 5
+    assert b["without_person_right"] == 3 / 6
+    assert b["without_person_wrong"] == 0
+    assert c["without_person_right"] == 1 / 7
+    with pytest.raises(ValueError, match="Duplicate"):
+        compare([*rows, rows[0]])
+    with pytest.raises(ValueError, match="Missing"):
+        compare(rows[1:])
+    with pytest.raises(ValueError, match="same responses"):
+        compare([dict(rows[0], n=6), *rows[1:]])
+    with pytest.raises(ValueError, match="Inconsistent"):
+        compare(rows[2:])
