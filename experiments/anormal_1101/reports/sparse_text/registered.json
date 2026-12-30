@@ -1,0 +1,224 @@
+{
+  "checks": {
+    "audit.py": "8304ec96e58898173e67b575e454363ce594a6af45b83896ff8120f961e375e5",
+    "cadence/pipeline.py": "ca0a5df8cf2d37eb20ddf3cf7240756f5031602ad43ad7d3c0df066f4268d684",
+    "cohort/PLAN.md": "2ce2f5bdffd78cfadcc2fa3098e0361f0fc0d343759f46f33e6a39ed9cb93d69",
+    "cohort/__main__.py": "05c88d6abe52c032f5d7aba36ff22bd9ce2275541eceacc959787b1199c2cb84",
+    "cohort/data.py": "45039d5b22ba961ad8c6bb3b7f2a6708bc7972a261537592a4c24f3a5184add0",
+    "encode.py": "7c14363d80e97f425a5cc95e885dba8b88f0fb450bcf64b1f7832b398790ca3a",
+    "quality.py": "f1200d10a88b334e28a51a634d2f952ec7b4e51674e911c6d5e255462ee5fbf8",
+    "wording.py": "bc475dc5c6a31bfdd5d56f8f55275c40f66f8039261bdd3cb768c844d1fbe7b2"
+  },
+  "generator": {
+    "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+    "assets/calendar.txt": "5718a479e63b62764a55f6169660bd3f523aff31998c18eb75fc5c9f89b74529",
+    "assets/everyday.txt": "4fb9cab89907d4111773a9713495e2c1c354eaa1123e33f717d16faa245bfcf3",
+    "assets/interests.txt": "0228e58aad2aa3bbe23367a00d7e3375ce95fe23be47a06f0af727d0de02ba62",
+    "assets/notes.txt": "6a756eac22762999033dd53f9d7fbc47947c232bac7535ced3713aabeb50d759",
+    "assets/people.csv": "1d78b58192e93628f4e1005d81b3cad41eee28eec4b5ebafb5fb196988f50252",
+    "assets/projects.txt": "b72425496c6ab6361ccd780cf82ec9acfc5780cd3a161c89bfe50f0efbb2ca44",
+    "assets/threads.txt": "a4b961b2621977b7586371b33045780197e7cf81cab66e7bd37652655ffa0e9d",
+    "assets/turns.txt": "ec52a5b647f23fe4b454db5f1a58ce378211ab54414139d24f22047d45d83a5a",
+    "client_policy.py": "aea03ca1de205e88d8ac6f29a817edf57322f587ea4bf45eaa23696760e53562",
+    "cohort/__init__.py": "100e4d194fe4a49a703ca143789b8e92eb77a32fbb1c55411e4201d2ecbd033a",
+    "cohort/dialogues.csv": "b2369c9e6fcff84a3e7d776760be903b0e00f4814c64bd8b057ba43b984bd94b",
+    "cohort/dialogues.py": "590cd567b1541af196a72efef9106c4d2f095f63b81b169ce990c55425fd45d1",
+    "cohort/families.json": "8d7a1d04702a9132351e2f1c5cdf035baa6506770485b5dd5110ad6c1266d65d",
+    "cohort/intensity.py": "ad0514a933f37bda9dfd4f4b1c5624ad69d0e0f4dc354849f2ee3cc4bf10f10a",
+    "cohort/plan.json": "11c8148469f0437010c42e3fa2ce7702a7e75c8a733183d4eedbcd7e444ca012",
+    "common.py": "c05a18a8484d6aaec6e6f18c6a7b32eac2042d3b3b78e412e4bcb90ebb7b8db1",
+    "events.py": "1987e0a947c8fce624434fb0fcb68dfe5c3ccf98547045798a9ef6c32951502e",
+    "generate.py": "237ec75dd475cfb25ac56eb694ca37bb7f03853c45d34b5e4ff536fa875a1d24",
+    "messages.py": "878a3f05b5c0969e61486260ff885ac500d360225754979fc50f5f3efd3aa95f",
+    "protocol.json": "0fb81b0181a408ffbc6ce84fbde7011f7f895bee63d0a8a8896e9be673ee3e4c",
+    "scenario.py": "7caeda4375a5566b9a25e8403dfb0a75492cf8fe4a859edd78e87d616c1aedc1",
+    "sensors.py": "98ec2319e31393daf6e6e7af9eb8d01e76cdd08ed9ebc7430678633e00006bc5"
+  },
+  "plan": {
+    "arcs_per_person_period": 12,
+    "attention_width": 8,
+    "bootstrap": 5000,
+    "bootstrap_seed": 827266855,
+    "conditions": {
+      "replication": [
+        "observed"
+      ],
+      "test": [
+        "observed",
+        "drop_context",
+        "block"
+      ]
+    },
+    "epochs": 12,
+    "final_modulation": 0.25,
+    "generator_commit": "ff2c3cb",
+    "goal_gap": 0.05,
+    "inputs": [
+      "pooled",
+      "clock"
+    ],
+    "message_slots": [
+      1,
+      8,
+      15,
+      22
+    ],
+    "methods": [
+      "single",
+      "shared",
+      "independent",
+      "weekday"
+    ],
+    "neural": [
+      "original",
+      "within",
+      "cross"
+    ],
+    "parent": "1101-v1",
+    "parent_commit": "e32d07c09075784283c7d433b9aaac7ddd3330b6",
+    "participants": [
+      "1301",
+      "1302",
+      "1303",
+      "1304",
+      "1305",
+      "1306",
+      "1307",
+      "1308",
+      "1309",
+      "1310",
+      "1311",
+      "1312"
+    ],
+    "primary": "test",
+    "recipe": "r39",
+    "seed_origin": 2026123017,
+    "seeds": [
+      37,
+      73,
+      127,
+      211,
+      317,
+      419,
+      521
+    ],
+    "simulation_seeds": {
+      "2031": 4287896785,
+      "2032": 931983463,
+      "2033": 1797298072,
+      "replication": 1327306392,
+      "test": 2422008226
+    },
+    "start_jitter_h": 36,
+    "stress_seed": 4022635727,
+    "turns": 4,
+    "version": "1301-u1",
+    "weekday_alpha": [
+      0.012,
+      0.003,
+      0.048
+    ]
+  },
+  "protocol": {
+    "bins_per_hour": 12,
+    "bootstrap": {
+      "replicates": 5000,
+      "seed": 827266855,
+      "units": [
+        "participant",
+        "seed"
+      ]
+    },
+    "controls": [
+      "single",
+      "shared",
+      "weekday"
+    ],
+    "dataset": "1301-u1",
+    "development_seeds": [
+      37,
+      73,
+      127
+    ],
+    "eligible_hours_end": [
+      1,
+      24
+    ],
+    "horizons": [
+      "short",
+      "medium",
+      "long"
+    ],
+    "locked_seeds": [
+      37,
+      73,
+      127,
+      211,
+      317,
+      419,
+      521
+    ],
+    "lookback_warmup_days": 28,
+    "participants": [
+      "1301",
+      "1302",
+      "1303",
+      "1304",
+      "1305",
+      "1306",
+      "1307",
+      "1308",
+      "1309",
+      "1310",
+      "1311",
+      "1312"
+    ],
+    "primary": "equal mean of positive F1 per participant and horizon, then mean of seeds",
+    "proposal": "independent",
+    "simulation_seeds": {
+      "2031": 4287896785,
+      "2032": 931983463,
+      "2033": 1797298072,
+      "replication": 1327306392,
+      "test": 2422008226
+    },
+    "stress": {
+      "block_hours": 6,
+      "drop_context": 0.5,
+      "seed": 4022635727
+    },
+    "target_absolute": 0.05,
+    "threshold_grid": {
+      "high": 0.99,
+      "low": 0.01,
+      "per_horizon": true,
+      "step": 0.01,
+      "ties": "largest",
+      "where": "calibrate"
+    },
+    "timezone": "Asia/Tokyo",
+    "years": {
+      "calibrate": [
+        2033,
+        1,
+        6
+      ],
+      "development": [
+        2033,
+        7,
+        12
+      ],
+      "replication": [
+        2034
+      ],
+      "test": [
+        2034
+      ],
+      "train": [
+        2031,
+        2032
+      ]
+    }
+  },
+  "version": "1301-u1"
+}

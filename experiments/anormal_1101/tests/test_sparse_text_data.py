@@ -173,3 +173,33 @@ def test_modulation_never_changes_duration_or_mean(n):
         )
         if period == "2033" or n == 1:
             np.testing.assert_array_equal(z, raw)
+
+
+def test_nearest_ignores_self_and_keeps_short_and_duplicate_observations():
+    from experiments.anormal_1101.sparse_text import language
+
+    lines = ["本。", "木", "ＡＢＣ。", "abc", "abcd", "千代紙"]
+    scores = language.nearest_other(lines)
+    np.testing.assert_allclose(scores, [0, 0, 1, 1, 1 / np.sqrt(2), 0])
+    stats = language.material(lines)
+    assert stats["messages"] == 6 and stats["unique"] == 6
+    assert stats["normalized_unique"] == 5 and stats["overlap_at_least_080"] == 2
+    with pytest.raises(ValueError, match="At least"):
+        language.material(["一つ"])
+
+
+def test_no_diagnostics_of_an_unsealed_final_partition(tmp_path):
+    from experiments.anormal_1101.sparse_text import language
+
+    common.write_json(
+        tmp_path / "registered.json", {"plan": PLAN, "version": PLAN["version"]}
+    )
+    with pytest.raises(FileNotFoundError):
+        language.inventory(tmp_path, "final")
+    common.write_json(
+        tmp_path / "selection.json", {"version": PLAN["version"], "complete": False}
+    )
+    with pytest.raises(ValueError, match="Unsealed"):
+        language.inventory(tmp_path, "final")
+    with pytest.raises(ValueError):
+        language.report(tmp_path, tmp_path / "checks", "prefix")

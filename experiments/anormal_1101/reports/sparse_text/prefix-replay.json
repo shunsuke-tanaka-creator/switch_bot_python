@@ -1,0 +1,25 @@
+{
+  "archive": "ca2d10fb8e400c23fe99bbd628416cd2a746ad5e5613119868576d56f8686d4d",
+  "bytes": 2266632982,
+  "data_files": 204,
+  "files": {
+    "features/1301-u1/prefix/observed/catalog.json": "42dc9c5356ea8bc4fcc437e1c01bd1f978fb39d15813e827036f116e3321aeb6",
+    "features/1301-u1/prefix/observed/day.npy": "90d79b0794162bb68bd817d51bf6824ccec7267466481a32b0e46608b0bac83e",
+    "features/1301-u1/prefix/observed/fresh.npy": "35abd187c0c0f4be0db76a94b8d21c78d4da1aea3086f46cbd59f9967c2e5eb3",
+    "features/1301-u1/prefix/observed/history.npy": "983055074d191aa8d3f4ed8531a408d4737eda16944611f767cb9bc196c22ec7",
+    "features/1301-u1/prefix/observed/hour.npy": "11cf5dfd909976547f1bd175778eb059fd88a9871c2748ffaa86d7ab565d731c",
+    "features/1301-u1/prefix/observed/micro.npy": "0dafbdbeba336ca3049684747f7394bdf71913b3cdb118404b5fa18849d232bd",
+    "features/1301-u1/prefix/observed/phase.npy": "dde66711b8cb8084178778c00816225b1d4b14aef2fc4a1294cfcd55301bb24c",
+    "features/1301-u1/prefix/observed/stats.npy": "e31d1995f7662670db25a7829567e8fb86e82fb1b5b48f0e84f53bf5460085ba",
+    "features/1301-u1/prefix/observed/stress.npy": "db60f1e866b645dca0cfa465600c5b114b11b5e5d956389419e496a5209bf210",
+    "features/1301-u1/prefix/observed/visibility.npy": "a68d4b7128dfef0b8a7569a6eb71e90db300a644eb0a40c91e01da8013920f0f",
+    "rhythm/1301-u1/prefix/observed/day.npy": "da6b58e6eea5cb04e177190130dd22807766fea7271985332ef150b1eec5a03b",
+    "rhythm/1301-u1/prefix/observed/day_stats.npy": "354efae120ab7970722dfbb834df6bb728537753a0a39ba87042b799382e3674",
+    "rhythm/1301-u1/prefix/observed/hour.npy": "a4a0a7cc8adac02daedeae84de1ec6389e0c6370be56e4705b81c44ce966d83d",
+    "rhythm/1301-u1/prefix/observed/hour_stats.npy": "a0188e104b8cb9d800a869aa5820bac9e3e60b8c39ebe04819ed3234f2e76f0e",
+    "rhythm/1301-u1/prefix/observed/micro.npy": "38be6e0580961619d4debb66886fa7c900e13bdf2ae13bd097e7000aada28e60",
+    "rhythm/1301-u1/prefix/observed/micro_stats.npy": "5a2152eba10afc270b6f7ff2415ea4807bd2ceba1b6a639d4e13dccb599b4859"
+  },
+  "training": "018f276f0fc25b9bdcf09a6a2bed09489b7d3c7949aa85ad986ec79b7e39cd78",
+  "version": "1301-u1"
+}
