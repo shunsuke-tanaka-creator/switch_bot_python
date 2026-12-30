@@ -1,0 +1,37 @@
+% 追加の節だけを確認する。論文では thesis-k1.tex だけを読み込む。
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec}
+\usepackage[match,scale=1]{luatexja-fontspec}
+\IfFontExistsTF{Noto Serif CJK JP}{
+  \setmainjfont{Noto Serif CJK JP}
+  \setsansjfont{Noto Sans CJK JP}
+  \setmonojfont{Noto Sans CJK JP}
+}{
+  \setmainjfont{Hiragino Mincho ProN}
+  \setsansjfont{Hiragino Kaku Gothic ProN}
+  \setmonojfont{Hiragino Kaku Gothic ProN}
+}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[figure]{hypcap}
+\hypersetup{pdftitle={端末の状態報告の頻度と逸脱の検出（追試1101-k1）}}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{図}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+\IfFileExists{figures/anormal-k1/k1-frequency.pdf}{}{
+  \newcommand{\anormalkfigroot}{../reports/cadence}
+}
+\newcommand{\anormalkbreak}{\clearpage}
+\begin{document}
+\setcounter{chapter}{5}
+\setcounter{section}{1}
+\setcounter{subsection}{5}
+\setcounter{table}{7}
+\setcounter{figure}{3}
+\setcounter{equation}{3}
+\input{thesis-k1}
+\clearpage
+\end{document}

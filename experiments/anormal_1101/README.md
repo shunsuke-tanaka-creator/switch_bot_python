@@ -13,7 +13,7 @@
 |三階層・再帰重み独立|r39|**0.6312**|**0.6995**|**0.5727**|**0.6215**|**13.00%**|
 |曜日・時刻統計|r24|0.5399|0.6034|0.4618|0.5544|19.77%|
 
-[結果と考察](docs/results.md) ／ [修論用の本文・図表と組版手順](docs/manuscript.md) ／ [主な数表](reports/evaluation/results-1101.md) ／ [全試行](reports/development/fits.csv) ／ [再推論の照合結果](reports/replay-verification.json) ／ [再現方法](#小規模な検査と開発側の再現)
+[結果と考察](docs/results.md) ／ [修論用の本文・図表と組版手順](docs/manuscript.md) ／ [追試の節](docs/manuscript-k1.md) ／ [主な数表](reports/evaluation/results-1101.md) ／ [全試行](reports/development/fits.csv) ／ [再推論の照合結果](reports/replay-verification.json) ／ [再現方法](#小規模な検査と開発側の再現)
 
 ![本条件・別シナリオ・欠測条件について、最良対照との差の95%区間と5ポイントの目標を示す](reports/figures/case-differences.png)
 

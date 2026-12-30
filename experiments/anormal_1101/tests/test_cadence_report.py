@@ -68,3 +68,83 @@ def test_k1_public_tables_recover_entire_grid():
             if key == ("timely", "test", "changing", "multi") and name == "macro":
                 assert 100 * expected == pytest.approx(primary["point_gap_pp"])
         assert float(row["estimate"]) == pytest.approx(expected, abs=1e-12)
+
+
+def test_k1_manuscript_tables_and_diagnostic_points_match_replay():
+    tex = (HERE / "docs/thesis-k1.tex").read_text(encoding="utf-8")
+    methods = {
+        "single": "単一LSTM",
+        "shared": "三階層・共有",
+        "independent": "三階層・独立",
+        "weekday": "曜日・時刻統計",
+    }
+    intervals = {
+        (r["arm"], r["rule"], r["method"], r["metric"]): r
+        for r in records("intervals")
+        if r["part"] == "test" and r["regime"] == "changing"
+    }
+    effects = {
+        r["method"]: r
+        for r in records("effects")
+        if (
+            r["arm"],
+            r["part"],
+            r["regime"],
+            r["rule"],
+            r["axis"],
+            r["reference"],
+            r["metric"],
+        )
+        == ("varied", "test", "changing", "multi", "arm", "dense", "macro")
+    }
+
+    def estimate(arm, method, metric="macro", rule="multi"):
+        return float(intervals[arm, rule, method, metric]["estimate"])
+
+    for method, name in methods.items():
+        r = intervals["timely", "multi", method, "macro"]
+        sd = f"{float(r['seed_sd']):.4f}" if r["seed_sd"] else "---"
+        parts = [
+            name,
+            f"{float(r['estimate']):.4f}",
+            f"{float(r['lo']):.4f}～{float(r['hi']):.4f}",
+            sd,
+            *(
+                f"{estimate('timely', method, k):.4f}"
+                for k in ("short", "medium", "long")
+            ),
+        ]
+        assert tex.count(" & ".join(parts) + r"\\") == 1
+        effect = effects[method]
+        low, high = (estimate(arm, method) for arm in ("dense", "varied"))
+        assert high - low == pytest.approx(float(effect["estimate"]), abs=1e-12)
+        parts = [
+            name,
+            f"{low:.4f}",
+            f"{high:.4f}",
+            f"$+{(high - low) * 100:.2f}$",
+            f"$+{float(effect['lo']) * 100:.2f}$～$+{float(effect['hi']) * 100:.2f}$",
+        ]
+        assert tex.count(" & ".join(parts) + r"\\") == 1
+        assert f"{estimate('timely', method, 'any_fpr') * 100:.2f}\\%" in tex
+    for rule in ("raw", "multi"):
+        for metric in ("capped_h", "new_within24"):
+            value = estimate("timely", "independent", metric, rule)
+            assert (
+                f"{value:.2f}時間" if metric == "capped_h" else f"{value * 100:.2f}\\%"
+            ) in tex
+    points = [
+        r
+        for r in records("diagnostics/switches")
+        if (r["part"], r["method"], r["rule"], r["group"])
+        == ("test", "independent", "multi", "elapsed")
+        and r["arm"] in ("dense", "varied")
+        and r["level"] in ("days_1_2", "days_8_28")
+    ]
+    assert len(points) == 4
+    assert all(f"{float(r['changing_any_fpr']) * 100:.2f}\\%" in tex for r in points)
+    assert all(
+        (HERE / f"reports/cadence/{stem}.png").is_file()
+        and f"{{\\anormalkfigroot/{stem}}}" in tex
+        for stem in ("k1-frequency", "k1-readout")
+    )
