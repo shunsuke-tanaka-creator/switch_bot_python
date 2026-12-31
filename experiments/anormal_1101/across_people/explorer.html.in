@@ -88,6 +88,12 @@ details{margin-top:16px}summary{color:var(--accent)}details p{max-width:80ch;mar
  .controls{display:grid;grid-template-columns:auto 1fr auto;width:100%}
  .controls input,.controls select{width:100%;min-width:0}
  .controls button{font-size:14px}
+ .compare .controls{grid-template-columns:1fr 1fr}
+ #filter{grid-area:1/1/2/3}
+ .compare #control{width:100%}
+ .compare .head label{width:100%}
+ h1 .question{display:inline-block}
+ #scores td{font-size:11px;font-variant-numeric:tabular-nums}
  #readout{gap:6px 12px;justify-content:flex-start}
  #readout b{width:100%}
  #readout span{min-width:41%}
@@ -106,7 +112,7 @@ details{margin-top:16px}summary{color:var(--accent)}details p{max-width:80ch;mar
 <body>
 <main>
 <header><div class="kicker">2034年　合成生活ログ　／　36人・2経路</div><span class="small" id="routeInfo"></span></header>
-<h1>本人の普段との違いを、<wbr>いつ検出したか</h1>
+<h1>本人の普段との違いを、<wbr><span class="question">いつ検出したか</span></h1>
 <div class="settings">
  <label>人物群<select id="cohort"><option value="1101-v1">初回 1101</option><option value="1201-n1">追試 1201</option><option value="1301-u1">週1通 1301</option></select></label>
  <label>架空ID<select id="person"></select></label>
@@ -351,7 +357,7 @@ function pair(){
   const cell=document.createElement("div"),caption=document.createElement("span"),x=document.createElement("b"),u=document.createElement("i");
   caption.textContent=name;x.textContent=value;u.textContent=unit;cell.append(caption,x,u);target.append(cell);
  });
- $("explain").textContent="ID "+person.id+"の"+chosen("scale")+"・シード"+val("seed")+"、年間8,760時間。独立型から"+chosen("control")+"を引きました。検出が増えた場合や誤検出が減った場合は、その寄与がプラスになります。";
+ $("explain").textContent="ID "+person.id+"の"+chosen("scale")+"・シード"+val("seed")+"、年間8,760時間。独立型から"+chosen("control")+"を引きました。検出の増加と誤検出の減少は、それぞれF1を高める方向に働きます。";
  filter();
 }
 function annual(){

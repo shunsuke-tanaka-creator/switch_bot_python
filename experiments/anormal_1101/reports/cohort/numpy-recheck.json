@@ -1,0 +1,57 @@
+{
+  "checked_contrasts": 704,
+  "checked_development": 132,
+  "checked_effects": 946,
+  "checked_final": 308,
+  "checked_intervals": 616,
+  "checked_people": 3696,
+  "gaps": [
+    {
+      "condition": "observed",
+      "hi": 0.00945783814715885,
+      "lo": -0.007288311552295281,
+      "part": "test",
+      "point": 0.0025947806583185296
+    },
+    {
+      "condition": "drop_context",
+      "hi": 0.01286592308008298,
+      "lo": -0.0067121831430141995,
+      "part": "test",
+      "point": 0.004889770383949332
+    },
+    {
+      "condition": "block",
+      "hi": 0.009072525660703533,
+      "lo": -0.009043402730075301,
+      "part": "test",
+      "point": 0.0009126088044824066
+    },
+    {
+      "condition": "observed",
+      "hi": 0.0145831875728509,
+      "lo": 0.001594367462759455,
+      "part": "replication",
+      "point": 0.008195353840298791
+    }
+  ],
+  "joint_macro_radius": 0.0246904216803064,
+  "winners": {
+    "independent": [
+      "clock",
+      "original"
+    ],
+    "shared": [
+      "clock",
+      "original"
+    ],
+    "single": [
+      "clock",
+      "change"
+    ],
+    "weekday": [
+      "pooled",
+      "strong"
+    ]
+  }
+}
