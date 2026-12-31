@@ -1,0 +1,1302 @@
+{
+  "at": "2026-12-31T10:02:59+00:00",
+  "completed": 98,
+  "no_final_data": true,
+  "records": [
+    {
+      "files": {
+        "best.pt": "aa3bb9e024268b98fca74ac19b6e6ab81db6ad03a2785b19b3531f98e90f63c0",
+        "epochs.json": "af5828741cb3f82c9e12d1e229fcc5af4493d7f622f63f2b4b4fbb373b4b3e6b",
+        "result.json": "d599cf143101d3f38de6865e7eab2e1e94ffb38a09aa3e520ae12e46f45e4067",
+        "resume.pt": "ed2680e49f0e96f066e3581cca79def15008c1c78342713dbd359f54f9f684fb"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-37"
+    },
+    {
+      "files": {
+        "best.pt": "d0d3c3c409f3db71dfb62a5a3e3d2c295570f11f3cfc7f1e86923236df73adc5",
+        "epochs.json": "c41a7c44142003165623c1581cf889b64118f307c5cab6754250d733dd63013b",
+        "result.json": "7774adf67f346b1a928e3453524482e32c9f5de0a43379f6abf39a4c6e26527f",
+        "resume.pt": "04664096c1a07d49c2362105338ff95f404d047804c6efba8936d202646c0449"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-73"
+    },
+    {
+      "files": {
+        "best.pt": "919afda7af86ee6e4ed65ff7edcea83e9ed2f402eeb6ad93543cf65c873ba4a4",
+        "epochs.json": "acbae94811007f36b53275adf76c456b2d956ed94981a0e266087532bdef5fc4",
+        "result.json": "ff1969a43711ebaeae8b4ad2a950ddf9eb04c6d23b62ac5e8d2b4e8269ed7af3",
+        "resume.pt": "f4adc98fb3d8250a160148bc3c6a7a61b7de6d82166f48460afafefda57525b7"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-127"
+    },
+    {
+      "files": {
+        "best.pt": "e186a308a9ecb89393a326109636b0cb2f5c559fd0284c85c7d0ad4a1269b90e",
+        "epochs.json": "d9c8112a0afde59cd39cd7b0576cc465ebba31153b7ce646a246283d81a6a953",
+        "result.json": "bc2997b6b1590b34fc6803ccc7463ec7efa86cecb8e95fab6e982d2022bbf0ff",
+        "resume.pt": "135627693854f4572baccb56c6f0df6c0ba8b0c2ad71d322d69f17c18affd550"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-211"
+    },
+    {
+      "files": {
+        "best.pt": "e877a075041324c8ac6e3a53725e25b5b8391c85b23305149a9f295d5d3bb837",
+        "epochs.json": "37503890e6a91d5d843ce61192a7eda8a3fdb86eba6db2163b0b8bb3e67457d4",
+        "result.json": "7d32218aa7af5631208359ec35ff224b69e7b393cdd880259d460c7e06c7272d",
+        "resume.pt": "1b55a90e7c63798ba2fc905656744a459459d82d301adfbf24580ff781a859a6"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-317"
+    },
+    {
+      "files": {
+        "best.pt": "fc7c61bbfd822b8d03f5a9aa84c913a90caeb038c92718f31778e279e0b6e881",
+        "epochs.json": "e56c0b3f47eeb8bc1d31c0be0f042efbdf54f297ed08db383f7de3c069d61acb",
+        "result.json": "b8a9b5c95294a93e8b5d554005171bd53f40d7f4ff3ebe74c5ce8e45a30cfdc3",
+        "resume.pt": "ca060233b8e2bb76e7268c0bf99dbb37ef84c5b8a47d45a9bef782ff55b889d9"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-419"
+    },
+    {
+      "files": {
+        "best.pt": "28620eb690532c1a87cf1d961b5853b738b57878efede80135bdd3c8122b2070",
+        "epochs.json": "5bbc8062d55d3413894b784489027f77f2afda1f98c2f750cd4e070cbdfed9c5",
+        "result.json": "9def24fcfdab7c626472c780d5731b41fa273ade933da8472986c573414041e5",
+        "resume.pt": "61910b7bf1f0683e68b3db3dbf057193f4d09995f981f41f720bdb1ed5b53a52"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-original-521"
+    },
+    {
+      "files": {
+        "best.pt": "9dda4e905171e3b29e50fa942d568b2c9d7214d2f7f55e255b896ae71ea4861c",
+        "epochs.json": "0776c4fe7fd308b3b8aa6db19492f6757e5fa007761119c6770f0fdbca2b0985",
+        "result.json": "c69ab61c6f429c75a806d2f0ecdc745a5752726cf9408cd6169603c742c834aa",
+        "resume.pt": "480043cdee042142b2759c39ca755f9ca3bf1ad288a9875b1153c26eb1c1d536"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-37"
+    },
+    {
+      "files": {
+        "best.pt": "335b86163880435b8a1ce0f55e1bd48cd249668dabbdb1ffe89768477f6c8a10",
+        "epochs.json": "11f3ddd00f91b2dfd802ae3efee927a0b264792408c5cacf0fa8edc4a85a7a08",
+        "result.json": "066db9f8c5b94670823d0100a2e487b40a025bfa0169222c259b365bab36c6cb",
+        "resume.pt": "b07bb7e6922a3129d301885467c9e12eacc6244dc12941eb4fa091088c33f32c"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-73"
+    },
+    {
+      "files": {
+        "best.pt": "27cd3e1831a99ddd4be784f5c2738675184aa282f2bf70b01727d096c0f611c6",
+        "epochs.json": "c69eee9d4d394250b8a2d5a1d057b8713bda8503fb852c952efd11e1750f446b",
+        "result.json": "8a48959c7e4045b483004d3af1bff7c8105e083ec153b3eaf58083f6cfb38cb0",
+        "resume.pt": "bb9eedf639090136be65637f15be9003aba887999bf39e263c32f220e66466bb"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-127"
+    },
+    {
+      "files": {
+        "best.pt": "f7b0369dd1a11add003b35e7225f0492de5f8b455f7bd641737e851551ccdc06",
+        "epochs.json": "c6f96bfdcd74c15a7620f1dee6740a4571ed328b4ed8e9f072fde1bff24f6961",
+        "result.json": "b9552bd1ea8c8d0c0b953c6b36c2b48b512b81bcd845886d588a576e7c069b70",
+        "resume.pt": "c636df02607a99a6b4d878eeccd18ce398dd6ace5ef62c75153a3afed01d663c"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-211"
+    },
+    {
+      "files": {
+        "best.pt": "36f4974c19bfed6e3112aec392c325d21d0f8268e91cbb87870d47329fa85e24",
+        "epochs.json": "d4829d2594571d81e6d0f9a99baa585962ee8ec771b6bd9797a43f48803174ad",
+        "result.json": "9685ab66cd5d8432df1da19907bceef819e8cd4bf31df88c402fc8b360916751",
+        "resume.pt": "f2c4a8392e49f671f853b13ccb95f38cfc123a54d18d414336b703aad2029163"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-317"
+    },
+    {
+      "files": {
+        "best.pt": "cd856689069a31489bc7d58dd7a27d298551dddd54aff1b950e2223caeb1d138",
+        "epochs.json": "c626e01fff9f6157b4f42a7bd2d266ce8b970e86b3f96de0afec43ba83ee9d86",
+        "result.json": "1548ad1ab6d71615017802ab779aa78e98fac63a7ad9bc02469d705a715fdd0a",
+        "resume.pt": "2e55443316a3e3fa5000abf6ec690e5abfb713778b14d7fa802b654d111e9ad6"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-419"
+    },
+    {
+      "files": {
+        "best.pt": "f3ffcb85d811627e6ced3d4cc921d47eb8c74e836823b728675a11c94adfe97e",
+        "epochs.json": "5ce0672fdaeaf7145721a58410e363c451eba76d22f5d5743cba9dae20d4d3cf",
+        "result.json": "b9ec1527a14c798026f8587664e56d1c605b79cc8043091a2cc5fcb0209f66ad",
+        "resume.pt": "1dd1f504cb16bf0b6066c39924a3be4124620d5c5c161d45234e4877229d77d8"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-within-521"
+    },
+    {
+      "files": {
+        "best.pt": "505864998d86e101fcd9d07ef435992bd246f0502a5325ebdcd1e6765a1777d0",
+        "epochs.json": "6e26795c6fe22b825505e73d425f3cf0d2cf995e98a133e7c814fba468cc81d5",
+        "result.json": "79247b56a6b45df11738157ed3b45d832232541932733d94d588a3bf12bd74e4",
+        "resume.pt": "0d591de4f47dddaa7b7e16c185be2626832fe9a1d14a1b2eb430d4c51cd19e70"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-37"
+    },
+    {
+      "files": {
+        "best.pt": "73a37815b79dbf7696aed3b2c858d05b52d637849378e2f07e1b4cd32c76b46a",
+        "epochs.json": "cf0c14ea629278d991246be845209c25149a72e5bbde5d97bfcf4401b8d0db70",
+        "result.json": "6827b99ea57d01c26018d40f8db4c7fa98d519cfe1fc7cd6e99413c21f61e83b",
+        "resume.pt": "18e91b07bf971e199d72976fb8ea26aa9b1776b457639f3c734eb6823a27c876"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-73"
+    },
+    {
+      "files": {
+        "best.pt": "464bc5a627651470275c0d5ee1e2c96f3b8db8cc22c2d36f8f838082a3370126",
+        "epochs.json": "3c1b0265966cc3da666e3215a23a18d3eaf504f13ab4f7a499e488b59ab128c4",
+        "result.json": "c3c63fa59f1f5576c62f1b4ebf4b5876bec8c2e9103c29ca492cf586957ff4a6",
+        "resume.pt": "5afa185efdc33e9a285b1976beb12bb3caf332cd01c1877a8ffd0759b872f1d6"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-127"
+    },
+    {
+      "files": {
+        "best.pt": "e31c22b064745675d3fdeb84fb9a5270fd9341648ba4af54fe2d45d053d83ad2",
+        "epochs.json": "064d3dfd868e0474a268a37a980325ac90b1d27ca3b2521e43acbdbd23089936",
+        "result.json": "d80b9fd7a36caab39e6c73a1c190e0290e032005fb379d01f8faf159272317fa",
+        "resume.pt": "076b3fc113005cdbfbd6013bb293b7c8d4ee9ac9277df4631a31b2a2461ca13f"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-211"
+    },
+    {
+      "files": {
+        "best.pt": "967df42376564b31444f50864cd099839bcb014eae5c85322bbe5cc8d40a505e",
+        "epochs.json": "e3673c48f92a4e1b8d0954c25e042f63176a7d37615734324a298b63340c862e",
+        "result.json": "c11b3ba33e4573a2708bcd4df3ff17fe9a229d4e44abdb027f0722ffc462a661",
+        "resume.pt": "54b81a2a9c005e5755c025131eadee79cfd24624193092579dca74e46e8dd5da"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-317"
+    },
+    {
+      "files": {
+        "best.pt": "fa7fccd22941ac0e0aa3b5e3653afc819f0fecbcf55797a755e034e831987491",
+        "epochs.json": "aacef9d13bbe2ae78da7f24caa8456508a8391d43f64907f5cee567bbc67195c",
+        "result.json": "2cc3181c3ac3413a776466414de9a7838e0c7bbbd170b7efa787b3fb47f2015d",
+        "resume.pt": "e6378841aa4f1ae049d66f16499af8b3290e6fb6f72e89de81d8b1fddf1743b1"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-419"
+    },
+    {
+      "files": {
+        "best.pt": "46f14ad640828bed609fef037f8591ca20425af88fbdff4476aeaa757a6775e6",
+        "epochs.json": "ef23d7985610bde97d6ac7c3dbc8f226f1c88cc6e065b77eb4b2aee8e3765e6e",
+        "result.json": "3a8996814434c959e633198a641b3cdd32e818c84a044b82f8b54eb233efd8f3",
+        "resume.pt": "ec9182d99de78c40c6fda65c12ae689e95250d28f6ddafa252ce25167d485487"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-pooled-cross-521"
+    },
+    {
+      "files": {
+        "best.pt": "507e5e755967adf62b600b44bb75e9a78bfa6e3d61b848b7a39f7e15e24487e3",
+        "epochs.json": "e67a595e7c54dc606baf95ed691329982b8e88ca4c8ed061fd09e182132267a5",
+        "result.json": "e5936d2a092cd2b58fac9ce5f8d11ef09afe8a313dae75498fd2b34bf7ba318a",
+        "resume.pt": "a5e2433c34b67ec7cf97de89a8a713d424f92fed159aeb9ead9e23937cafda20"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-37"
+    },
+    {
+      "files": {
+        "best.pt": "21fe6e79b1343c99dfa3b05b3e9db14563f051f850649d5ce5b43f5e8bc9c36b",
+        "epochs.json": "793eb53c1bd916ca1e39080de3fbfbddce10594499232a65136f6184fd28b614",
+        "result.json": "54b989168a3175afddcc0d5c370016a122950a74184c95312cd52ac3eed59b18",
+        "resume.pt": "c4490da492dc31017318f749b084cb68b2f2dc30c4e7245f3677839e1cdc70f0"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-73"
+    },
+    {
+      "files": {
+        "best.pt": "df179bfa20d5d12daf166e64ba4fbb3f55ee8e91e97d678e78560d71cb57ffaa",
+        "epochs.json": "6dfa456209f1b176c31f407478aa98535733f4266f5c4e58c4572041235f5a64",
+        "result.json": "5a7b05533b51080cc64e4557983c34d854d3d2bec1af12d454d4c4c9b4a6d065",
+        "resume.pt": "c587944172e710dcb82e62bd6efed3befd9d7a3a238b15cced2e07bc7399dc91"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-127"
+    },
+    {
+      "files": {
+        "best.pt": "4c91819dc01540ea419ce2ec09a3732f36e7af058c1312eb6dd9a8a5038eb03a",
+        "epochs.json": "b397f89c999d9bd958cb73a3787d8fbab5731f33ab955d8746a78c358a12ebb8",
+        "result.json": "ee9983b9fb06e2506a7c9c20fbbdf4174f5ae2615f74ba6edf3560a258870140",
+        "resume.pt": "e6dec119c7f1f9fed1b32649d4a307b2dfd23a0484b02ce30d4c6272a8685d7e"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-211"
+    },
+    {
+      "files": {
+        "best.pt": "e0215ee7d37bcbbc5e611eb79ac7611d36da4e9cb24e26a5e66ce448b0fe9872",
+        "epochs.json": "9c6473afd46f48364e7795b3e7a38444ffa5d71188f18dca275e164fdd2f9395",
+        "result.json": "5c319f29f9c24d7ed218cc640e4bc3d187bdf62d50646f0b693053d5d319639d",
+        "resume.pt": "1b2d8a8a8a1d0447b202bf885197865f0453ea62b42f20c4f9b65b6e0fadb7fe"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-317"
+    },
+    {
+      "files": {
+        "best.pt": "302bccf0e06e6f7c7f8dce7d8b396d52ed3cb2a7c61740563370d0c361f614f8",
+        "epochs.json": "71900038d229cac2ffb3c8ab50a6e7f45cb7653f98951900058c579508b3e13c",
+        "result.json": "ac94b62a4ca16bf396901ef1c3af1fb83d683306711e40b1edf09eaf17b0068f",
+        "resume.pt": "eecb80da324bbf1b9fb33da2e60b3a417dcdf51832bdbe33f5e0044d20aea997"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-419"
+    },
+    {
+      "files": {
+        "best.pt": "c94fd590b05a9d22b85979d3d10dbf2189afe7f0ca97130818c7189b3eb9a791",
+        "epochs.json": "6651e38b67d73e9f80ae5d37c206873072ba64efcf903c24a2373b75d1aabaef",
+        "result.json": "d4e7ea9a568374de75508281d2dad6c12d523aac2425423e7cce1f34893f1df5",
+        "resume.pt": "31e350971e334610c018f5bdbf541059ae517e72813138cb8f03e8b04b3a9423"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-original-521"
+    },
+    {
+      "files": {
+        "best.pt": "1fd47d2996aca491d13c9094026f52e26ffd08ad883275f1a48c973d40277501",
+        "epochs.json": "c18a14e0f6e3c724546df82d5b259b90c24c3d00a86fcf9225b3f0b9e20c7b64",
+        "result.json": "993229d629cea06c48d4c4fce91f5e6ce270baf1c49380a1daf76af7d6e92e2d",
+        "resume.pt": "1af3ac5e407be2f38ae9d58c6a56eeef2274334267dac188d81d0b5debba25b2"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-37"
+    },
+    {
+      "files": {
+        "best.pt": "81d1390373d8f19502c42d6b22ec9241ff572ead081c166b763c3ca9f2836beb",
+        "epochs.json": "987bf573ec3bb955a778e36efe0dffa17f51afbbdb5ebea5ef29a08bfda58072",
+        "result.json": "bb6e0f02fffc4203b625560393871798f2063ef5267cb6e39305a78ca8383de5",
+        "resume.pt": "b754993c4063ba0fccf7e8661bf4046dce070750adb01ad84d49caa0290ce83e"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-73"
+    },
+    {
+      "files": {
+        "best.pt": "14cba40e8db624e3b77da8d4c9c856d476972f8427573cfe409d55f1771e348b",
+        "epochs.json": "aa784507be017e5333c34e476e61bf72fb6af3c504a0d5710dd7041f91b4fd87",
+        "result.json": "6301882d6830a57de12eef135f9349a5c4c7e67a250f356e2a33dc4519abf694",
+        "resume.pt": "8f3fb3b477b1795389c3acb67b53dcaf71cec1237d281b448dcdc6ba95e25212"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-127"
+    },
+    {
+      "files": {
+        "best.pt": "6d8e7f0f2080f6e8548f284999065aa9873885428c90020bfaa8cdc8d43e2641",
+        "epochs.json": "eefb5bb17c8ed9ee210f21fa841d65e27a445a6b1b5477907045aa57fc582a78",
+        "result.json": "8b206dd066f227ef9b231bc7385571974522a0da9b57a3cf0e8090179cc5e829",
+        "resume.pt": "590563c5af8c36241fde8f24cf9c1fb23c92019e68be118c55467f5dd10b5aca"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-211"
+    },
+    {
+      "files": {
+        "best.pt": "9e39c22f3189b030b93f18e5806d0ccb61d33eb8518d65b71136e556119d4d14",
+        "epochs.json": "e5d72608daef51f0020b30f2ef04fdcdf359a5f266a39568847936121f7e5854",
+        "result.json": "fe88ed43543f41e89f97d91dab57136a305ee3492241c1a5051b1fa9c3669469",
+        "resume.pt": "24e39d455dbce567d61f5ef3041ebebd42456a1817a2b1f6a587629d0aa23d77"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-317"
+    },
+    {
+      "files": {
+        "best.pt": "df3262c93559db11ab22f3056aa3be6618fc141efabf50726351c6e45b460c0b",
+        "epochs.json": "50271f7a1e207ce0511a7bdf9ad09ccef3a49bba455db5a952a4fb5e02185646",
+        "result.json": "ca138ac6ad18e9b864ed40b21428c2734d3b388852797a8c46e60619b3ec802b",
+        "resume.pt": "6e9074866b8494795e71a3f67dc7bceefbb1c9ea46669e90393e8dc4977decc7"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-419"
+    },
+    {
+      "files": {
+        "best.pt": "74122a95fd8be3362a219cfbab3a5cefb422b6773e1ddfaab2d20a2bec006fc2",
+        "epochs.json": "6f9c8c060f31edc7e6f5f5da5edadaa910bb8a5dac16eab19ec41156871bedd5",
+        "result.json": "0d86f4489f418381607eac33a78c458d1366a333750d1e225a3233726a753329",
+        "resume.pt": "5b0ec2ede76debd9f6c23d5cd102144ef78d87de33a989c08544bf99c82b1974"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-within-521"
+    },
+    {
+      "files": {
+        "best.pt": "58baf83dc81f23693afbdd66595f8f6162cbb635904f31e8b79fc97b78633d8e",
+        "epochs.json": "a23f61f4c4de79cd6db4849bd4b451367d68df714ffde552cec18423b6beae79",
+        "result.json": "0a31961e7b47b31785f7db03e3726bf99c4f39e633fd9860ae5db7176d1f4e99",
+        "resume.pt": "3916b632add31b3ac643f9d5fa0181ad2ca4552762601f64ac3ba2a4e87f721a"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-37"
+    },
+    {
+      "files": {
+        "best.pt": "743c7f2f8be1e55e3e68e59caca62526ec7f9f93f47b03d65acd50f764c5e3c5",
+        "epochs.json": "f3fdc5c8fc16df0bb6f95038749c23a82973a3cbe7076ae9248049b852ba30bc",
+        "result.json": "cc3a7a984fbdee5ddda552ad192cfe6fab386ec27aa2cf5ef8554dfe1588bb7c",
+        "resume.pt": "5979b4d74001b5dd0ea19c2ed992d898c68ae8379d3beed496e609fcbcfdf43e"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-73"
+    },
+    {
+      "files": {
+        "best.pt": "a6856c699e4754711ecff2437ef6997725e66b7d0b2bedc6a7b2c66f1da9df9d",
+        "epochs.json": "d7440ec2074405fb60367f4278267bee25da7b25d98122ef1c9a49ac45f6a31a",
+        "result.json": "a2601646f0439efb1d9410e59d1d2e0d6ce28caa3321a280c5dbec95a6f97c86",
+        "resume.pt": "c7c2609955550a62e81d4ff4c7e3f6daac31bb103bd038ce464ea3a109617f0a"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-127"
+    },
+    {
+      "files": {
+        "best.pt": "027540f9dd7d06cfbcc07b536bd6c4d47b4fb323887e9609be5403a3c1a2a68c",
+        "epochs.json": "76747ec21cc3c57836014eb956af9c1e09b70b5c260a328e04ccd735d66277b6",
+        "result.json": "7ea63dca930486acf17b9fae237ab2cfac37f9ba0e637dc903b8d5396eb34560",
+        "resume.pt": "622b52d8d2df93998e52cf71c9c365c38ffc815ecda523ccb10a0e2e26d971ab"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-211"
+    },
+    {
+      "files": {
+        "best.pt": "925daf239bf3458003160313f8b2001084fa8e5f3c7c29549a51c0283f0ea1d3",
+        "epochs.json": "1f33319686f823e90bb1e1bc0104ccdd2e98e4447d446000df1a5323c2a35bf1",
+        "result.json": "e62d7507034dee8cae572b077a55f0ae1190354eaa05983a13aaaad010ca1f18",
+        "resume.pt": "055992c12af7ba02ef2bdf1725302940cb2af46237b0fe305a7be96ba4898ebb"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-317"
+    },
+    {
+      "files": {
+        "best.pt": "76a082f7fae5173d5d0a1841e683bfd7f48368a96b2b4c9acbcd336c4f45fec1",
+        "epochs.json": "86e696c5aba8a157f91b573bd7072f2b4f9f11b51df94774a5768ee51b78bbc1",
+        "result.json": "1b3794939ac075d9655555cfbc47555e79ae02572d2564481f39854885297025",
+        "resume.pt": "0ad2caabd5f876501f62801e15cf26897f4d3e7feaac96765c4e626a17774c72"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-419"
+    },
+    {
+      "files": {
+        "best.pt": "8b35c7e975c3a17c068b10f4a4ba04c17bd0a5b538bb5b4df46db33e474a5320",
+        "epochs.json": "b212113fc7dc7de920fde4376b91db8755e8c1de4bba774554042fef4b6224df",
+        "result.json": "c02d16f49a1acd7c76d4783e20f3d712ca1be5de95c3427ccdc860a7e9150f78",
+        "resume.pt": "3c8ac25c41c54ca8e7afb982ff3d3f901093c646cc7593efc4ccb31db4c87a16"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "single-clock-cross-521"
+    },
+    {
+      "files": {
+        "best.pt": "5cfc62dd4c397017a313cd58df561dc9a8a2565cec42bf2bc52ba4f24a98457e",
+        "epochs.json": "4f290a7881016de6a62a7fdea4e52958130958e0f7475f7afeaa36f7c873e455",
+        "result.json": "3ee9e43263438a33fbccbea07b7ce0d19447f95fccdcfc56c6beb4a9455a970f",
+        "resume.pt": "555875fcc2a707865ac39597d0d9d4d47eb8282490a25d51e04b90b6acaf9d2b"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-37"
+    },
+    {
+      "files": {
+        "best.pt": "7e3afd4258e6314d18ae9e556eb19abb7c10e81a4878bc4b7a932dfa2b8f7883",
+        "epochs.json": "7a1c99a8dbc7b104f319c11ed5d7f91434885e6c1b9ccea23d5144fb6260ffbf",
+        "result.json": "8fa3b99dba6bb9b1c7d2545eac859dab4cf4409ec3ffd83261e25b17db2b145a",
+        "resume.pt": "84006c119ca5665bdadad0b937fdf28b0122e845785b561d5ec9fe44289b10e6"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-73"
+    },
+    {
+      "files": {
+        "best.pt": "a05005012722a517b8401d1425eeb247d6babf0e52d667d570e6a77e0695c432",
+        "epochs.json": "d43b926566cca0abf7e5870da3d76e4b37d15d9bb5f62117cb03c02c1ee431d8",
+        "result.json": "171a58b86c974a71c7778f0145adf305ed99cd88d17ef810d70e8636af085a63",
+        "resume.pt": "4939151872c34b40056d86a0bc10f41da877358374023857673ad53816508f6a"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-127"
+    },
+    {
+      "files": {
+        "best.pt": "58f591a11e8629ba63b7694209c63bf37467c85a7fa42bfe6df5ffa7c15be771",
+        "epochs.json": "dcfdc4381b122409011c8ea8be464a1b6d98f4a86189a106ff3b98a964e7ae38",
+        "result.json": "4e288ece64fda266ae8e920d9d8e2bf6712c54c7455a75c274f1302f03fff693",
+        "resume.pt": "a091f0c6707eec2c9ab4ced4cfe234a8e6b28771c83ad67ba894f4b7ca1f13e8"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-211"
+    },
+    {
+      "files": {
+        "best.pt": "f3632be2d9755a5a1c529bf7aef44349a5d12d01b6d7b6dd630e80cf029a4937",
+        "epochs.json": "499eddbac36f6cda68dfdd2c9fde3dd946d06e124aec692cb1ba8f20a24b5bb8",
+        "result.json": "8fb5e9318e5bdc378ed84e4ee6667296f26661d0a3c31ece7590bf1884fa4c39",
+        "resume.pt": "21ab8687c9366067740ed08a9ca443cc6cc3e84b58c5867c2f11f3a4958cf1bc"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-317"
+    },
+    {
+      "files": {
+        "best.pt": "6300521de60dee14ac1ac1e127aa625a52cdd00a2414517afcb6fe5f0ddfa15c",
+        "epochs.json": "9836048511b250e010e0ddef067690ae0d0cc012a6bdb519d7d24b98b743201f",
+        "result.json": "d7bf2791c5bfff10e0b45655f91d690d113ef77323fd036ec60ee8af219171ce",
+        "resume.pt": "751d089f6e26fbc98b41f13498fb0bafa85b48d1fcf1c4742eb3d35d98cd6454"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-419"
+    },
+    {
+      "files": {
+        "best.pt": "943202168fb6905ef645805e2aadd30a5b52983640f7c3d7242d61fc4476602e",
+        "epochs.json": "a753e87b035359e31d17e2e8c35623be2d18e485692a8de126586c914d2f1b83",
+        "result.json": "ab231d89528bae5f32ad04ebabfbfebedae09cfde252ddc9c57331c246f28081",
+        "resume.pt": "ffbc1a0eb67b179b63ef6a77cb65f5af71ef285db6e52ce250ea99bdb0f3b66f"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-original-521"
+    },
+    {
+      "files": {
+        "best.pt": "6cf6f515dc4126602fa9475a211503e6a4f89a48593e53bee77a8d024720f3cc",
+        "epochs.json": "881050c18bc9f7da0cd5e2cb33cb9212752fa0969c3f06f9bf9471332b8e55d2",
+        "result.json": "b2fa92787c0b6aa6fcc8267b55fa88166bdd933efc795c473b80ce1ca3b81979",
+        "resume.pt": "30ba579ab8e5d9c1b3bcf59b753197b14c26fbf274dbc3e919adb5f9ae881e57"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-37"
+    },
+    {
+      "files": {
+        "best.pt": "b1c869364544ff25568177a24717f57d9e9f0e87208f05e2b55074ee0445b14a",
+        "epochs.json": "8cd6725caf55c87be807b1d49fef5c972bb34a0687ec23013d2a133c2c2b51ca",
+        "result.json": "bc48ed6823caf2775d21d6e2aa3a3bd90f4a857f85741f4b8d31b353b7f7b7fc",
+        "resume.pt": "9aeabfc28653952f9d07d426108e5fda228aa0127c5973e0b8a75aecad043d83"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-73"
+    },
+    {
+      "files": {
+        "best.pt": "85f34bc06faeace62581691340aa4fc68e6e3e996d77443f4f2176c741a8e3d7",
+        "epochs.json": "f0944464db45bc8d9c09604db5a1c5ca3f8e50c9803f01704b22d403d09a543d",
+        "result.json": "0af4302dee001b01408b00931ed5b742c945565fae513020e1e081a864f80eeb",
+        "resume.pt": "198871fbb4cfb3587c211f11e0a66b0d84ad999394cd0bdd536530830d64618a"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-127"
+    },
+    {
+      "files": {
+        "best.pt": "bcdc13fe7b333a7739bdca45d79b1f9067860dc725319ba516bdb1c3c17eb7be",
+        "epochs.json": "91c91f23d86674b7b497a18d2f8ad78655b7f6e2e287fc150bed29e326513a83",
+        "result.json": "c1fae2d85744bfde887a8c1f7a9378ddcebd1f6498385d4b438b9dd875094427",
+        "resume.pt": "df2d428b42802bee531788b063b5226221d1a2d6cc3619df4c7b25776c88d3ca"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-211"
+    },
+    {
+      "files": {
+        "best.pt": "0937358417a7a0d1765642045bed5139722a8599f76627a17284cac77a7f3195",
+        "epochs.json": "6015f26cf12bd84308748425c4b2815cd2748e83956db3d5df10e29581dc8e41",
+        "result.json": "bf01f3e56871cac8858b8b103e3845907e97b7af909ba1f350f72bbe3b937429",
+        "resume.pt": "91c478db97952e059e1f04363cc33433f64747f979d2754d17f1978b2993af34"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-317"
+    },
+    {
+      "files": {
+        "best.pt": "d7fb893556d5fc652d5b201f1935499ff1fa1be6ac03c51e2db50c4c9db6b529",
+        "epochs.json": "93610b246e109a1448fd6c41e3c0df4467a9747492cbf057be636122c58b9ef9",
+        "result.json": "d61c705b88ce18dda8e1e8b271c8375f97d350f9b932c881c2deb2eb55654c7d",
+        "resume.pt": "d7342addc1782b0a62fe3c04b5f214b74f771710631adccc0209be30fca7bc63"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-419"
+    },
+    {
+      "files": {
+        "best.pt": "5cb167ef988b3b7994993d093b85cb6a10b44fba4ee9ed720177236a32ce35e0",
+        "epochs.json": "03272a1e42f7001198eeb6ea85e7ecb557efbe726c092a82d06a4e0485e93cca",
+        "result.json": "b2c54c6f01a6d6b4c42e832e7b226085d2359de053c71d0b833738acce8809e1",
+        "resume.pt": "af3cbcdd006fd1717dd0deaf689106e1f5cfada96ff8740804beef0507d29fbf"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-within-521"
+    },
+    {
+      "files": {
+        "best.pt": "bba2fd9971ff5e13c05e333a2da7abc68872212a067e939b944f0603d54a81fe",
+        "epochs.json": "6d971ccfb052b5d6823413c71753d2c948264904105ccf5076a66e1bff750038",
+        "result.json": "714c46d1dbce12def271f41e269891f1318ff76fb3346953f18e414c07cf4032",
+        "resume.pt": "3b4b76c9aed6c754c251828ebbb3789a9516a17761d61d764b9979d43fc09852"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-37"
+    },
+    {
+      "files": {
+        "best.pt": "f8f64e234f504440f5ecaa3b17244dc9b8773fa2c2f3f6617738e9773867fbed",
+        "epochs.json": "f6a7cf7529819e470ab34c5b67bb44a14794d4337a3d2a1d9ac70aeb9baf53a4",
+        "result.json": "ab1418929163ced9575eed74b8607b00ba6c1e46a20a5a863805770243f380f0",
+        "resume.pt": "584739e5232614f262df7c31faf57453452092a00057bed4c83f9a649ebc3a9e"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-73"
+    },
+    {
+      "files": {
+        "best.pt": "1832b5c0428cbf28498597a236962c789d42efeca76c1c9cb6cd2ec381a2dc57",
+        "epochs.json": "b1a2175e6341052bca76aa9f058aefb3f06540b685e551ad550ddc602255d662",
+        "result.json": "fc0590fbb8106521243de74c29c9671f41d1a626be7f56ff6621c7f8d72c1993",
+        "resume.pt": "4cf975154e523aa19115f265584988eedeef40a30a2704318bc115c898510e0b"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-127"
+    },
+    {
+      "files": {
+        "best.pt": "12190768cfc0c2cb133e54d8f3bf53b6039e7dd3c594a340f585be08854fa932",
+        "epochs.json": "153765974efb0550c8ba8ca6648ecbde4a6a539bccc8abf7e45576c0137888c8",
+        "result.json": "916e10184724588a9ba2cb4edec8c3eeb06fe95f1fb5639844730aec2405f306",
+        "resume.pt": "2fd66c97a244a2e589b59d453caf8e23ade1a8207e40d5d9d43f7eae1de5a931"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-211"
+    },
+    {
+      "files": {
+        "best.pt": "3529c8ce5feca31cff98ca8e665fe97c5b312009115b24de48debf50a5faa864",
+        "epochs.json": "ded2a9b3e0cac3f4c4957e7ab82231cb438d5e408d2093d5304116a6f78188c1",
+        "result.json": "3065435f4e8b9253fa454b24d9e5647162664917ce64270a2fa7469994cb3ce7",
+        "resume.pt": "8869a4182b9c640e97dc1536184cca6932827c2d2e1096a7b31176e55b2e5d9d"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-317"
+    },
+    {
+      "files": {
+        "best.pt": "ebc93eb1041c2440cc9fb8f3baba08411e5fbbb7cedd933a59ed49d837a415de",
+        "epochs.json": "84b7b2e200cddae5f17489ab2179c061ab7e1a9f623541301c3a364dd8ff70fb",
+        "result.json": "4cbc599062f735af0696ec8bf4322a46e3e9664f44382b7d76d8bae58a0734f5",
+        "resume.pt": "9ba0cafb45ebee9ec5d196b92a7673fc6105dcd1edb1000113544a9fcb8b96eb"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-419"
+    },
+    {
+      "files": {
+        "best.pt": "79f91ab8d04b947f3e62cae77eae656a730f9887c8ccf0a2bc5e43acaa201514",
+        "epochs.json": "e5d06f3b386d7f6cbf60847a4516206c52c6510bcff3511102969645f986713b",
+        "result.json": "c42c5eed1bbdf7e4e8c33a68f0ebf9fbd6fdc4058cf26c59338408eafcb5fd34",
+        "resume.pt": "c6816bd3006560aa71d855cca9785a7f099b636e04db8230fe79b878fed27f45"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-pooled-cross-521"
+    },
+    {
+      "files": {
+        "best.pt": "94d87fc72c03fb61b3e607746ac71206c6e6974b8472f1313593703b7703fc20",
+        "epochs.json": "f74fd07c63553039f7bb0fafdfe5010225a46d184f9f04d209da3f867eea7ecf",
+        "result.json": "7d461a3ddb873fcd5fc967df8406e5c31ea040cfd57fb3d934ac764a5d6838e9",
+        "resume.pt": "e6776605a51ed8863b2f7548bf190f3ef4f0ab4fad56cdf606f1459d38a65c60"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-37"
+    },
+    {
+      "files": {
+        "best.pt": "922391311063b750c6c8703dc71638a85ef12c2d45ffe14d91275781449cfed1",
+        "epochs.json": "8ccd6e1019942ee28dc08a8f38dbd28989e33f3ae7047fe8c99556e21caf4341",
+        "result.json": "45418fe6850b1bc84f7d1a82f2e10b0aec47d13d6741002c0b4ff84465c6f8b4",
+        "resume.pt": "19ed764e0ea36683a03ffad8184b31184ce6f247afb96e8ebfd2dd1c34ffa2e3"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-73"
+    },
+    {
+      "files": {
+        "best.pt": "6b2ebbe29611086b387216e6157c7198ce55b4c6c2044762e266b4458399d6c4",
+        "epochs.json": "2cdf61151c3089a030ef640b470d86311fde10a5e9f9b0b829a29a1ade870bec",
+        "result.json": "10609a0f764260b827d366429a725e9d216f54cf74b5eae5d0c8b81bfdc981ff",
+        "resume.pt": "0ea14c756aa1dc02ce28e3210e35c810bca02861f270bd53287c07eaf2d19999"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-127"
+    },
+    {
+      "files": {
+        "best.pt": "c5021f9c93d9c75478c673a51a3dcfb267428595dcf562abdb3decb7c41b2ba2",
+        "epochs.json": "9fac4745c90c074a04e1566edca442a332978aef5e8ce1854bc96cc0d3a75148",
+        "result.json": "3e1b31ea71b4cf4b9732be23718e3bfbe7fcc6828bef8e56c58a65ec1dc8da0c",
+        "resume.pt": "e04ec2242f7313f444cd6826e8a5582377749303c404d5641e36ff2f61bf224b"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-211"
+    },
+    {
+      "files": {
+        "best.pt": "a3a645ab440b4ccf091ca8c02b73f16a7fc411972ca0cc2f4382336f796bfbbd",
+        "epochs.json": "6c72134fde86817b0bbf96ed09323bec59e86e4a5ccdb7928f249ea4cea4d65a",
+        "result.json": "7d18556868417d78fe483d436dc83812b80010d7bebe90da503af19fd7bde75e",
+        "resume.pt": "3e6b263c687391c87aa2b3b57c4d010028d28125714c1b674554c66d6bb46279"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-317"
+    },
+    {
+      "files": {
+        "best.pt": "1920fb6e5e5d4fa77914db67b0c8ed1f9d507bd2f7e534c59e5834f94fbd5c29",
+        "epochs.json": "0ffa0611ab810a55b7189c668b053607f0092b99605c04952f35021be198ce99",
+        "result.json": "b61dc123104bdac19358a959e65afdd3661df747a1c1df0c0fb0e2642c0034ff",
+        "resume.pt": "07acac465920dda6b07cbb4a0b7d686638255cdb423419c68283c7c11e3199b8"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-419"
+    },
+    {
+      "files": {
+        "best.pt": "69db9c48a8ac75e672ebb23d12dab474286de3ea61baaa8066df66ef44b54a98",
+        "epochs.json": "fa49883cd9e1fce98065474705b2d605bfd37e01793b518b6e7302a09b979c65",
+        "result.json": "bb9cbd1be0a36abdb18a304e416b863fde7e5129c92f0230ab600b3df3b9cc8b",
+        "resume.pt": "08a3669b0ef249af9e2f683f6613977dab0e4fff9375008a7f279512df181f71"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-original-521"
+    },
+    {
+      "files": {
+        "best.pt": "7c52303811d3a032b3e20bb5a6a9c2c152420fb1e8f626b2cbc73f6545590e82",
+        "epochs.json": "9c5c5de4647db21f85a2c764a239755159067d559ceb468d7f1aefa033ca2961",
+        "result.json": "f124dc6b57e226a6b975fa7515e104eb75c52dff7c85542493867ba516fb8e53",
+        "resume.pt": "58e4f6745869aa096dead9c80515da1bfc44c4c496158c78947a1b4d574ca872"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-37"
+    },
+    {
+      "files": {
+        "best.pt": "6e5a409311d0102e278793ac942ebd5ebd6a9b998b7975e9efcb7ca12c973897",
+        "epochs.json": "d0cf8fe682546e5ce991efa084ce59c811e9b290dc7719c5ab89089ec790faf3",
+        "result.json": "2d7855cc4b90062079957c14797356b3925b39e1e3e86c179cc4b8a7653763da",
+        "resume.pt": "8ad245d26de44f60a871b1c1372d5f17eda59e9f29cdfce7c06af112c2b72f99"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-73"
+    },
+    {
+      "files": {
+        "best.pt": "cdb477d0668dad5bd20cd2dca32807a93cae4a1d45fd462bba9c72528bc5c118",
+        "epochs.json": "e2a3e7500badab7f168a831a6cc8db09c52bf44df2cdf1fd049629f163073d04",
+        "result.json": "da5475a7787750e3aa5d12e4bd530750427d552d7eba30e6d7ba980c96c37834",
+        "resume.pt": "3decd0e52aa6906c737b7b8417df5d1dd98d765ce2395dec34bacf3f6f0e4c5b"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-127"
+    },
+    {
+      "files": {
+        "best.pt": "d8a0354783d95971d17a8e86a0835b69609d503959a14c8cdedc02b8d7206436",
+        "epochs.json": "b76341b2c4c9ca0a74892b16f4e9ab76265b487813ebb814a1493f8d94b5588f",
+        "result.json": "9fc3f79fca9682b65b85c44a0be12707a61a5c4b227ea9cdb116dc01a0b4f65f",
+        "resume.pt": "9d7777b8cb631683fd03a92045ca354e45e327fd80c8db2b4d37d4e011db5620"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-211"
+    },
+    {
+      "files": {
+        "best.pt": "dc4eb556c33710010c5ab9a76918d7d3dd149f474a90555972943f700d883723",
+        "epochs.json": "0b2197ac217aefe46c13bbee968e1ffc7d6f28b081020bf47d9f2292d99c930b",
+        "result.json": "d9e7287e2f25cd9f4f6448c947e63be7dd9e25e9f404071b52d9323d3d044529",
+        "resume.pt": "61e5fd8b25102367bd838d07f13a83d02e66f583bef4904fe1974939d77b51cd"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-317"
+    },
+    {
+      "files": {
+        "best.pt": "57e12908ed4d5af218905402a4996f62e751362281b93c610885ca98c4040c96",
+        "epochs.json": "974c9e6b7f555ea403c3254bc106378da92beefc5f2459bb5d73550623023dad",
+        "result.json": "c67e73e871abfa75230c87989eb095a900b655848452c53dbb65b2be83c342dd",
+        "resume.pt": "c9aeaf94ce8dd3278c089b170c68792de12f0c090c03f142d004ea2109449e34"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-419"
+    },
+    {
+      "files": {
+        "best.pt": "5f1ac50e4786a8762863e70427e846501223b777e6f221621f0ca0de246a7229",
+        "epochs.json": "f2c2b9189db174b48fae29328548a4ccbbfd4c74ddb476206fdfc0d19b391f23",
+        "result.json": "bdd51e9bc6cb3452773b5b02b5233e1986685adf4c57f6497b3fca1a91f25354",
+        "resume.pt": "f407f2a9404aa516065475a697feea2f6b45d973482f4f0a9c022afb44d1b0ce"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-within-521"
+    },
+    {
+      "files": {
+        "best.pt": "265fac8aa02f32e2dc01e40268ad63a1e4fd6270a39dec8eb399f253dd8ab7ff",
+        "epochs.json": "390f6313d792313e510a49eaa40c2452e43222cf0d0c92e6e5e6c600fe0eea67",
+        "result.json": "9dd6088abc85b6575a69c2901b123d4dfa761b04a5ddc2a048c87af584388aab",
+        "resume.pt": "4092edf2e57c3af3ca4fd54b4e8ad4b02d4fb4f6f2af74e81a1d7f2a29976ec0"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-37"
+    },
+    {
+      "files": {
+        "best.pt": "1c34a5c50b6a2087d8f26323b107547af91d783313babf15e578ea278dcd2c3a",
+        "epochs.json": "18ae3027af80d4303cbdd8a1ee374b2124d5e2f6d34c77fc9004ddfa1854703e",
+        "result.json": "52534ce4f666de3469bf74eda17c2c71b2c14b2739efad23fd249d51af2add08",
+        "resume.pt": "eb9aab7c87d9629c02e91dc03a8f9b322386b19dbc3f28fb28993c3ca9ddbe9b"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-73"
+    },
+    {
+      "files": {
+        "best.pt": "8e78f55aeccf4dc32bde0e0cb8572dd085190b833af60733e664e724f2b747e0",
+        "epochs.json": "bb05cb4ad5b215c88a3be23ac49ce34d9e7e316d553a9bae8efb9c5a7d028de0",
+        "result.json": "a7d576db1945a8c79246fab297d9b371e9f07769e550d46c3f545b01ee62cbad",
+        "resume.pt": "1b400e4e8a477c9d16dd356f01717ba01d090f9ff551c8d4324671eb6656f69c"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-127"
+    },
+    {
+      "files": {
+        "best.pt": "6358a95f74f536e877e0f9dc517f1cc13ace4e5235c5212d1924707e0c4f517f",
+        "epochs.json": "bcdd4e203812e044b01e953c872274e97e4c173bf82f090bb9b0d30563b4bdf8",
+        "result.json": "3ee64adf76fb34fa7405dffff956ff27d00d40a5e660107f69d829a4b277fe36",
+        "resume.pt": "555e592baee515ef0e95897c39a32ac96ee0ad6155b3ac2a3ba8857b922906c1"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-211"
+    },
+    {
+      "files": {
+        "best.pt": "54fb69d57acd6160fa4a4cd1b2966ec13a8b5d82e876bd6f20421e0003ee0950",
+        "epochs.json": "bc858e81ba8528c2c2dee4c1eb8c3af73d1dff1fbcbcca30ecb551b8a4fd5cc3",
+        "result.json": "b23b12f4621997fe62efa6b0e6f03b74e91b743ba3a75b143d590a10c71a5800",
+        "resume.pt": "130d890f91ffa1f0e2d6cf9198342c1ccdd5aec323b07f87d8554b889bb659cb"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-317"
+    },
+    {
+      "files": {
+        "best.pt": "db4d52596c68c28d61d59ec07d80a3b0f68f6df0193c9ce6121945875cc392ce",
+        "epochs.json": "fb6fac9e46b2eeba9e9b9bf0fa2c93dd1d2a0d96b7c916e40dcb0c7fac9bed0c",
+        "result.json": "c3c4e5faa51820d5a35c4819d0043d06782cca2b316ae45adaf5939bca604b62",
+        "resume.pt": "1afb95352e48518141ba8b6de2a34b35e75ba69d53ebc6345c56aed9c486f7d6"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-419"
+    },
+    {
+      "files": {
+        "best.pt": "ba3d7bf8230dbd29a107656a5c2e10af1bb86348152cae3fa5f9fcd9e2ce4cfc",
+        "epochs.json": "e9399199fcf1bb5e2ef007d73a3417dda23a16f12e53c733949e1b1c31cb2ab1",
+        "result.json": "5dfa29a16af2bdde2c4f980bb82a8027d2ae833aa716c15f8d5a0931e44ca814",
+        "resume.pt": "2f5f04692b388c003a7f078e3502d913647474a860a4edd09fe0e5baf444133b"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "shared-clock-cross-521"
+    },
+    {
+      "files": {
+        "best.pt": "dcbec2a61f9d3f83e7694d2aaaed03d32f08747502a1a309efa5faa044706ff9",
+        "epochs.json": "b82c779fd3a244fd29b1af81f2464b75d966ea03dc796fbfdf4eaf5678c270fd",
+        "result.json": "2cc2d01dbd7cbd1f3c231d9813bf74f88afd2aedfc81c3ba3e4b8119e2375174",
+        "resume.pt": "8e24a266088362ba2924014c2d249c539de1dfa8aa4a43ad87e3cf4b1ac821cc"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-37"
+    },
+    {
+      "files": {
+        "best.pt": "23582412010ea56323000b276c7e68c2501c8af41afadb1adf53dd113b452d5a",
+        "epochs.json": "658df24086aad489f1dc413766a4ac3163b6f6b2b05c93cb338dbc4ef575617a",
+        "result.json": "af46303e7cd0020fa0cb8f05d47b985949b8b07f7a39d04bdff1cbba41fc3104",
+        "resume.pt": "e8c90d3da013853a5ee4193ea7e431ba761544b1ce9725fb2af9dae1ae1e953a"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-73"
+    },
+    {
+      "files": {
+        "best.pt": "970528f8d2342d526c0f53e7744346e2f709eecc641b34075e838945d9a7643f",
+        "epochs.json": "468d610b561d81493cf15e761e2b9c3ba779bbf49cd9032a8ef1720986405a06",
+        "result.json": "b3ea5b7c1e9cac0901ede32fab7eb1b1e800adacb13c026fad4c377fae4bca8b",
+        "resume.pt": "6004054acd22a12305e28b14c8e5350fd31b6aa1d8372a11586c5e50c77b6385"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-127"
+    },
+    {
+      "files": {
+        "best.pt": "41553e2e2f516541ce82200c23922a7481d1d67c2b2d51b99464a9416e75d7c4",
+        "epochs.json": "269d13564e3619a10a4309070f6c1e84c4cc1eb52dc0a52829690d0073b06044",
+        "result.json": "8484ed5d11ddf79ec180ee18e650782ed85d0d1efc60cf5d07be989e6412ada1",
+        "resume.pt": "c9842989f0d035135a11d4c4b64dcf28cbb54fcbff66c8631fda676f849b8627"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-211"
+    },
+    {
+      "files": {
+        "best.pt": "7171aa6f1f1eddc9a67d8f079bc470402a476594786da9da739aa9eb8076a722",
+        "epochs.json": "237a16d60937f2fd0f7052f533c4403146434a95cc70d6c1de9abc66162f846d",
+        "result.json": "6fe9bddccaf4049bdd21aee40c51b4d0106faca7c47b9ec70119ce1203a72f02",
+        "resume.pt": "12836628b7a8091bb8c37058c185b2ab8c6964055c4c1df6818d5a22bf864494"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-317"
+    },
+    {
+      "files": {
+        "best.pt": "ade8328829de6352e821d268dd492cdbeb4743bdd458cde6646d15493f5bebbe",
+        "epochs.json": "1a6ff360a9aa9ff4d29a783fdaeddeffb708dd35227491fe8337eb290bcc687e",
+        "result.json": "7dd0a2d9e30933f371630f4165fd62dc37e68eb7533ebd7657c6436ba737c2e3",
+        "resume.pt": "b31eaa29bed2714c51c25a1734d8f1882e27e2c6d4baf145483587da5dd591ab"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-419"
+    },
+    {
+      "files": {
+        "best.pt": "9865997a1ef11d147f010634fedef24e37d6cb13e0649e24b57b767513e15917",
+        "epochs.json": "b172914c553b4401e24f1ed4335d5ffd1e0d78300652a52c22e94360f0c81313",
+        "result.json": "14e4c03cb228e0a70d11d647b11da6b50f7ee5c7bd35d854cd5124556808c546",
+        "resume.pt": "ad5336df1a5e79fdc4e5a5c9d53123fe07bc11c3d581c65383ca8795a7ba5775"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-original-521"
+    },
+    {
+      "files": {
+        "best.pt": "12f0b2f2797272a7337a75da2a4c927813501a26fcd3d90a0761b92b96b7cef0",
+        "epochs.json": "931ff95983826b48979ba6f7cfa8bc0151538927fbc65837405aa0ede15ba0b5",
+        "resume.pt": "2115116e3c9d8d3aee4a4793ed2e94a5716e4d9699006def5d4efa7f35860a4e"
+      },
+      "logged_epochs": 8,
+      "status": "checkpoint",
+      "task": "independent-pooled-within-37"
+    },
+    {
+      "files": {
+        "best.pt": "c9ff685ae5816bc1e1559cebd5f93eadd02bda0ce6714a1da94bd9006256790b",
+        "epochs.json": "0bc74ef04e34ee1d3ad6f2f3930538f619cde7539b918c339c2d47365047240d",
+        "result.json": "b74f0c0bf4834d4dca57a1e819abaa0bf3eb1772f53f392a802837b4da12766b",
+        "resume.pt": "914c1a1c534c48f06752bc5635cce33d4114f3ef672703f62f29e79dfcced072"
+      },
+      "logged_epochs": 12,
+      "status": "complete",
+      "task": "independent-pooled-within-73"
+    },
+    {
+      "files": {
+        "best.pt": "df04f9c2e5b63d2ed37297eacb000759a679de6c5de5fa4c4581c566e71b66f8",
+        "epochs.json": "023a50cc717dd48583fc198f3e7525add4f1e73ba2cad4c77537f9f6e42c3239",
+        "resume.pt": "40b3273052b2b9b940d21f947a1d620d44687501001467b0f0b3d02c37523034"
+      },
+      "logged_epochs": 5,
+      "status": "checkpoint",
+      "task": "independent-pooled-within-127"
+    },
+    {
+      "files": {
+        "best.pt": "e3068f9330d9f0b8909fd267892a86b05409e438da6269f1584eb6739ec7e156",
+        "epochs.json": "5669c8c458e80c7560b7cfe9e8d9d3f3b671007cb95d43f6e679371d1189a43b",
+        "resume.pt": "82a912643ea7a309bedc98306ce52909adcf07f2a5b5baeaee1def7ec8106938"
+      },
+      "logged_epochs": 1,
+      "status": "checkpoint",
+      "task": "independent-pooled-within-211"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-within-317"
+    },
+    {
+      "files": {
+        "best.pt": "06f898c268dd84370310ff87258c21fcb4fbff8838e3334ee018e14c39878f23",
+        "epochs.json": "4b27c962dcefda50b199fdce7010032198504fc008cb098fff51bc736845af52",
+        "resume.pt": "5071ec702c050d4bdcc9baf034eca99f0d3dd339465983d2fe81acb62975e743"
+      },
+      "logged_epochs": 2,
+      "status": "checkpoint",
+      "task": "independent-pooled-within-419"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-within-521"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-37"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-73"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-127"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-211"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-317"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-419"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-pooled-cross-521"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-37"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-73"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-127"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-211"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-317"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-419"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-original-521"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-37"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-73"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-127"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-211"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-317"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-419"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-within-521"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-37"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-73"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-127"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-211"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-317"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-419"
+    },
+    {
+      "files": {},
+      "logged_epochs": 0,
+      "status": "not_started",
+      "task": "independent-clock-cross-521"
+    },
+    {
+      "files": {
+        "epochs.json": "13c8b0049715d337a13c8f6877e26f7f3493f34a698aaf59ee8715d958617b96",
+        "result.json": "489a3ad035e79b9797164bbf022804e5e69b055044450138118ff9e54f14de8d",
+        "statistics.npz": "14988228ccafe1df1a52aabb7538e286e3f68db737f2677749684b77b0cd3b06"
+      },
+      "logged_epochs": 1,
+      "status": "complete",
+      "task": "weekday-pooled-default-0"
+    },
+    {
+      "files": {
+        "epochs.json": "7129fb36338a7d2a9e33f3d8b8f6bd1c92f2756a58e00bc21236c544f1679823",
+        "result.json": "8880116ea50593fba49564666625dd24aca48bcca7b44b331bd42938442b7d1c",
+        "statistics.npz": "b0444a7c37756c3e7290f397c7972ed2227b40ed89f44e349a502207cb370341"
+      },
+      "logged_epochs": 1,
+      "status": "complete",
+      "task": "weekday-pooled-weak-0"
+    },
+    {
+      "files": {
+        "epochs.json": "ed96cc2442234942d601a5327567a169924c82c42185de23a1044fb8cfa4dd4d",
+        "result.json": "2a97f0ecc07e176310b8cf50787cdd8f318d6c941557fb7b03a025d44076b71b",
+        "statistics.npz": "2ae3cdca2190c603d969b5d1294590499a17923a046b0cdaa6b497ffc61db944"
+      },
+      "logged_epochs": 1,
+      "status": "complete",
+      "task": "weekday-pooled-strong-0"
+    },
+    {
+      "files": {
+        "epochs.json": "c39477ce234dd4ba492f13b2c0ae3a8765fbf63419beb4cdc4b1853d3b8ea343",
+        "result.json": "37267f48f91381bc07a5c9ba365868e144e9a051fdb3258e6e2b6487d0ba46aa",
+        "statistics.npz": "b163703bf75c38cc29d3197c53360945e6f07cb6b3dcf4d69b9b9f735524339c"
+      },
+      "logged_epochs": 1,
+      "status": "complete",
+      "task": "weekday-clock-default-0"
+    },
+    {
+      "files": {
+        "epochs.json": "c597c9e2d85393bd77fb0b4697eb61c6c43391c411919dd2ef932627e639e01f",
+        "result.json": "1ae93e4d77bd29e597f48ed8ca45cd1cb7d116c516f001d8e6346933b5e4d02b",
+        "statistics.npz": "1f08e276f12d96d376300205bd544711a54f652e6b1b9b730f04fa8f7ae033d7"
+      },
+      "logged_epochs": 1,
+      "status": "complete",
+      "task": "weekday-clock-weak-0"
+    },
+    {
+      "files": {
+        "epochs.json": "f1ae3d70634954fdae656049f434e93be254e2c2e961a6943a46b85356d12088",
+        "result.json": "fb0980a33a4500d2634656c4fd663fb77c8834b6ac51e6a235a18b46adef0943",
+        "statistics.npz": "e0d669b4900b9952044579eff0bb25a124b369f71e46e426a8014a3cebdff2cb"
+      },
+      "logged_epochs": 1,
+      "status": "complete",
+      "task": "weekday-clock-strong-0"
+    }
+  ],
+  "registered": 132,
+  "training": "018f276f0fc25b9bdcf09a6a2bed09489b7d3c7949aa85ad986ec79b7e39cd78",
+  "version": "1301-u1"
+}
