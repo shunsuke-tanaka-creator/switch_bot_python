@@ -1,0 +1,47 @@
+{
+  "center": [
+    {
+      "axis": "behavior",
+      "estimate": 0.026483665184612412,
+      "hi": 0.06428883868486826,
+      "lo": 0.0023638071972188293,
+      "method": "independent",
+      "metric": "display_rate",
+      "policy": "message",
+      "reference": "presence"
+    },
+    {
+      "axis": "behavior",
+      "estimate": 0.023970616663444803,
+      "hi": 0.057811246008571945,
+      "lo": 0.00294535658224089,
+      "method": "independent",
+      "metric": "correct_rate",
+      "policy": "message",
+      "reference": "presence"
+    },
+    {
+      "axis": "behavior",
+      "estimate": 0.0025130485211676,
+      "hi": 0.007680597489273796,
+      "lo": -0.0011938756455259468,
+      "method": "independent",
+      "metric": "wrong_rate",
+      "policy": "message",
+      "reference": "presence"
+    }
+  ],
+  "files": {
+    "by_text.csv": "1feac324f77fae8bfc58971484780f97e5857e2332c4c7e4cb20da9bc7cdf76d",
+    "counts.csv": "4fe4fe2b69d1ed8f0a319a785d6c2d0cf19159321fed592bd7cf198ee52887e0",
+    "intervals.csv": "c15e65144e2ebc6605b6dba48ae52613fc07d51a5f003d003d0aaed5034743ce",
+    "strata.csv": "df004d9cea9273049d12a48f7ac3bae14d961955d31d8de04a55f687ad6478bf",
+    "summary.csv": "5490fc452bfb1254304e10dc4ce9ed5bca256c54ea923a3dc4d09b6449dea465"
+  },
+  "intervals": 312,
+  "inventory": "1bf62d629eb7e173b62e3cf9c9dcadef35aa0cb55bf0db2c4da4538597a069d6",
+  "plan": "a598f180c3f1e1bee220191f751abb52d9ba189a8327f187968a99ef05b08d3b",
+  "rows": 3696,
+  "slices": 5280,
+  "verified_prior_rates": 48
+}

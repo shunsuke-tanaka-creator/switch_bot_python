@@ -1,0 +1,78 @@
+{
+  "version": "1101-k1",
+  "parent": "1101-v1",
+  "parent_commit": "8feb85138a23f406f7e06a1905202a8c3c48c323",
+  "generator_commit": "ff2c3cb",
+  "seed_origin": 2026122901,
+  "simulation_seeds": {
+    "2031": 1704916070,
+    "2032": 1118647251,
+    "2033": 2587789701,
+    "test": 2739859335,
+    "replication": 3917147250
+  },
+  "exposure_seed": 2254234066,
+  "bootstrap_seed": 475870278,
+  "training": [
+    "timely",
+    "dense",
+    "varied"
+  ],
+  "regimes": [
+    "changing",
+    "all",
+    "active",
+    "loss"
+  ],
+  "rates_train": [
+    0,
+    0.25,
+    0.6,
+    1
+  ],
+  "rates_test": [
+    0,
+    1,
+    0.1,
+    0.4
+  ],
+  "days_train": 14,
+  "days_test": 28,
+  "active_keep": 0.5,
+  "recipe": "r39",
+  "methods": [
+    "single",
+    "shared",
+    "independent",
+    "weekday"
+  ],
+  "seeds": [
+    37,
+    73,
+    127,
+    211,
+    317,
+    419,
+    521
+  ],
+  "suffix_days": [
+    2,
+    7,
+    28
+  ],
+  "readouts": [
+    "raw",
+    "point",
+    "duration",
+    "history",
+    "multi"
+  ],
+  "anchor": {
+    "part": "test",
+    "training": "timely",
+    "regime": "changing",
+    "readout": "multi"
+  },
+  "discard_initial_test_hours": 0,
+  "main_study_replacement": false
+}

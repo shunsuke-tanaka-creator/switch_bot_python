@@ -1,0 +1,559 @@
+{
+  "bytes": 190771200,
+  "estimates": "d27b72db2d5770ebf39e1e79860824b7b799fc72765562e46c1b5f74a280b70c",
+  "fields": 250,
+  "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+  "models": 50,
+  "trials": [
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "weekday",
+        0
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "fae148deab441926fb98a3bbb7b2a184fa41e8c84763681dff6792a6e55c0f46"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "weekday",
+        0
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "0b5f623b52c72f17872a4f4e9ff33b3ac0578a9f7d711163bb5e1b7cd06254e2"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "weekday",
+        0
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "a6f56941dca140bf4ba18e93c124571800cfd0c075b2dc190367507e8cee8379"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "weekday",
+        0
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "911235503f52fa4d9a9ab4b142e3ee211962a928ec34e666b6b148a9ed906f5f"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "weekday",
+        0
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "c278c35d586dacedc47571b2f651a947817efa0c210782a87c2b570893683a2a"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "independent",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "08ee5c36a41967329ff31e25c028458eea5c1d2f9c1e994e26c12b8b5b862962"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "independent",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "275f25f78f3b5f1b7137074dc680118cce0410eb04d649ff010d6a32865337d5"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "independent",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "7e16a96f3a7e1e1431250cfc2910a13bc4217745b68ff706bccf2eb1003dca71"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "independent",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "6b59a864a9a7de555e28864055c9763efd4ec98de1dbc5205ac935c50a7dd791"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "independent",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "f4f3767239a2282edc863c1e6fe3ab4c8d4c05147f8db3e398248fbf89f02436"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "independent",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "independent",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "67bb684dbc30d55ecfdcc6d8d13cb82756a0701aa0dc3fedc49def5f0c3490eb"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "independent",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "732fa1daeeca18860f90f49d58d03360e8189cf7d3a98105571db2d01924c1d0"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "independent",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "2db0df5686e1bf6901e2eb8d039a4ac90c65fc4093a948ce49488477e828823d"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "independent",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "1038b7e6753b39595432d8a06b97b0cba88da6b761be60e2c105055501e20cb8"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "independent",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "58d40fc82a5bc27bde655442e5c96575cab88daa65897b84c3f23d6ca8af2d4a"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "independent",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "93c1f76e75e5a23d249032cfe4f0dd6f90589bdad04c1b1bfdf5e630e1edddf1"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "independent",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "22a58750b3b9e936c28a4353e808c036636d9fd735b31562a39e331115ea80c0"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "independent",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "393bd10049ec846444698647d220c832fb3ef6e96136bbc5ef473383e3ba7571"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "independent",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "c8435caa11e9cb63746fd7d78d90634a998f80d832eb66482eca97c031dbc79e"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "shared",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "8ad94d9858446d2d73a0025a103fcf3809540de487813c2489222d9bba50d111"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "shared",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "0186a3730d6202b5bbd8418c5368bd45dfa9903704e93b70907ecef3cbfff5b4"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "shared",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "0904bc3d2e95d0ad0f3f8b765eede5b6ee935ce120991a06e3933fe1c0e9886c"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "shared",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "64fa11e2b8b2d21e09028b4211955be56bf1ce0910115bfef34f4830df7da043"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "shared",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "4917707648dace7977648599d75193f69e0acfa36b03d60a2190f4105aff9fd1"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "shared",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "5a1f84559cc38929882c50694411b70df4c3b150e26113d8f1d783a77a5fcd45"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "shared",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "c7bff17613f7769ca5893708618b2534665ae2b8add87f56adef3b9e07d65928"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "shared",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "8ba5cded62d33f8bf64ca650eb839c9da47d123364d29347450c3571ae4d3f00"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "shared",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "0e3a9cde1a25caf58d45f6d70f7076924c93054f8e41e9b19a93e17daba4dfe1"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "shared",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "6bf05754480047ef35fe7fa4eac2b727e2f069e83be3ba56c336cd27b74dde6d"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "shared",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "757afe58c1ec91e308d216dc008338bb02c2f2932ac5cc7a76c1dae74b1938a0"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "shared",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "f09c507682824e1640c0c71a2cd4026094a87e8cff4648f5f3d5e7d1042e644a"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "shared",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "51b9af1f6e6ea6df720f3b286e666a783396a00d5fe4a91a8c3252c229e7c08f"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "shared",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "ae332252b81de56bceddbb923e249c82e5e47b0e1fa3d2bb03816b0c4b142bb9"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "shared",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "ef6681c636dd41e40d0e90bcfe9728be73b45d7213ecfa49d2f75c3e7917fbf3"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "single",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "single",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "bcabf8b903f76ef95f7c715735e6affec936d9d4dd522f419e81b40d98f9e7e9"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "single",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "734f6a99060cb8300e0e9f64b5efeed2862705562091b298833fbec4b4e59b57"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "single",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "c7f8fa9379533fb58ba143b62af597ba75555359c373254906af9d18d45bd2de"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "single",
+        37
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "f8ab1c1d21315185ed28a143e6319b3f0733c1ae69d175545ac5f6dff355f8d7"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "single",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "single",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "dcf940d90b8f24fcd2a68aed7ce6fc170169543a3e0e03a528943d81951dd7c1"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "single",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "092b5576386e8f00fa0c3f7a63cc5fe0cf010a4db8387a93b164f7a531f7629a"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "single",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "192a9d22d439607dea60d8a4684d818db379155815f984d53356ae4af5a947c5"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "single",
+        73
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "44d25eba34fadab59cf929a0bea547a283d9e66a7a59bb1d58b484aa1825ffde"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "sentence",
+        "single",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "2c3386d07b7066c50e3ec1ec90d202df149148bd7922f32362e0ab64aa2b6e9a"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "identity",
+        "single",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "08383b691b99ad2917d82d098c059739f0479e402a5cfe01618005fca6b9c9a0"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "blank",
+        "single",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "522396090163b807c08c3ccf610a8555e31d1b532cfbd8b0d14f50c099693601"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "person",
+        "single",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "3e80e1c6b3a8fb263c8ba57c9119376038b4a08d8c39e8fb8c7c96477144c4b4"
+    },
+    {
+      "bytes": 3815424,
+      "fields": 5,
+      "key": [
+        "clock",
+        "single",
+        127
+      ],
+      "lock": "97dbb46c66b5760b75bfaf87818426441ec770abc23ab9ce650cc327e9962a82",
+      "predictions": "f03776de55a511a10b7774c80cd30b08907a09bef17e30d5cae35ab10d46f0cb"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "independent": [
+    "clock",
+    "original"
+  ],
+  "shared": [
+    "clock",
+    "original"
+  ],
+  "single": [
+    "clock",
+    "change"
+  ],
+  "weekday": [
+    "pooled",
+    "strong"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "cases": 1050,
+  "center": [
+    {
+      "contrast": "independent",
+      "estimate": -0.007451722990417568,
+      "hi": 0.0024960934207364804,
+      "lo": -0.019261036269930455,
+      "scope": "macro",
+      "seed_sd": 0.003656840399214964,
+      "seeds": 3,
+      "setting": "error-paired"
+    },
+    {
+      "contrast": "independent-shared",
+      "estimate": -0.009575192883165317,
+      "hi": 0.012193254411253253,
+      "lo": -0.03473470735406428,
+      "scope": "macro",
+      "seed_sd": 0.014789467657474614,
+      "seeds": 3,
+      "setting": "error-paired"
+    }
+  ],
+  "diagnostics": 1080,
+  "estimates": "9d0025d622e31a6bb9adfb47a58f2c4d6f52dc6b50d87876275c5042f80bb5cc",
+  "files": {
+    "forecast_quality.csv": "65aaf954e4bdcaaf91ec9aa2533ee2d67103b6878404aa375b64ca3f6e464aed",
+    "intervals.csv": "f3dfdb16a553adafef974825ef1fbf85665d20467436f1729cbb2d6adaeed464",
+    "long_events.csv": "e1e22ab2c41c54a203087d9d415f1184d0d61e5ceab32f9ade961a23502db6fd",
+    "seeds.csv": "a674dfad6eeca1ad13c4e514de7bd3fa100921a17f84a481b1b731aca816fcaf"
+  },
+  "hours": 52992,
+  "intervals": 260,
+  "lock": "b05595f07f282338c6381559b6bf8e69ea274b03527e73c0fad8852f630215df",
+  "long_events": 21,
+  "reused": 10,
+  "rows": 50,
+  "underway": 2
+}

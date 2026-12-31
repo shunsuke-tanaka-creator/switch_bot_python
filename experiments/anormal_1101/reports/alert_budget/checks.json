@@ -1,0 +1,28 @@
+{
+  "dev_hours": 52992,
+  "exclude_from_delay_only": 2,
+  "files": {
+    "intervals.csv": "7fbf81c358336ff111530470fac05720c9f93d174f56b4cb9fa02526b1f0eeec",
+    "people.csv": "bf3c982ac1e9ff73d29669669942495d1819337fed0d6280ee6ec6a2d31a40ff",
+    "seeds.csv": "ca8b5170ec56274d62e95ed9729c73e95b1fdc9528b3dc631c5c500d2b804623"
+  },
+  "models": 22,
+  "registered_effect": {
+    "cap": 10,
+    "contrast": "independent",
+    "estimate": 0.010655404200422805,
+    "hi": 0.02077323932528843,
+    "lo": 0.00030019049891010977,
+    "rule": "shrink-each",
+    "scope": "macro",
+    "seed_sd": 0.0063591669854944875,
+    "seeds": 7
+  },
+  "rows": {
+    "intervals.csv": 928,
+    "people.csv": 4488,
+    "seeds.csv": 374
+  },
+  "seal": "cad3bcb33f7078738e573166fb82b62adbc41a0c6925d5ac0c31a68069e59e82",
+  "settings": 17
+}

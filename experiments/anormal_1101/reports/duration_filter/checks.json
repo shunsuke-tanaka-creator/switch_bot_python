@@ -1,0 +1,32 @@
+{
+  "files": {
+    "decisions/independent-127.npz": "96d213e44e1be643ddc78c683c81a65c359c3b0220886393d7f3a74e32b37dc7",
+    "decisions/independent-211.npz": "1652c7e0baf42d3b3c712d91eefe272c0361bb4ed69a8ddd4185a0e2970405b2",
+    "decisions/independent-317.npz": "cc908146c7f2b386607cb60d98bd2ca8b623cc539167448c72cbe43f95b6fbe8",
+    "decisions/independent-37.npz": "5ae75faf8704ed738a45058a48eb1688cf26717c01d0da7c7e9c6ca6d9dcb4c9",
+    "decisions/independent-419.npz": "949684ee4603a346d257d38485593c84cd1f7298420545f42dcddd4c2714a01d",
+    "decisions/independent-521.npz": "30f8e8f57d5d624c3beccf5662b573ae90b94e66087ceb66014baf6391873951",
+    "decisions/independent-73.npz": "266946a60cd2ff317eeade568adbe5b3f5973fe189f873f73327fbaf66619511",
+    "decisions/shared-127.npz": "7ea226d872e97fb6ab3cd77ae59885954e503586097f6766a335def113a0019b",
+    "decisions/shared-211.npz": "0efdc39229f867ec5873d948e05a2ee70fea1d52e4fed99b8fd128b38a647519",
+    "decisions/shared-317.npz": "ff975e7f79b249b494cc22e1e96d73880df9d2455b0aabf57890242b086ecb9f",
+    "decisions/shared-37.npz": "6237dca66067e550aaf23e64e3079d497bce5fd39ce422e1b9910b8ce6692ca1",
+    "decisions/shared-419.npz": "f79add7c90dd10da2a6e8c4009efd0bbec65761717f2a751b435804a4c1ecb4e",
+    "decisions/shared-521.npz": "c0ce3aeba06a46e0ffe4244cbee2c2dc1708feae78480c7766207ee4284ce7e9",
+    "decisions/shared-73.npz": "b4b06680e6449caf7689b620376450318358391c74822df70e701fae971ea3ef",
+    "decisions/single-127.npz": "6468d2dfb997bfa60682be0bb558e63a95827b7e4b6840e66d191cdc941089af",
+    "decisions/single-211.npz": "47eab5384f01885f4db555ba3f8df1b36d880f08ec52c80ae4685d8e1018d2a9",
+    "decisions/single-317.npz": "5599047524d56f0339bc3b55ac2a835b98ee5e304948a2aca16580c417bc1ced",
+    "decisions/single-37.npz": "e0f1daba145f6c6b25a2f16fb519fae906b17d1cc35cc783db95d1e42b68f467",
+    "decisions/single-419.npz": "50c59db24353829b637f8901617dd35e34e0d17054fd3bbc480d0f693645f7bb",
+    "decisions/single-521.npz": "81eeda3f79b71a1ba9e23f0b1f84e38f2ab09f4764fb9b4167ef09980256ec89",
+    "decisions/single-73.npz": "8bceea507913677868e60326601a4ba9e0a3854427fe436abdc769ce736e66a9",
+    "decisions/weekday-0.npz": "24d1068d358014e8e7ff6057e1ddf57d955199d8f0292b403cf268898f8394f9",
+    "intervals.csv": "77e6820b01e8196ffbf299497c1c42b8f5f7b6b6d4e154068af23418ed6e4604",
+    "policies.json": "0f426954b61be5beb9d3f2fa2431d899cd7e219b15aafa4b4ae7d359350eae3a",
+    "seeds.csv": "030ac2e4acebe83b0ad2a58587f95692ff83a3284e79a0503814a3445ed49188"
+  },
+  "hours": 52992,
+  "rows": 132,
+  "underway": 2
+}

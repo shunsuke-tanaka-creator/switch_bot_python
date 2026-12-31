@@ -1,0 +1,238 @@
+{
+  "rows": [
+    {
+      "mac": 1915760,
+      "method": "single",
+      "parameters": 72017,
+      "reader": "original",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 2055664,
+      "method": "single",
+      "parameters": 76697,
+      "reader": "within",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 2055664,
+      "method": "single",
+      "parameters": 76697,
+      "reader": "cross",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 2023280,
+      "method": "single",
+      "parameters": 75857,
+      "reader": "original",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 2163184,
+      "method": "single",
+      "parameters": 80537,
+      "reader": "within",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 2163184,
+      "method": "single",
+      "parameters": 80537,
+      "reader": "cross",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 1915760,
+      "method": "shared",
+      "parameters": 72017,
+      "reader": "original",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 2055664,
+      "method": "shared",
+      "parameters": 76697,
+      "reader": "within",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 2055664,
+      "method": "shared",
+      "parameters": 76697,
+      "reader": "cross",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 2023280,
+      "method": "shared",
+      "parameters": 75857,
+      "reader": "original",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 2163184,
+      "method": "shared",
+      "parameters": 80537,
+      "reader": "within",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 2163184,
+      "method": "shared",
+      "parameters": 80537,
+      "reader": "cross",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 862960,
+      "method": "independent",
+      "parameters": 71537,
+      "reader": "original",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 936688,
+      "method": "independent",
+      "parameters": 76217,
+      "reader": "within",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 936688,
+      "method": "independent",
+      "parameters": 76217,
+      "reader": "cross",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "pooled"
+    },
+    {
+      "mac": 970480,
+      "method": "independent",
+      "parameters": 75377,
+      "reader": "original",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 1044208,
+      "method": "independent",
+      "parameters": 80057,
+      "reader": "within",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "mac": 1044208,
+      "method": "independent",
+      "parameters": 80057,
+      "reader": "cross",
+      "shape": [
+        24,
+        3,
+        32
+      ],
+      "view": "clock"
+    },
+    {
+      "method": "weekday",
+      "shape": [
+        24,
+        1222
+      ],
+      "view": "pooled"
+    },
+    {
+      "method": "weekday",
+      "shape": [
+        24,
+        1510
+      ],
+      "view": "clock"
+    }
+  ],
+  "training": "018f276f0fc25b9bdcf09a6a2bed09489b7d3c7949aa85ad986ec79b7e39cd78",
+  "version": "1301-u1"
+}

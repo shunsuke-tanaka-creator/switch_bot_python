@@ -1,0 +1,16 @@
+{
+  "checks/final/balance.csv": "a0b1b59761afb06a0445e465e16ba08f39c37481e6b5ef08349725ef83197e47",
+  "checks/final/balance.json": "cde362e75b287644edd2573ed5c677920da887efda9e11e4c30a1fa26d8f0639",
+  "checks/final/blind-sample.csv": "57e40d33954d4e99844b3a1272d90dd4c815ceba565daefaea86faf25cc797a1",
+  "checks/final/coverage_by_family.csv": "60777630f161d13234c4e991b5da525e2a5eca6d86b9f4013e8a9ff96b270de1",
+  "checks/final/months.csv": "1c9a86899c693ce90300f66842895a9840853397b795ce2832a5c6caaecc0893",
+  "checks/final/overlap-replication.csv": "6ec88aa7726233c33ae42108abe3115b8f25279e2abc7d6846fe8cc873cb80e5",
+  "checks/final/overlap-test.csv": "36aaff8e7e49efbd69e2fe0051e8c3844d2b48bd455db3ac085363de966f9f46",
+  "checks/final/people.csv": "62734689e4eaac80596549ff8507f631a02260ea85525ef7e03560cf1c175aa6",
+  "checks/final/summary.json": "511fa35ac9d9337555d0474be868e039d0002b373605e25e3fcbb52e6561e090",
+  "checks/final/text-review.csv": "27d43ae4593d2ddcb7077ac290620fa9e2dc45a1e0cbeb400a09ca92d753f7a4",
+  "checks/final/text_stats.csv": "5928396aa592e395ee041f6cd3f38af138ca92eb0d38f418f150c7661779ac3f",
+  "corpus/1101-k1/final.json": "6e9ee6b01bc4d45a29172c259cc4a26fe398b53a97d4654cb0978fa40c51d9d3",
+  "vectors/1101-k1/final.json": "5d7e840229798ccb0878085aa4513a5e0dcf55298888496aeae2816485b15ff8",
+  "vectors/1101-k1/final.npz": "049f659760d379fed66e3692f8bebb0f542c2900f5914c58aa68439ce96829e5"
+}

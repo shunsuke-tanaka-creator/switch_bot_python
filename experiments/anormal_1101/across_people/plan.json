@@ -1,0 +1,63 @@
+{
+  "created": "2026-12-30",
+  "cohorts": [
+    "1101-v1",
+    "1201-n1",
+    "1301-u1"
+  ],
+  "parts": [
+    "test",
+    "replication"
+  ],
+  "condition": "observed",
+  "methods": [
+    "single",
+    "shared",
+    "independent",
+    "weekday"
+  ],
+  "horizons": [
+    "short",
+    "medium",
+    "long"
+  ],
+  "first_hours": [
+    1,
+    4,
+    24
+  ],
+  "seeds": {
+    "r39": [
+      37,
+      73,
+      127
+    ],
+    "chosen": [
+      37,
+      73,
+      127,
+      211,
+      317,
+      419,
+      521
+    ]
+  },
+  "methods_order": [
+    "single",
+    "shared",
+    "weekday"
+  ],
+  "matched": {
+    "net": [
+      "pooled",
+      "original"
+    ],
+    "weekday": [
+      "pooled",
+      "default"
+    ]
+  },
+  "bootstrap": 10000,
+  "bootstrap_seed": 202612302235,
+  "goal_gap": 0.05
+}

@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "after": 111,
+      "at": "2033-07-01T09:00:00+09:00",
+      "before": 110,
+      "class_id": "place_d7649dff4bc77107",
+      "inputs": [
+        "1"
+      ],
+      "other_map_unchanged": true,
+      "question": "place"
+    },
+    {
+      "after": 69,
+      "at": "2033-07-01T10:00:00+09:00",
+      "before": 68,
+      "class_id": "task_7811b102b583c71b",
+      "inputs": [
+        "1"
+      ],
+      "other_map_unchanged": true,
+      "question": "task"
+    },
+    {
+      "at": "2033-07-01T11:00:00+09:00",
+      "changed_history_features": 8,
+      "ema_max_abs_change": [
+        0.0,
+        0.0007154941558837891
+      ],
+      "inputs": [
+        "4",
+        "3",
+        "",
+        "4",
+        "2"
+      ],
+      "prob_max_abs_change": [
+        0.0,
+        2.3193657398223877e-05
+      ],
+      "question": "current"
+    },
+    {
+      "at": "2033-07-01T22:00:00+09:00",
+      "changed_history_features": 10,
+      "ema_max_abs_change": [
+        0.0,
+        0.002819538116455078
+      ],
+      "inputs": [
+        "3",
+        "4",
+        "2",
+        "3",
+        "3"
+      ],
+      "prob_max_abs_change": [
+        0.0,
+        0.00018724799156188965
+      ],
+      "question": "daily"
+    }
+  ],
+  "model": "12cbb826883e5bd1661ad5b65fd9bfe74397d490a01b1cd24c3391e072bc6b9f",
+  "participant": "1101"
+}

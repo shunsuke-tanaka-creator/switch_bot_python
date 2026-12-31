@@ -1,0 +1,41 @@
+{
+  "choices": {
+    "independent-127": "32ee3dcb0e99107bb720189cdd0b958f13f325a229770c264945a6ce76decc15",
+    "independent-211": "a6c3076694a339a058a4a9111713afa22ba02222d4e4b60e4cba377fae8a2156",
+    "independent-317": "4b548461ca1b3b2b46cac80566a10016822e08a602e0ee3710cb23e3253dc2a4",
+    "independent-37": "0c3e082037c36aa7112e3344b3f693b7e0bd5ee793c976c8c5a6747b7770fcde",
+    "independent-419": "eb4a2021811286398c55fb1bbfdda1de822adebc158ead0aca70f6a39d5a717d",
+    "independent-521": "819ec7e7c9983326a6c16832e144961610804aaff1849eb66072c2b8ce7b69a7",
+    "independent-73": "52d8453ae52b0d357f06d7f10de96001e2979bec17172a89ff844d7744e2834a",
+    "shared-127": "7a6e80c407361459ce1a164c04e07821a83b0209086441a813d7750546c13e64",
+    "shared-211": "8ab9f2d8aa9f5c01d5a3dfda5fbcfa9404471596b022bf200f89458e19458599",
+    "shared-317": "ba6a47b03d392e2253167dd74d86233f7e4514a493525b48db20957dac83b4ee",
+    "shared-37": "1549f17b40c29400fdfa30263088c285d535dc3f785902f5fdf814b57181bced",
+    "shared-419": "6993cb563b96234d48fb194a8c01f6ac01d2d3a3ce85f6ffb4e540f8943c5b2a",
+    "shared-521": "9bbc3bd507d99aab3155cde381191ddca0a567e6286e5c9b15e327fd7bb8b59f",
+    "shared-73": "818d4f974812ad1cc20c0218bda411fc8d15e7d607c670998dccc6e7e8bba246",
+    "single-127": "f62ea1998209992ead1c6ab82b4a4bd378c1cefea3206b54d396c4e991c24397",
+    "single-211": "bdd545e3993eaaffee2705dc280c64bf791c89fa2f8c57583f07332695d45ab3",
+    "single-317": "9b6d1ce6451a8e86e56d75aa2839d1bd55cd99ae14fd67e33c47e863d33eb0bc",
+    "single-37": "5119a9e58cb446655719caafdfbcaadeea43ea551f7d27b6d4de3a8e45010cf2",
+    "single-419": "b3bbcf0bf622c711f8a7e94fb6b5884cc108ca5072189f86bd524c6f0e7fd85c",
+    "single-521": "ebaee5a59e9243f7c2781970b0382bdf97f9ae555eb451b7f0427f9bdfb8bce1",
+    "single-73": "83aa3f23ab82f287e8cc29fde608f4a00f96a980f9587c7eae21cd73bcc4ecdf",
+    "weekday-0": "e27ef4b8a097379d81545eb20178c9149cb496e922be86815a32e9a737540ccd"
+  },
+  "version": {
+    "prefix": "08e8b4d6026d42629bb396cd56b4a2869d9943ad045897540957916c8dd17c66",
+    "program": {
+      "alert_budget/PLAN.md": "30efc8223d7a37655fde81772cf49af8ec953649880fc9c74ccde2a7be3213fd",
+      "alert_budget/study.py": "a547288c47705c5f501b2ffdd2d687ad6cfab03c0857865918556207921f5334",
+      "alert_budget/thresholds.py": "654f65500f22fe490268bd67790367fcffdb45456463208c1b462166778133f2",
+      "duration_filter/study.py": "a1fb075baad3a1f7a97f6b3d762e7d35490cf79435fc1a1fad239122b48a87d3",
+      "metrics.py": "0da38fb5d6f599f0f50e8f7a9fffcc4b70de59edac037318dc4c528fbf2bf4f4",
+      "native/results.py": "1e64ea43b42f0b3c8d22a445f17d3aa58ed1b8b36c1a2b8a9a8af7ad492434ab",
+      "outcomes.py": "48b8d5fa8db4d4ff55adabc4db7dedda67073085a40157665ae15a5543bf4d75",
+      "reports/decision-policy.json": "7c27edff84e53957ec76b01de645223fadad32ee27e7f020040c341bc1eff166",
+      "uncertainty.py": "e4abc4b1f7f96b719e38a3694777c333f85aa06dfcf9910f973e1eafff013af9"
+    },
+    "scores": "079d3859434ba6f98fef74b74b4c1ad8dbef866fae4bfb49cbf12afd7efe9616"
+  }
+}

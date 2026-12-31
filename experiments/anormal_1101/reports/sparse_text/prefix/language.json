@@ -1,0 +1,123 @@
+{
+  "authored": {
+    "length": {
+      "max": 36.0,
+      "median": 20.0,
+      "min": 3.0,
+      "p05": 11.0,
+      "p95": 28.0,
+      "p99": 31.0
+    },
+    "messages": 2880,
+    "nearest_other": {
+      "max": 0.6719368409052927,
+      "median": 0.20180183819889375,
+      "min": 0.0,
+      "p05": 0.10540925533894598,
+      "p95": 0.35856858280031806,
+      "p99": 0.447213595499958
+    },
+    "normalized_unique": 2880,
+    "overlap_at_least_080": 0,
+    "unique": 2880
+  },
+  "lag_seconds": {
+    "max": 10676.0,
+    "median": 13.0,
+    "min": 1.0,
+    "p05": 2.0,
+    "p95": 3450.9999999999927,
+    "p99": 9354.94
+  },
+  "offered": 1728,
+  "on_time": {
+    "length": {
+      "max": 33.0,
+      "median": 20.0,
+      "min": 5.0,
+      "p05": 11.0,
+      "p95": 28.0,
+      "p99": 30.0
+    },
+    "messages": 1621,
+    "nearest_other": {
+      "max": 0.5714285714285713,
+      "median": 0.18200630207731605,
+      "min": 0.0,
+      "p05": 0.08770580193070293,
+      "p95": 0.34020690871988585,
+      "p99": 0.40718092877362816
+    },
+    "normalized_unique": 1621,
+    "overlap_at_least_080": 0,
+    "unique": 1621
+  },
+  "partition": "prefix",
+  "periods": {
+    "2031": {
+      "complete": 144,
+      "hobby": 192,
+      "life": 192,
+      "on_time": 540,
+      "released": 576,
+      "work": 192
+    },
+    "2032": {
+      "complete": 144,
+      "hobby": 192,
+      "life": 192,
+      "on_time": 545,
+      "released": 576,
+      "work": 192
+    },
+    "2033": {
+      "complete": 143,
+      "hobby": 192,
+      "life": 192,
+      "max_vs_train": {
+        "max": 0.5714285373687744,
+        "median": 0.1670539602637291,
+        "min": 0.0,
+        "p05": 0.07856742292642593,
+        "p95": 0.3112408369779587,
+        "p99": 0.402004587650299
+      },
+      "on_time": 536,
+      "released": 575,
+      "work": 191
+    }
+  },
+  "registration": "e8500443eec54aec4ce26e05e7bfeb56ede9765001f0de83ca845ab8756f6099",
+  "release_table": "1f3ff078125510c6fc491858dd8aebda27fccdd77cf41756e0d97cee63959e67",
+  "released": {
+    "length": {
+      "max": 33.0,
+      "median": 20.0,
+      "min": 5.0,
+      "p05": 11.0,
+      "p95": 28.0,
+      "p99": 30.0
+    },
+    "messages": 1727,
+    "nearest_other": {
+      "max": 0.5714285714285713,
+      "median": 0.1825741858350554,
+      "min": 0.0,
+      "p05": 0.08791056564598759,
+      "p95": 0.34281237668886116,
+      "p99": 0.408248290463863
+    },
+    "normalized_unique": 1727,
+    "overlap_at_least_080": 0,
+    "unique": 1727
+  },
+  "version": "1301-u1",
+  "within_month_gap_hours": {
+    "max": 340.0,
+    "median": 168.0,
+    "min": 30.0,
+    "p05": 110.0,
+    "p95": 221.29999999999995,
+    "p99": 244.0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "additional": true,
+  "conditions": 120,
+  "files": {
+    "simultaneous.csv": "89ddbca9561e8c540b13fa0550a0fc6afc5522e1121c4a356c84cd6bd5a254ed",
+    "strata.csv": "14f789cbd57c144cf4f2c1e5d82f6c71c739f563ea14d93277e9d910692807e2",
+    "switches.csv": "38a909b54772ca0d679e8dd3b17d9aca8a147041aa101302de821a81e2cb4500"
+  },
+  "paired_controls": 3,
+  "selection": "b36798aca35de243521a3df8687ceca2fff85ae6c573e088f53d8944a3d41542",
+  "simultaneous_radius": 0.03394902383808843,
+  "strata_rows": 336,
+  "switch_rows": 384
+}

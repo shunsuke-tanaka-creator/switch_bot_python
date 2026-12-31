@@ -1,0 +1,20 @@
+{
+  "files": {
+    "intervals.csv": "0ac601779a768db198908b0fffef7f0424aa77c6da263c6dc127b272cb84b877",
+    "seeds.csv": "87e9c4043061f77d92e4b1265990190d05d4e707699eff9981588cba214597e6"
+  },
+  "n_hours": 52992,
+  "protocol": "3366cd3f4947c15e78c6e664fea13539cb92225e1653c593be69a2ac4b82607e",
+  "registered_effect": {
+    "contrast": "independent",
+    "estimate": -0.002600784382372545,
+    "hi": 0.004754304907536034,
+    "lo": -0.009833974518328714,
+    "scope": "macro",
+    "seed_sd": 0.0011865304381491035,
+    "seeds": 3,
+    "setting": "stream-window"
+  },
+  "reused_statistic": true,
+  "start_excluded_from_delays_only": 2
+}

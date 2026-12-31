@@ -1,0 +1,78 @@
+{
+  "anchor": {
+    "part": "test",
+    "readout": "multi",
+    "regime": "changing",
+    "training": "timely"
+  },
+  "best_control": "shared",
+  "five_point_gain": false,
+  "interval_pp": [
+    -1.109453692956303,
+    0.3229647062875096
+  ],
+  "macro": {
+    "independent": {
+      "arm": "timely",
+      "estimate": 0.5599182054199572,
+      "hi": 0.5787197353239093,
+      "lo": 0.5383240998816383,
+      "method": "independent",
+      "metric": "macro",
+      "part": "test",
+      "regime": "changing",
+      "rule": "multi",
+      "seed_sd": 0.005898132543379951
+    },
+    "independent-best": {
+      "arm": "timely",
+      "estimate": -0.0026341140338286273,
+      "hi": 0.003229647062875096,
+      "lo": -0.011094536929563031,
+      "method": "independent-best",
+      "metric": "macro",
+      "part": "test",
+      "regime": "changing",
+      "rule": "multi",
+      "seed_sd": null
+    },
+    "shared": {
+      "arm": "timely",
+      "estimate": 0.5625523194537858,
+      "hi": 0.5835133567128592,
+      "lo": 0.5386120245959686,
+      "method": "shared",
+      "metric": "macro",
+      "part": "test",
+      "regime": "changing",
+      "rule": "multi",
+      "seed_sd": 0.005848837142681713
+    },
+    "single": {
+      "arm": "timely",
+      "estimate": 0.5617038492781108,
+      "hi": 0.5819897380270382,
+      "lo": 0.5389174417870849,
+      "method": "single",
+      "metric": "macro",
+      "part": "test",
+      "regime": "changing",
+      "rule": "multi",
+      "seed_sd": 0.007353400660777976
+    },
+    "weekday": {
+      "arm": "timely",
+      "estimate": 0.4000986492141061,
+      "hi": 0.418126135368568,
+      "lo": 0.38193253948302247,
+      "method": "weekday",
+      "metric": "macro",
+      "part": "test",
+      "regime": "changing",
+      "rule": "multi",
+      "seed_sd": null
+    }
+  },
+  "point_gap_pp": -0.26341140338286273,
+  "replaces_main_study": false
+}

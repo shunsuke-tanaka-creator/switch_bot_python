@@ -1,0 +1,36 @@
+{
+  "center": [
+    {
+      "contrast": "independent",
+      "estimate": -0.002598839220288486,
+      "hi": 0.0007081223219343001,
+      "lo": -0.00716708470777865,
+      "scope": "macro",
+      "seed_sd": 0.0020047107846388485,
+      "seeds": 3,
+      "setting": "weekly-state"
+    },
+    {
+      "contrast": "independent-shared",
+      "estimate": -0.0051925951976456875,
+      "hi": 0.0017938354387435286,
+      "lo": -0.014090424226442666,
+      "scope": "macro",
+      "seed_sd": 0.004240738143717268,
+      "seeds": 3,
+      "setting": "weekly-state"
+    }
+  ],
+  "files": {
+    "intervals.csv": "fab0c5f04f19072e341f80d79921816b828ab194cbd4b175f1bf19d48860fdf4",
+    "seeds.csv": "e7c04aee163519c4e6f5550725b125185a8e562719f46e309c7a1245fbb4917c"
+  },
+  "hours": 52992,
+  "intervals": 548,
+  "lock": "bb3a4e634a223e03ddb19a20dcebacd593e2bdc97f41a0c32b6b8f44417aa66e",
+  "long_events": 21,
+  "predictions": "6f8dc784e178ab913e1a5843f37afb166e402ef550a5f9906811a507242508ac",
+  "previous_r39": 60,
+  "rows": 110,
+  "underway": 2
+}

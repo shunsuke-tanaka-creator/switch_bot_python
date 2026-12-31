@@ -1,0 +1,85 @@
+{
+  "version": "1301-u1",
+  "parent": "1101-v1",
+  "parent_commit": "e32d07c09075784283c7d433b9aaac7ddd3330b6",
+  "generator_commit": "ff2c3cb",
+  "participants": [
+    "1301",
+    "1302",
+    "1303",
+    "1304",
+    "1305",
+    "1306",
+    "1307",
+    "1308",
+    "1309",
+    "1310",
+    "1311",
+    "1312"
+  ],
+  "seed_origin": 2026123017,
+  "simulation_seeds": {
+    "2031": 4287896785,
+    "2032": 931983463,
+    "2033": 1797298072,
+    "test": 2422008226,
+    "replication": 1327306392
+  },
+  "stress_seed": 4022635727,
+  "bootstrap_seed": 827266855,
+  "seeds": [
+    37,
+    73,
+    127,
+    211,
+    317,
+    419,
+    521
+  ],
+  "recipe": "r39",
+  "methods": [
+    "single",
+    "shared",
+    "independent",
+    "weekday"
+  ],
+  "inputs": [
+    "pooled",
+    "clock"
+  ],
+  "neural": [
+    "original",
+    "within",
+    "cross"
+  ],
+  "weekday_alpha": [
+    0.012,
+    0.003,
+    0.048
+  ],
+  "epochs": 12,
+  "turns": 4,
+  "arcs_per_person_period": 12,
+  "primary": "test",
+  "conditions": {
+    "test": [
+      "observed",
+      "drop_context",
+      "block"
+    ],
+    "replication": [
+      "observed"
+    ]
+  },
+  "goal_gap": 0.05,
+  "bootstrap": 5000,
+  "attention_width": 8,
+  "message_slots": [
+    1,
+    8,
+    15,
+    22
+  ],
+  "start_jitter_h": 36,
+  "final_modulation": 0.25
+}

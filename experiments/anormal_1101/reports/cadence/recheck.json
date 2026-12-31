@@ -1,0 +1,40 @@
+{
+  "best_control": "shared",
+  "bootstrap_replicates": 5000,
+  "five_point_gain": false,
+  "gap_pp": -0.26341140338290714,
+  "hours_per_case": 105120,
+  "interval_pp": [
+    -1.1094536929563237,
+    0.32296470628749907
+  ],
+  "positive_hours": {
+    "replication": [
+      3531,
+      4455,
+      24288
+    ],
+    "test": [
+      3576,
+      4908,
+      23280
+    ]
+  },
+  "scores": {
+    "independent": 0.5599182054199571,
+    "shared": 0.5625523194537861,
+    "single": 0.5617038492781108,
+    "weekday": 0.40009864921410615
+  },
+  "selection": "b36798aca35de243521a3df8687ceca2fff85ae6c573e088f53d8944a3d41542",
+  "status": "passed",
+  "verified_rows": {
+    "adaptation": 31680,
+    "effects": 9504,
+    "events": 126720,
+    "intervals": 6600,
+    "people": 31680,
+    "seeds": 2640
+  },
+  "version": "1101-k1"
+}

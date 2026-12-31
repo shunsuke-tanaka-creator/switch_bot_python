@@ -1,0 +1,24 @@
+{
+  "bytes": 2266633013,
+  "data_files": 202,
+  "files": {
+    "features/1201-n1/prefix/observed/catalog.json": "f9a70d8f8ebcd4ceb07fe1ed92fe6c1bef62e6dfb5d916bf9e428966dc5bf383",
+    "features/1201-n1/prefix/observed/day.npy": "8e1c7d42aa7f6b801d156e301bbe71db83225b85a5e530d3f336ad3b2fc328d2",
+    "features/1201-n1/prefix/observed/fresh.npy": "d9dbf527a354874005e1e9a9d47b72195312a3ce915c6897015a2fae74a4794a",
+    "features/1201-n1/prefix/observed/history.npy": "a9f05d9ffb7a3323d013be7eb8644e8a63c46d1633ab0a3408363bb1af653757",
+    "features/1201-n1/prefix/observed/hour.npy": "4e2f4dd805782685d4e86b6aa79221cbcafe1b8c145892eb72d834928b4e8500",
+    "features/1201-n1/prefix/observed/micro.npy": "a8c4e8e35a18c405252b3fc92891af5e6500d23a87ba34496154619b5f5b192c",
+    "features/1201-n1/prefix/observed/phase.npy": "dde66711b8cb8084178778c00816225b1d4b14aef2fc4a1294cfcd55301bb24c",
+    "features/1201-n1/prefix/observed/stats.npy": "d37e7c42486129f7dbae5abd6236c78e2bc9cbcbb5715f6056a2c82f81b99fa6",
+    "features/1201-n1/prefix/observed/stress.npy": "db60f1e866b645dca0cfa465600c5b114b11b5e5d956389419e496a5209bf210",
+    "features/1201-n1/prefix/observed/visibility.npy": "774de41e20dfa6409daa85596235e3c0076e6bb17cbfb3847340f9283a7c5d66",
+    "rhythm/1201-n1/prefix/observed/day.npy": "cf62f57ae2d296203f51ce0418329a3eafc686b60e6789b20310cdb839e01d98",
+    "rhythm/1201-n1/prefix/observed/day_stats.npy": "bcd12cec16dbf6903ddc58def363c56a01ee733f665280f8e6723ca034dfa453",
+    "rhythm/1201-n1/prefix/observed/hour.npy": "38b738e45c69f808f6a3a02c0888d59b7226050a536687530cf92ad58fd7d700",
+    "rhythm/1201-n1/prefix/observed/hour_stats.npy": "dee6a6918e427ba91fd9f680e011b860299db6c21efdc60b4b2626e56154bc9e",
+    "rhythm/1201-n1/prefix/observed/micro.npy": "406362b36a65bbe649b72cc4fec936f182a755db28e320d27525aa89c30da8c3",
+    "rhythm/1201-n1/prefix/observed/micro_stats.npy": "4ecb6a909a496217ba8b5d0e2e80c54b4e1ee2f1c9b61832b62cb45d60115b09"
+  },
+  "training": "81509fa8e4bc84b7f76faf309323a239f85a63a17738ec3c32caf86cbffb59c2",
+  "version": "1201-n1"
+}

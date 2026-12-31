@@ -1,0 +1,360 @@
+{
+  "arrays": 135,
+  "bytes": 103016448,
+  "checked": [
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-single-37/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "6ae70c502fe111b4720d4c56a630ab20955dc61cf41f354eb3677412b4133f96"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-single-37/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "ce0c11008ba2264849e1465a7414c8d200a65cf33c888991aa129c9956d66454"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-shared-37/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "1810e543a3f96cd17e076eee22f4e5736dafd0c1f716ebd34d557a9bfdf66428"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-shared-37/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "46c8851a95bce6798a2213f2224b952f70f30e10e74ebe5dda868d17accb03cd"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-independent-37/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "e17186bf44eb5494034bc339b858339e4ae03c24f7b710ce0d6fe798154ba45c"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-independent-37/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "422e866b936dbeb17544c787132c503bcc9aee333d23ddaa27d1ba818f33f9f9"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-single-37/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "f64eac6d7136f4200a6c146d66a14c858dc6c0897b50d9c4586eed005eef4376"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-shared-37/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "e1573d37c92cf82fa4c88c8735b63469dea90abccc12f031ed622c2fff2cf19a"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-independent-37/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "e1158bcf4fe9e2125419870f1d46808fe3656b7c699357b6c45656f90f07ad77"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-single-73/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "b7b1a65c3b8ca4428625400b0cdd37791fdc46b06da5156881d6e0b9f7a98327"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-single-73/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "b0a476f47c2ee748a689c44be1d5f0fd708ac8039ccef23e805094a7ceb77e7b"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-shared-73/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "a3aafa3745de462c72e0f5ca0aadd5b55a954c727aec31af4f618f487772b466"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-shared-73/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "b9bb165668efdd7d10d106f4c5bacaaa88a73ea435936e8a3be51f51eed691e3"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-independent-73/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "6459fa5fe81fb86f2ae7c5a8819f788b0c8415898aae0738272cd1cc53b7e03b"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-independent-73/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "63dcd64195c629a67201de2aa7a49ad0153a189b435e2b762c2588746e464738"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-single-73/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "97395544f9e67f2c9e5acfd26965b184d7b2e128784b46542a16cd27ae06a052"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-shared-73/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "8d0eeba9aec8cc1f6cf6a4faf409ec16ceee0174da4645cdbe1a9b7bfb321fd0"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-independent-73/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "efa6fbac90d096f5de1d7fc83be3d93898348bf7bcae698d5ce4c42302e0abf2"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-single-127/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "22804e7737c92a960a34c547df10d300e2fa1ba2cb25b3b368c9fa81c4bccbbc"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-single-127/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "109e212c3fffd9cf74412439720aac2f125778281ced89c797bdb26dbc557d19"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-shared-127/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "783c1168aa09eb0fb248828a5128e310a16ee278d0fa99d7e76672d9ff4ae904"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-shared-127/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "f1784504df97e39e44344f172e5901df0f19366472bc413a4d32be83a7a9a29e"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-independent-127/switch.npz",
+      "participant_hours": 52992,
+      "sha256": "a8bde42230c8eeeb5eec478e3e9c2d44a0f6e03b5794af01d90df838346842ae"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "stream-independent-127/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "a79368739bd127d5a2b3db1890e90a7eec2269a3fd1b17843db15fcc992f2399"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-single-127/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "e0775ef01be24f588dae9e36fdd05d5602783860effb9bb36799a2dccd46e2b6"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-shared-127/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "e58300295bcb412d76e217e518dee47f7bb58d7fe466bc8cf3ed9fe06b863047"
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "forecast": "window-independent-127/dev.npz",
+      "participant_hours": 52992,
+      "sha256": "e1033972e3d59d63318ba41738d9a0639224b5fa0e22ebb6075491fb19d68ce1"
+    }
+  ],
+  "count": 27,
+  "exact": true,
+  "plan": "3366cd3f4947c15e78c6e664fea13539cb92225e1653c593be69a2ac4b82607e"
+}

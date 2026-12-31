@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "answered": 25289,
+    "candidates": 46045,
+    "complete": 48,
+    "displayed": 33079,
+    "hidden": 12966,
+    "offered": 192,
+    "realized": 192
+  },
+  "files": {
+    "conversations.csv": "3ab88c78615ab41c0eca7d7d2baf435f413e44437def93fd3635380cf8de905e",
+    "prompts.csv": "147fc1684bb2826dc718088976e0a908da2e29ebe2c5972639b74843bb8aeb3e"
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "bytes": 114462720,
+  "checks": [
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "ffb80663715a14db4bf93610fd0af9188ae209690035fe84969e9888b4cd1900",
+      "trial": [
+        "magnitude",
+        "weekday",
+        0
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "99941eaf41794d91ef7a7bd5e6bc567596339cd7760415a616a2320bd130bc13",
+      "trial": [
+        "relative",
+        "weekday",
+        0
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "03a748982f84e76883d3938f9b139ead12abc0d1d08a8b3a83f52e5b6ebff312",
+      "trial": [
+        "clock",
+        "weekday",
+        0
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "c4feaf324f53a0155bde718a5f2c88564dd965c012a8173adb5d03995b883e5d",
+      "trial": [
+        "magnitude",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "3d6bf9f6fa90123464355e421824bdb636bf9c655675c8085fa1c68fc52dd6fa",
+      "trial": [
+        "relative",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "8ff98465249c9f1dd8dd47d362c0cb90498ef16952b0c0bb95a82098d8156ebc",
+      "trial": [
+        "clock",
+        "independent",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "trial": [
+        "magnitude",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "0178173e38fb4fa5a0e1f46847590f1a68ca73045d5ed10dc62823c0440c543c",
+      "trial": [
+        "relative",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "7b51699ca6af691b95eb7a133df498a7f2593a7e30f5932a18d8a3d487c3efd9",
+      "trial": [
+        "clock",
+        "independent",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "a87ad38688ac42e6809ec57392ec9711b0f0c262dd4112f25b8de903e188c320",
+      "trial": [
+        "magnitude",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "b5e17c08d01f4a25fd5eb07dfdc5612fb717ee99cf42745d2b6c4099b1d03eb1",
+      "trial": [
+        "relative",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "ecd1d86d802be9e1988127ac992300c1d47e0d19d378aa529e1ab1641445a9c8",
+      "trial": [
+        "clock",
+        "independent",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "59f5cc83f03d047c62fe92c4527321ceeb44125e1e04860e7aaaa4165b97a196",
+      "trial": [
+        "magnitude",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "7bc2d9d0e933ac0cf65f00f6e308bed5455495238c9100811f4e3ff12db6d4bb",
+      "trial": [
+        "relative",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "1897f081d9ad4c76edad44a16d4c9e60d614ef378a198a3b3aa8bd3d4bf56dbe",
+      "trial": [
+        "clock",
+        "shared",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "217bfabab0e26499f7bddf0701b9b03f3c220814936877d642b465458e763e5e",
+      "trial": [
+        "magnitude",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "9b02cfbae50e407828e43b6561e3216f0b54f9df0e088a5ef6a6c8e26cae9fad",
+      "trial": [
+        "relative",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "bc7b2d9a2780c27b58e1d75a129869f0dfc791baafb04399e3469a0dab2b2ab8",
+      "trial": [
+        "clock",
+        "shared",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "722e6d9d90268b408111507d640f394041f29ab512dd3cdc34ea8c744b983d6e",
+      "trial": [
+        "magnitude",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "6bc0d415fe040416f8447425df2c3d0c1eb26e4f5f0f7f0c707f23ae876b8268",
+      "trial": [
+        "relative",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "c2192e8a8ff296cac35371080f49a5d5b6ecdc5af28034c1f60462e58ec1353a",
+      "trial": [
+        "clock",
+        "shared",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "trial": [
+        "magnitude",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "b9018ed046414c08c4d0b7f2d44418a97a0715b8ac3b797bbd77e5df349815ea",
+      "trial": [
+        "relative",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "cd4a874ebab33bcef1cced3d943728531c6e5220f47489f9d6f92d7fac8fbbac",
+      "trial": [
+        "clock",
+        "single",
+        37
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "trial": [
+        "magnitude",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "19d65d6f596530bc190c810b08cf0b7b0d72266c5123428779bb1b662ac7f933",
+      "trial": [
+        "relative",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "e00f75a58b75d7ba50a4030882c0e0ef33c0c5a0e78d13f9db0c5c203777d6a6",
+      "trial": [
+        "clock",
+        "single",
+        73
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "670486de6cb60b36f1c169d841a506bccfecc2de285919d93f8545422b60438f",
+      "trial": [
+        "magnitude",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "1e1f17bd8be04d83e2e38e7efbc590a2915bdddcf2b3c5a44b55589db413156a",
+      "trial": [
+        "relative",
+        "single",
+        127
+      ]
+    },
+    {
+      "bytes": 3815424,
+      "fields": [
+        "confidence",
+        "ema",
+        "ids",
+        "margin",
+        "prob"
+      ],
+      "hours": 52992,
+      "sha256": "793caa9883ed90efe6d7549c78e22ff8004f151e3245cb7a5ef72e9f6d94f29e",
+      "trial": [
+        "clock",
+        "single",
+        127
+      ]
+    }
+  ],
+  "fields": 150,
+  "inventory": "458616710364b4c4cca9f55da725686b463432d792513065718f37c66db0d2d4",
+  "trials": 30
+}

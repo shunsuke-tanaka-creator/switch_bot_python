@@ -1,0 +1,48 @@
+{
+  "files": {
+    "adaptation.csv": "36bccfbf1737ca1ada4b82290a406c45de28e0e958be60531a33a095fef6682c",
+    "anchor.json": "2aa7287b04ffaa225c1b8baf4a80c9c7e440aed156a2ce848e3ed1ec329d6216",
+    "auxiliary.csv": "ba6062698ca67d83d1b01a6df73e4a230e159160bfcf252b0aa673ef0eeea865",
+    "coverage.csv": "f690f24f1b3459440e3d48d2e5e9f5d7636d6d63debeddf4cdf860d9fdeba0cb",
+    "effects.csv": "05e03adb064cc398abbf42f1b50dc510874af99860c5f57aeeebc7abe7454706",
+    "events.csv": "35840e02f3b7afbfa177a362ef41c7f212a46f07f49357284f88ac756dcaa82c",
+    "inference.csv": "6d3ff91b0195bafa05713c276c9d4fb236476c57bf401f2df89d942d8268b079",
+    "intervals.csv": "59122997a7592f1a1dd6a0fac12d26fb47200fac82613111a7323d1d8116a822",
+    "people.csv": "93b8f7a56ac2ba13a1090261fc59bbf12fa05f4ab5f565bf523bad8443b670e7",
+    "seeds.csv": "942c7638c252a4282b769212bb6fb0302f4a3ac7736df70b9f304959ad4af111"
+  },
+  "rows": {
+    "adaptation": 31680,
+    "auxiliary": 528,
+    "coverage": 288,
+    "effects": 9504,
+    "events": 126720,
+    "inference": 440,
+    "intervals": 6600,
+    "people": 31680,
+    "seeds": 2640
+  },
+  "source": {
+    "bootstrap_seed": 475870278,
+    "branches": "412d6a74339e2aa6622cad40c27922f517c57247b87db7db56d2c9a49e6e869b",
+    "forecasts": "3b063333d68b2f1f7604d73279deaafc37282e0e6197fa6fc817c852346d87fb",
+    "hours_per_branch": {
+      "replication": 105120,
+      "test": 105120
+    },
+    "readouts": [
+      "raw",
+      "point",
+      "duration",
+      "history",
+      "multi"
+    ],
+    "replicates": 5000,
+    "seal": "b36798aca35de243521a3df8687ceca2fff85ae6c573e088f53d8944a3d41542",
+    "units": [
+      "participant",
+      "seed"
+    ],
+    "version": "1101-k1"
+  }
+}

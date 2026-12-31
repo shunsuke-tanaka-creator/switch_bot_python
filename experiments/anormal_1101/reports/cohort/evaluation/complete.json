@@ -1,0 +1,25 @@
+{
+  "files": {
+    "adaptation.csv": "74c3a0d3ba810b9a54f0950643825b1a584ee51f2269df09875c6f24fef2bd48",
+    "comparisons.csv": "320c9a4d1c0a549f6f0c596f10eba4b939ee952168290a58da18c8482e8f994c",
+    "delays.csv": "cb6fd866ff44683e3fb4f5d9fee37ae34b172201c475ed3f7770a4a33e08140b",
+    "effects.csv": "4ae8e516edacb69240ea93261feeb906aa94a821c261b530b40b57d7c50069c0",
+    "hourly-replication-observed.npz": "0dc109398d1f7cd4835e7e0cdce000ba0bb1f5b819427c10d2b1464aec5833c0",
+    "hourly-test-block.npz": "aec119a76cc2004c3d0b19239ca3e7050c7321d2705586640cdbbcd6363a27c2",
+    "hourly-test-drop_context.npz": "1ffe2626e45256e5f42e1503de84fa06b7b651ecc6633eb9b975ac73849a28cf",
+    "hourly-test-observed.npz": "d878901f05307fe0592f1533eee8421e5444c4a7419120ebfa04a15dbf1aebeb",
+    "identities.csv": "efddc2395bb4418b035dfaa1c1e3c30f74a35606c7bf8fc1abd3950c3b1b681a",
+    "intervals.csv": "9c3e820b9d96298d646c0a2c9724efbe63913fafcbc98902c59665c0c1c29544",
+    "joint.csv": "16988897aa76a97213ae7bbb2e4b9817e4a4e841aecd7c69b3d8657fd47f82a9",
+    "long_events.csv": "5283d662b92aec2bfdfa3325dcfbbc00d7ddfdfdee2e28632645b0b20e799475",
+    "people.csv": "d8ca878eaaa1c133c2ae60c5c93cefa316c22bfcc8a7286da07f25ac79373ab0",
+    "seeds.csv": "ea751c8883624333cc5db204b3d252fa72ccfa985c444eb00523ffd689a87376",
+    "states.csv": "de2704151cea684a34731e032338bddd0af570ac5d17117f433a0da29774a77a",
+    "stratified.csv": "91bd4754b92753a5086805d5011f40b3ee7d1dbd83f8de7d03919a7900e5b848",
+    "verdict.json": "7b256db9b807e0ea451f271757689b3b8fdb017237ab56f07322d0feca8b6967",
+    "weather.csv": "196e9ca50266744babd5815e64e31d26ffac9c1070fc15409451f13c6ff5f47a"
+  },
+  "predictions": "5144a2a9b7496812228475100ec3ff5a017b6a8dfd5d452c7d64ad97b3643940",
+  "selection": "e78568612e90fb7482ac802af0e8fea472360cc246b7b7177e6fe1368ff85700",
+  "version": "1201-n1"
+}

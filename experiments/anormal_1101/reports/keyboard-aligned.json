@@ -1,0 +1,176 @@
+{
+  "code": {
+    "aggregate.py": "62a58931bc4e29a6630fe7dda324fc231f7f89cb718bd03e94242b86838cb282",
+    "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+    "client_inputs.py": "09e0d0defc65c3d7651e60574df5fffd83a7b6b629aeed45d93c9fae4000bda4",
+    "client_match.py": "cfc7f35fd2abc6a578eec96bc684d0efcc2c7973f793a8bc49cc90d3956e3fcb",
+    "client_policy.py": "aea03ca1de205e88d8ac6f29a817edf57322f587ea4bf45eaa23696760e53562",
+    "client_profile.py": "27b283c982cbc8465cfe7f135e26e14ab486eba0ad919f359648e9d6cc414a28",
+    "client_sensitivity.py": "524e2eb0d115a7dc6ad689717b5b3252b7c1bec48c540d047561e1cc21c30d23",
+    "client_train.py": "49b02011bac7fff172879dc55f8819de77755c486c3805e38bd7c6674899493d",
+    "docs/client-aligned.md": "4a289a590ebbdd70ae297ed594af8857c93272dd05dfd63f5d1a981eab54c91a",
+    "features.py": "ab0fbf438e8871962da0752ec1f43ded62113b3536001ed33d943ea94b25ccdc",
+    "metrics.py": "0da38fb5d6f599f0f50e8f7a9fffcc4b70de59edac037318dc4c528fbf2bf4f4",
+    "network.py": "ed6819f995aaf6d4db0aeda705de4bf7fa503fbc61507f2b2370c3b8f280a913",
+    "outcomes.py": "48b8d5fa8db4d4ff55adabc4db7dedda67073085a40157665ae15a5543bf4d75",
+    "prepare.py": "7715c20c0cea3ebe736c51c507764c8286b898cf69413ca8473734b2d581ae51",
+    "protocol.json": "75a51db96a674b34ff94b8d75cad8af19523071aa821572476e92d85478c8b94",
+    "recipes/r39.json": "4d83f6ab6b157d4ad96f7f3063b3d25edfcd8870af686d02faf68ec2487062a1",
+    "reference.py": "073c94d1bb501d7abd5cdf95b4558ebb837692e18d5fcca12cbb28699df52a8a",
+    "rhythm.py": "6b219b388001bb37bdbb80eb13e7d176afe92569661d6d50ce7547e129c4e0e3",
+    "runtime.py": "2dd280390a186369169659de89809a7f49b05b205b89c00e9879d1180aad8b6f",
+    "scoring.py": "0537a6d575418e991b66b846c33e7c795efbd0e74ec60d35b719758d949316f2",
+    "trial.py": "2f957192022632b6f51443cf398bfeec93dd8107a72520d75330e7e65e41c87c",
+    "uncertainty.py": "e4abc4b1f7f96b719e38a3694777c333f85aa06dfcf9910f973e1eafff013af9",
+    "weekday.py": "d1803bcc232c0ad3c5ce5483139f111f0e810486389d6202c5c8852091479b92",
+    "windows.py": "f288561bfffb0c44983f0ee4309d4578afce72377a83d77d5c87836a1a9c69be"
+  },
+  "files": {
+    "keyboard-aligned/availability.csv": "4b6bdbaa58ca7b277188b60cfa4f262f1edb68f178205c074277ee0ace65a622",
+    "keyboard-aligned/catalog.json": "7bb436d73949c17b8f19269a3a1226176872475aa8bf8ce8f75ef97678e968ad",
+    "keyboard-aligned/runs/r39/independent/s127/best.pt": "68d1d46f0b33207b0afd4c37db952de22da30f961a4214e5c48398f181c582e7",
+    "keyboard-aligned/runs/r39/independent/s127/result.json": "a5ed52f461bfe5cc5ffa8825cd4c4a0ed8e6f0f5d51a50afb955ec4405a80c0d",
+    "keyboard-aligned/runs/r39/independent/s127/settings.json": "2e493819e3a3a893e1d087b1aa74e9fb39ea9d32413ab55d50bdbd93b5fe9c9e",
+    "keyboard-aligned/runs/r39/independent/s37/best.pt": "d43b02c697add02dc5fa4928e9145e1b0905a13f28e90710cd956f00c46c079f",
+    "keyboard-aligned/runs/r39/independent/s37/result.json": "97919c7e95c4fd41a6f4aa63783dd50dc38e1dc214713749746d06f82a0db658",
+    "keyboard-aligned/runs/r39/independent/s37/settings.json": "7a5404df2229aaa2c98f81716c0f1f0049ddc030a783563dabc80bef04028d35",
+    "keyboard-aligned/runs/r39/independent/s73/best.pt": "6bf8a754327c6046a4299ebba7f18fadcfd76d5e13ededba9bc4b55aafa8519f",
+    "keyboard-aligned/runs/r39/independent/s73/result.json": "77c875657b6245433ca0fd008fd1eb5fa7026515c855503c75260e1553faa2c7",
+    "keyboard-aligned/runs/r39/independent/s73/settings.json": "916f6bbcaceab6b0664556fe41103f0af429454b06ef2597ccb86fd051e4e0b9",
+    "keyboard-aligned/runs/r39/shared/s127/best.pt": "cab49e2f459cc499244568370a8b6ab8723696ab42b2c31db341ef1aaf894d84",
+    "keyboard-aligned/runs/r39/shared/s127/result.json": "a85ec4b907cadab792b079689b6acdaa65ca265a04cb50d81e076d2db65dcd56",
+    "keyboard-aligned/runs/r39/shared/s127/settings.json": "07954767cb955bcc942ff92520e231c6feb36b4e3c835a8534188d35ed7806d7",
+    "keyboard-aligned/runs/r39/shared/s37/best.pt": "da03a2fc5667e7c0288658daaee01ff312e97543726559c37fdb406401680547",
+    "keyboard-aligned/runs/r39/shared/s37/result.json": "fddb71707b23bbfebb4b59d3aeb5e6f627cba6f70cfe185623d668c74a948fc4",
+    "keyboard-aligned/runs/r39/shared/s37/settings.json": "3369aff75a0685c42ab263d7ccc99c16bc751a7dd105c4a628dfb55130347e7c",
+    "keyboard-aligned/runs/r39/shared/s73/best.pt": "6563ee1b453470d381a2be1fd943bfdb73da5b2472273999148b88fc4d859b77",
+    "keyboard-aligned/runs/r39/shared/s73/result.json": "2a99962124ef77573974f8eac85f36b46e2db7dcb7846c4246fc97e124f4709f",
+    "keyboard-aligned/runs/r39/shared/s73/settings.json": "08dcc4c62fecb362d87ed644e196590c66ef5cd8739d7f508f533621cc2a36d4",
+    "keyboard-aligned/runs/r39/single/s127/best.pt": "c5b725ae745296c64b4586717e348fc27134eb8d21e395c63d909d26810a41cc",
+    "keyboard-aligned/runs/r39/single/s127/result.json": "ebc84280eaee8b12353ae85f2427bfd468ab9edd2f2f0255660b49609d7ece4c",
+    "keyboard-aligned/runs/r39/single/s127/settings.json": "7847877857567a9b0c43aa716bc517d23337fe1cb2dbe24aeabe8c4a0874a8c6",
+    "keyboard-aligned/runs/r39/single/s37/best.pt": "e86e2a91c567ef0f54f7c875410b12731fa9af3cd2d47986c224ef83dc5a83f1",
+    "keyboard-aligned/runs/r39/single/s37/result.json": "dfefdfe126ab018d29c6fd73b744cd1f14212fc46a25b9b5fa4bd9af0312cd55",
+    "keyboard-aligned/runs/r39/single/s37/settings.json": "dd115c46d0e5975a57709a4f560ab4e7e26e29685b17d88458aaa96e13d290f0",
+    "keyboard-aligned/runs/r39/single/s73/best.pt": "47940be6b4a5b63d69bdc72c6611d6760f4c762aad9ec658fa6001c8cc7fc53f",
+    "keyboard-aligned/runs/r39/single/s73/result.json": "79faf45130a7af75488c85d0fc8721ac17ced76485ef1cb226d25d2cfdffa48b",
+    "keyboard-aligned/runs/r39/single/s73/settings.json": "fa4ebe28c77eaf6079e0e2723938131ebdbb609f90c77b5aa1e17e1ef9eca78e",
+    "keyboard-aligned/runs/r39/weekday/s0/result.json": "d26790ef9080cc69199a257ad252c2527e7402a7ccb17de0a848a4298fc13d78",
+    "keyboard-aligned/runs/r39/weekday/s0/settings.json": "d80929bcde680db441f4a34b8e05db721fe9920ac78906771c8df6648d7e1b5e",
+    "keyboard-aligned/runs/r39/weekday/s0/statistics.npz": "c57de3a42a209139635bcb4faad0439c06f1183bc6463c503c34a3428b2eab30",
+    "keyboard-aligned/tail.npz": "6cc4aba08200b7a4c6581421d6296b7ad0d728775544b0eca0b1d62517e95c0b",
+    "runs/r39/independent/s127/best.pt": "9c9c615841073aea426e0f32e178d86a6af1669238db63ef6a4fde939a03eb70",
+    "runs/r39/independent/s127/result.json": "aa6e20625b1dc24e6442a1ea80d666b7451f1a7ef1738504976aea5fff0592c0",
+    "runs/r39/independent/s127/settings.json": "d4ca8bdf9083785d7eef704b6e37d82b495bf18a49124c7ba948f6b4fd9367f2",
+    "runs/r39/independent/s37/best.pt": "12cbb826883e5bd1661ad5b65fd9bfe74397d490a01b1cd24c3391e072bc6b9f",
+    "runs/r39/independent/s37/result.json": "4d84fc37104ea01dd8a2635cc9c1158b9349be66e94c5ce2051f444b3416743c",
+    "runs/r39/independent/s37/settings.json": "e3f00fffc54068529001e1657b03f260697137a8da841c2589b45c72ff476d26",
+    "runs/r39/independent/s73/best.pt": "3f45c07a9acf0b1bc9a2a630eb263fda0ccf8b25fd64b7658eb7de174bc5cb52",
+    "runs/r39/independent/s73/result.json": "193365a7f8ce0fabb31c957eea80ee7836600a8e0b344020da0930d9838d0a4e",
+    "runs/r39/independent/s73/settings.json": "5847bf11f8732cb4f9f0cb42e9837327e906ab38012dde9d217dcc3c1d886a18",
+    "runs/r39/shared/s127/best.pt": "b4112f0c2f095cf703f71f479ea12e5c28c4bf13591612424029ce3bffb82cd5",
+    "runs/r39/shared/s127/result.json": "82a22c884ba06f53dd00517d00c819352cf1b2c99378260771ef01f30921e287",
+    "runs/r39/shared/s127/settings.json": "9d9af56205e70d7a3d3d2897aaa8d040d3be76957f22e299a15e440c8600b157",
+    "runs/r39/shared/s37/best.pt": "639e1d307273512613731ffba9fbbb95201ff218f29e195662e19c07178811d7",
+    "runs/r39/shared/s37/result.json": "9dd2b2e85f08d510836a9e96ab4923a569dae772a7bf45c96dae1349fb5dce9b",
+    "runs/r39/shared/s37/settings.json": "0647153705b65f277aa4a708616562443ee64b250703a209de317706204d105c",
+    "runs/r39/shared/s73/best.pt": "ab5995c12580950b4109b10171702f51ed54336444603c85552f63d81d519af8",
+    "runs/r39/shared/s73/result.json": "d028635a968683c5e18370701dc41ed664814fb158276ca9bbaabed679657920",
+    "runs/r39/shared/s73/settings.json": "fe928086beb263bcb175544bbdff5b80262bd0523fb33658d4378bb559d56996",
+    "runs/r39/single/s127/best.pt": "d4f92beb6f15480909d8bf8bba05162f059d2141ddabe838c89c9930f56c3197",
+    "runs/r39/single/s127/result.json": "51beb2bcccbafbe189cab98e94699f620dfd1e3d1974c90537de49fa104572be",
+    "runs/r39/single/s127/settings.json": "2afe61522fa714baf708a22cddd19ca3b92ac10ed22bd950ba9e3e6869ccbeb8",
+    "runs/r39/single/s37/best.pt": "d174e5e8cc9f1a9ee4fff456f9cc6ab849227d0b9d608fd1d15383668db10740",
+    "runs/r39/single/s37/result.json": "3987926a64bd68833e74ea0abaf07f64dede1b1d42688decf404d846ff428820",
+    "runs/r39/single/s37/settings.json": "c1172fc90b78bdc2817e7853d12bfae3a73e54dc6f4e68b0e0808550a467a536",
+    "runs/r39/single/s73/best.pt": "c3feab0abce882e709bea7d6c7773fa2e2f1c8a889fe4b47afaa7f6f9cb6f2c3",
+    "runs/r39/single/s73/result.json": "5c864f8bafd0cadad24dd5cd513ea98fb9150f1c0b2ca50b96406b50fa063406",
+    "runs/r39/single/s73/settings.json": "d73efc7975660db3c788892ca0b730cb2b2fe4f0c63d4cf07f4adde78d6e1eb9",
+    "runs/r39/weekday/s0/result.json": "90923301cdd8b1ca9a0d7dbf4adfad47c264f1a800e2c0240366bfd9313df8da",
+    "runs/r39/weekday/s0/settings.json": "b5e24cc7e7896d48ca57770a3e166779ca942cd846966572a99b6de4cb15f606",
+    "runs/r39/weekday/s0/statistics.npz": "8fbef4d733ef14bd5c8c0acdeda3116adb0e14f0abce66dcec483bbb9651da2d"
+  },
+  "max_errors": {
+    "day": 0.0,
+    "history": 0.0,
+    "hour": 0.0,
+    "micro": 0.0,
+    "signals_day": 0.0,
+    "signals_hour": 0.0,
+    "signals_micro": 0.0
+  },
+  "origin": {
+    "prefix": "08e8b4d6026d42629bb396cd56b4a2869d9943ad045897540957916c8dd17c66",
+    "recipe": {
+      "aggregate.py": "62a58931bc4e29a6630fe7dda324fc231f7f89cb718bd03e94242b86838cb282",
+      "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+      "client_inputs.py": "09e0d0defc65c3d7651e60574df5fffd83a7b6b629aeed45d93c9fae4000bda4",
+      "client_policy.py": "aea03ca1de205e88d8ac6f29a817edf57322f587ea4bf45eaa23696760e53562",
+      "client_train.py": "49b02011bac7fff172879dc55f8819de77755c486c3805e38bd7c6674899493d",
+      "docs/client-aligned.md": "4a289a590ebbdd70ae297ed594af8857c93272dd05dfd63f5d1a981eab54c91a",
+      "features.py": "ab0fbf438e8871962da0752ec1f43ded62113b3536001ed33d943ea94b25ccdc",
+      "network.py": "ed6819f995aaf6d4db0aeda705de4bf7fa503fbc61507f2b2370c3b8f280a913",
+      "prepare.py": "7715c20c0cea3ebe736c51c507764c8286b898cf69413ca8473734b2d581ae51",
+      "protocol.json": "75a51db96a674b34ff94b8d75cad8af19523071aa821572476e92d85478c8b94",
+      "recipes/r39.json": "4d83f6ab6b157d4ad96f7f3063b3d25edfcd8870af686d02faf68ec2487062a1",
+      "reference.py": "073c94d1bb501d7abd5cdf95b4558ebb837692e18d5fcca12cbb28699df52a8a",
+      "rhythm.py": "6b219b388001bb37bdbb80eb13e7d176afe92569661d6d50ce7547e129c4e0e3",
+      "trial.py": "2f957192022632b6f51443cf398bfeec93dd8107a72520d75330e7e65e41c87c",
+      "weekday.py": "d1803bcc232c0ad3c5ce5483139f111f0e810486389d6202c5c8852091479b92",
+      "windows.py": "f288561bfffb0c44983f0ee4309d4578afce72377a83d77d5c87836a1a9c69be"
+    },
+    "text": "3e15d7d7c48b2e85de1d73d2c1d69468a6280e94e9fbe115bc8fda98112fea02"
+  },
+  "threshold": {
+    "r39-independent-s127": [
+      0.699999988079071,
+      0.38999998569488525,
+      0.23999999463558197
+    ],
+    "r39-independent-s37": [
+      0.75,
+      0.5699999928474426,
+      0.33000001311302185
+    ],
+    "r39-independent-s73": [
+      0.7400000095367432,
+      0.5600000023841858,
+      0.3199999928474426
+    ],
+    "r39-shared-s127": [
+      0.7099999785423279,
+      0.4099999964237213,
+      0.17000000178813934
+    ],
+    "r39-shared-s37": [
+      0.800000011920929,
+      0.6000000238418579,
+      0.25
+    ],
+    "r39-shared-s73": [
+      0.7099999785423279,
+      0.6399999856948853,
+      0.25999999046325684
+    ],
+    "r39-single-s127": [
+      0.7200000286102295,
+      0.5799999833106995,
+      0.12999999523162842
+    ],
+    "r39-single-s37": [
+      0.7200000286102295,
+      0.5099999904632568,
+      0.3100000023841858
+    ],
+    "r39-single-s73": [
+      0.6800000071525574,
+      0.5799999833106995,
+      0.2199999988079071
+    ],
+    "r39-weekday-s0": [
+      0.7900000214576721,
+      0.47999998927116394,
+      0.33000001311302185
+    ]
+  }
+}

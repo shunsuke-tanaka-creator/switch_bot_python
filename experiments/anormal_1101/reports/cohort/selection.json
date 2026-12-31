@@ -1,0 +1,2757 @@
+{
+  "code": {
+    "aggregate.py": "62a58931bc4e29a6630fe7dda324fc231f7f89cb718bd03e94242b86838cb282",
+    "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+    "audit.py": "c02a049f4ad3a8461a3432702aefea5f1730ac9eb51825c4294e7b16f8695bce",
+    "cadence/analysis.py": "9d3bfb566c3dacde22521b90a296112816744cca8d7494e51d860e64c35187aa",
+    "cadence/contrasts.py": "ebf06618340640d68980821171e3ae64a6a86b33f7a853edfdee48e2b665caef",
+    "cadence/evaluation.py": "f4c57e9ff5a224595c20071895630cdbb905fa4b1b096329a2490457510b4afe",
+    "cadence/pipeline.py": "ca0a5df8cf2d37eb20ddf3cf7240756f5031602ad43ad7d3c0df066f4268d684",
+    "clock_shape/__init__.py": "ecec6ea1a643a98aa0e68c054c0b146afb75e43bf56422cdb1b405b53fbf0804",
+    "clock_shape/shape.py": "11e45f1b1d40c89a1065daf572bda04828d9883195947b908f8f1422ac5d8997",
+    "cohort/PLAN.md": "b1af031563213a9849eafc934c2b605c8eb8bf1010a29fb8bdf0a210ec860049",
+    "cohort/__main__.py": "9c489e8ed9a6b6ebf64510a4488486c6259c80127be505759e8a6665385bf97a",
+    "cohort/aggregate.py": "cbedfc56bb76d8033a4eb8d01b3d4c68c73882ea027e95e2e0b2d3f4ac732b02",
+    "cohort/contrasts.py": "cedbd5ce2d40427b88bd69430d39ca405b7697a42b67d7276649e3021f849707",
+    "cohort/data.py": "77805b0798183604b9fac74f76793096e7d11a9af162d3d1ca807cdda1ad40bd",
+    "cohort/development.py": "5817f6a87931d250577c2f576ab6ac2217f2666082fb6d5870bd57c48d5c5d06",
+    "cohort/engine.py": "537ebcf52aeca306af94d33e4b2a2b87178343564c048619fdb255426bf33373",
+    "cohort/feedback.py": "5bd87c8df89a6699f370c067088a96aa58e6879a8e15632c73ca7ff9d9cd2973",
+    "cohort/forecast.py": "94f197311ba33ee663117490380df43de94a32ff51d3c18a1db989058ecccaa3",
+    "cohort/inputs.py": "ac25c0e3491f8a51c3db61aecdbb5c148d86076ee2faca5e368f76a847d00b80",
+    "cohort/model.py": "3f8dedfab3c618a675d6a3c10891d820dd64f39ffa93b10977902b3844449b5b",
+    "cohort/pipeline.py": "8ad8ac04b35f798a79460be6fdc1866b0c063597d54f33e6bd6e146eda6bf822",
+    "cohort/prediction.py": "c3ddc54b0cbe6cec0ba5580cf0262cf8594bf71a01606e5d789ed8d9d195cc54",
+    "cohort/results.py": "db50e8bb0366184a8d576efbe27f4a27bc83510164d7bfed63c5ed872e93267b",
+    "cohort/selection.py": "9f7b46ff9777b5c12b718fadd6ceab565953cc26e1a8c77ee4ad35a49b829544",
+    "cohort/study.py": "259d6b14a3428ad20f6efc0fc034fc6d54974a7a8de5570339ed04104c4b0fc2",
+    "cohort/training.py": "f27fe074cb4cd7c6475058beaea577b39836ac8ed88df2c007ed0c0125a355c7",
+    "common.py": "c05a18a8484d6aaec6e6f18c6a7b32eac2042d3b3b78e412e4bcb90ebb7b8db1",
+    "condition_bands.py": "42f252d4db8bf6ca4e5d2d321540e525625e451862bd80601d8cffd005d6f7dc",
+    "daily_update.py": "525c247a38899c012accc06f3707c990d471edf84e8afbc51e434c7dde805af2",
+    "ema_replay.py": "a5d75d1386836e647fe6456e931dc018f8c24fd9e6a8b03d2514992b79376382",
+    "encode.py": "7c14363d80e97f425a5cc95e885dba8b88f0fb450bcf64b1f7832b398790ca3a",
+    "features.py": "ab0fbf438e8871962da0752ec1f43ded62113b3536001ed33d943ea94b25ccdc",
+    "keyboard.py": "58519f9a9f984784755d3cd160fa5f85f1053479f058009894235398794597e6",
+    "metrics.py": "0da38fb5d6f599f0f50e8f7a9fffcc4b70de59edac037318dc4c528fbf2bf4f4",
+    "network.py": "ed6819f995aaf6d4db0aeda705de4bf7fa503fbc61507f2b2370c3b8f280a913",
+    "objectives.py": "ea045544ed966d42decc759e269a8c03ad5d4064f8e727ac33d7fd2a7ed523cd",
+    "outcomes.py": "48b8d5fa8db4d4ff55adabc4db7dedda67073085a40157665ae15a5543bf4d75",
+    "prepare.py": "7715c20c0cea3ebe736c51c507764c8286b898cf69413ca8473734b2d581ae51",
+    "quality.py": "f1200d10a88b334e28a51a634d2f952ec7b4e51674e911c6d5e255462ee5fbf8",
+    "recipes/r39.json": "4d83f6ab6b157d4ad96f7f3063b3d25edfcd8870af686d02faf68ec2487062a1",
+    "reference.py": "073c94d1bb501d7abd5cdf95b4558ebb837692e18d5fcca12cbb28699df52a8a",
+    "reproduce.py": "d7caeb6fdd3ee2c94e77c543179770614ff9729b1c931b26dbdbe28d07a7720e",
+    "rhythm.py": "6b219b388001bb37bdbb80eb13e7d176afe92569661d6d50ce7547e129c4e0e3",
+    "runtime.py": "2dd280390a186369169659de89809a7f49b05b205b89c00e9879d1180aad8b6f",
+    "temporal_fit.py": "16847e5a4c009da62a0b58d66bb88196cadc960254cc7e4bbc766dfa2ae7bbf3",
+    "temporal_readout.py": "794fa605c84a7312a165029e59d3001b0ea3f4e316cc4e8c76d5aa2fe37c8b6a",
+    "transitions.py": "1a76ac84a71bb5f03a29a9f7d9b3211b4739b0c2cb8e6153c23b9046a0a5ae18",
+    "trial.py": "2f957192022632b6f51443cf398bfeec93dd8107a72520d75330e7e65e41c87c",
+    "uncertainty.py": "e4abc4b1f7f96b719e38a3694777c333f85aa06dfcf9910f973e1eafff013af9",
+    "weekday.py": "d1803bcc232c0ad3c5ce5483139f111f0e810486389d6202c5c8852091479b92",
+    "windows.py": "f288561bfffb0c44983f0ee4309d4578afce72377a83d77d5c87836a1a9c69be",
+    "wording.py": "bc475dc5c6a31bfdd5d56f8f55275c40f66f8039261bdd3cb768c844d1fbe7b2"
+  },
+  "complete": true,
+  "frozen_files": {
+    "checks/prefix/balance.csv": "d8be930f585ca9f25be021d35eff1a8ac46415ae48c3b01fa05cf8c3348519a7",
+    "checks/prefix/balance.json": "d22addc733ee9b43b6a3672f50df6f8a06fd30246a1d6bf284095e56d4eee8a2",
+    "checks/prefix/blind-sample.csv": "8795366e27e885f30f61f65b32b2b7a6433016c207b7d7a9c32bf357037b32a6",
+    "checks/prefix/complete.json": "a29582323f93b9d9d3bdd3cbc53f1b167e3b24e78f712ecce8c83f3e1336aa8f",
+    "checks/prefix/conversations.csv": "2cac8d5991493097e4b9e8837d4f1b50213b4023e712d08940769b74f1f05b63",
+    "checks/prefix/coverage_by_family.csv": "affc17f3f8a6a2982014d6751a412f1ed371df5625072bddbba8525094975302",
+    "checks/prefix/months.csv": "dbd845117f91b8f94746465133cea489abe01f0b1bef9387438b47e3e10429fe",
+    "checks/prefix/overlap-2033.csv": "4a62aff4886c7c504b29b77af64fe2d120a86eded11f15c7ee4580c8fbb36a59",
+    "checks/prefix/people.csv": "63e1865d2757fa0c8aae16d263ce32694d3c459e15949257427949bf5775094e",
+    "checks/prefix/policy.json": "7491c05b1aeba509cbd10270c17071e6c3955b9dfe5c3ce385fac4e7fe752588",
+    "checks/prefix/prompts.csv": "066e8691f80c9b00033e2fc43d0705481045fcc075c511092d88a15563deeb4d",
+    "checks/prefix/summary.json": "58fd2af7ca0b138ebafc06f9cbbeca9d760077cd9a4ca871d2ee91cf7f663fd2",
+    "checks/prefix/text-review.csv": "621b2ed6a078ace90fbe995eaf0b91b780a0158ede0f2c55abf3b7f06c741111",
+    "checks/prefix/text_stats.csv": "855ffc989f92e78f1dddd2b7eda2a9075d81dabb7c9a4a0643771d9c77537a87",
+    "corpus/1201-n1/prefix.json": "735af382aa9683915f3849b513e1299786ce075f3498e43ad4a0c15c8e4f2666",
+    "development/complete.json": "e20d0a2b25acb699fb199233a0af47fb66374c2d89f8b94f12d0ada4e12ad37c",
+    "development/scores.csv": "6ad375838607f09ebfdf6ec4f616a25fef0e9c54a89dca63745dafce540780eb",
+    "development/seeds.csv": "c1aa3869b43b24ad17099d41bd267435440dfafa944c184ed985b74199a95310",
+    "development/values/independent-clock-change-127.json": "6650cb3a42d19a6f84a926a3b94b782c8baa2afc0b1743c3c5c8502a7934af8a",
+    "development/values/independent-clock-change-211.json": "c9b5b0d3c53e7d0e9696602aacdba212d359021812f87330fa904bbe5e531809",
+    "development/values/independent-clock-change-317.json": "4e48ffafc8dba2bb757200a39a93c7f641c406b0ffa075d6c30787aef22fcf1e",
+    "development/values/independent-clock-change-37.json": "3547685bfb8e88e26bfd6cb7efacd6003a621ee21396eaf1685c3e638d6d79b4",
+    "development/values/independent-clock-change-419.json": "ba5d1271121e540c4d4fbc81b23a3c3e936dab1219e6e490c5787f2b699c928a",
+    "development/values/independent-clock-change-521.json": "a3eb6d81f847a58da39398303a043fb633fb51fb34d49e8fa9a6bd82f3fad766",
+    "development/values/independent-clock-change-73.json": "5bb43d5355150a8641c23d6a78e8568ccf54876c122e36c1b2380a02f1a5a5e3",
+    "development/values/independent-clock-local-127.json": "647291e01a5fd273746e106edb6baa045c155438f5ace6aa053bb7ed8e3fcf75",
+    "development/values/independent-clock-local-211.json": "d571937b292c4b1bc295e6769133e4df63c7d8b5d1694581e0058276011972c3",
+    "development/values/independent-clock-local-317.json": "e63db720e46b1f192673306d6db839a1c2f44a6318ffd1f4b39f3d66792a3f6e",
+    "development/values/independent-clock-local-37.json": "58386dd85b44a6371c2532c625e4a9041f54e852ce2e8728b83a2a927e999370",
+    "development/values/independent-clock-local-419.json": "a5fa5151a0b04bdf2b779883c6332e572e7cdea96932b2aa36143fee8328647c",
+    "development/values/independent-clock-local-521.json": "0a6cc79de2d4ff46bd14cdf1e44e34b57ce3d8e0b13545b2995ec4ce481e2ba3",
+    "development/values/independent-clock-local-73.json": "1bf4c5546533e4be119fe0af0da7fec05ed45b37b1ee61acb21235480154c213",
+    "development/values/independent-clock-original-127.json": "b7ee73b971f4558bd7ffc224c4ac7fb022e495f1b4f95ead8d40c6f2c1e27adc",
+    "development/values/independent-clock-original-211.json": "fdb8de69dcb122cc457639667e3f14cf8b5c8e93797513bb24f8450fb54b46d2",
+    "development/values/independent-clock-original-317.json": "217ba4fc0a61ae515d4c05a506d75b252aa7f353c9db504749f788636866a89d",
+    "development/values/independent-clock-original-37.json": "0c407bcc6b2a319d3b5fb4ca63c9c48c81540775836057f778104305668dbb16",
+    "development/values/independent-clock-original-419.json": "752b1f4cb1a68efd28dd31fd428ee64f1662c56055691b2b82bc018e3205fdda",
+    "development/values/independent-clock-original-521.json": "d379d78e6ac25335c16e34f83a3e6cf6ccfe8041701e9b7d6f71bda50268f130",
+    "development/values/independent-clock-original-73.json": "c65370f53f3aa6c829b8ad2903062d2656bf15685e07af6e40992751ee8c565d",
+    "development/values/independent-pooled-change-127.json": "76392177204deb9b9c1b5062091552967e092d95193313865a5ba092158ffcdc",
+    "development/values/independent-pooled-change-211.json": "0bc6e475694fbf0c8287723cd76b9e9b4a4307955f746c65caa41c9b34fd9823",
+    "development/values/independent-pooled-change-317.json": "dd0a0ecff9f32f9d8f41a531b6907d85d7cb44d7be43ede9f93cc89055c49a38",
+    "development/values/independent-pooled-change-37.json": "c0a5f4a765d1b872be2c627f1a2c212d3aa2d61ce57a7c5d689e87ae755e445c",
+    "development/values/independent-pooled-change-419.json": "e147e3e01152b1a8218b437b6d3d336221193d60eb9c240786a8a4a97fd0e27c",
+    "development/values/independent-pooled-change-521.json": "c69deffeb96b1f4bef64426072f6f6395578d66e84a792a04008093bd8defe15",
+    "development/values/independent-pooled-change-73.json": "5d1f961b5c782aa9f4c13a45a3bc13613c0c83baa282949a0979cf66e4216270",
+    "development/values/independent-pooled-local-127.json": "c22520f8dc7dd8a80fd7ccd074eb0ea207366aed7caf274f1a71f3328d99b086",
+    "development/values/independent-pooled-local-211.json": "93b2ba32d652760bb32c7db0d0b430145a0dd8bb77dee40dc849bfc5b5d2aa3e",
+    "development/values/independent-pooled-local-317.json": "9d8ac84abda5cc853cd51a198e722c70e2ff8ebf628cac436e218a8596e3bddb",
+    "development/values/independent-pooled-local-37.json": "9f9425618c43966257e8a1ece6e1c710461b38f9c448f2e084542788b8c2df25",
+    "development/values/independent-pooled-local-419.json": "06b33b5dcf0fd8d182b9157c6b0c8576a1be082f98a790264cb4976e7269170d",
+    "development/values/independent-pooled-local-521.json": "319b13ccb2ecbcef3d47157e0daabf385c7175fbb2c8c339f666edc199855b48",
+    "development/values/independent-pooled-local-73.json": "d46983565cf678f17752436168e2d4cf9016f4d240088aa39fec706c592639fa",
+    "development/values/independent-pooled-original-127.json": "8df5384f31bb055d8b35bc695587543ff6cb61ff66f8ec1625f314cb18578f1e",
+    "development/values/independent-pooled-original-211.json": "8f25217d035a3b68576a0c519f7b01151691ef7e17c809d62f3b7b54752ed564",
+    "development/values/independent-pooled-original-317.json": "21cdcd5b6448e9184d31bda4e9a3d7f9231fc647e21ac75f0d2cf36d1dfbb136",
+    "development/values/independent-pooled-original-37.json": "b750f87f6d783543a3852d88061897981133344aef5f3f21b6a526d230f070ab",
+    "development/values/independent-pooled-original-419.json": "17f9e64ee8bfbc1b9c5ba00535f22d16f5c82982845d6febf74dfcc857ad19e0",
+    "development/values/independent-pooled-original-521.json": "96413684a23a213ec2abe9dfd0f34541e576b7deef59161b41c9d7c88b1f7911",
+    "development/values/independent-pooled-original-73.json": "a1a8a07ebb7d437c5cbb1caf2d02ab317d9c767c3062101dd749e4852081eb3d",
+    "development/values/shared-clock-change-127.json": "f9cb11152df7fe9991e6fe1a22cfcc160f524541904471c4a8376984e88d0ff0",
+    "development/values/shared-clock-change-211.json": "e14335dbce3dd333e5f969cf026e65991014d7b4b7d2658990c5c86e26708903",
+    "development/values/shared-clock-change-317.json": "54678f2fe52d1a42d2bdc5f7bc384866b170896ee1bd59f6e6351b89134e5641",
+    "development/values/shared-clock-change-37.json": "2c566b802d4c5706bedbb6378574f7fbfa023da573ba5484c46ebd67a54dc895",
+    "development/values/shared-clock-change-419.json": "d90a51b524a7e8e8ff426ecd85c95dd05dc6ab9da82c01b3e0c307af9ec83ddf",
+    "development/values/shared-clock-change-521.json": "7b964b7d0faf6fc46dc4e28b11c3edd9fd08391d250b49421af5af62ffab7c92",
+    "development/values/shared-clock-change-73.json": "079c03d41bce676b6a2475125b2acc0690a89d28dd475536c56165f74da4164c",
+    "development/values/shared-clock-local-127.json": "f5bfce9662c2b5bafae0861bf5cdaecfb5e7e835dfa5c96724bf357f8c0c70cc",
+    "development/values/shared-clock-local-211.json": "793c3174a02aff61850c68ccedfab959f24baf3e3288eb65f542d6710f185ee6",
+    "development/values/shared-clock-local-317.json": "652a2b110646268f72b4730c9dae74bdb55694067777d3cb94a64ec56efe6d78",
+    "development/values/shared-clock-local-37.json": "403f49017191bab19fe0426ffaf128e018cff46889191726b3f69703b9f7aa4f",
+    "development/values/shared-clock-local-419.json": "8dc35f9fb61dfe2cf855f3047f00e48905c8154a225e570c90ad32d4ab4a3e17",
+    "development/values/shared-clock-local-521.json": "af7d56816588e7cde6aaf4730e8e098758492708f2098da544fbf3829965c0d7",
+    "development/values/shared-clock-local-73.json": "13ac593e3e570bc8d18148ec66eb2feec14f1fd692460a2bdad16a35e87af6e1",
+    "development/values/shared-clock-original-127.json": "4816e9b67d2c2a2824b476a28e0ddc66dee20866664638279fcfcdea99ed3469",
+    "development/values/shared-clock-original-211.json": "96250925f69f12b4b5a050f4578ac132a5f403d82123667f62026201e1c679a7",
+    "development/values/shared-clock-original-317.json": "8de2f8eabfeac70b458f68bd9a52bafd95863d94f93cbaaaf1bc02b54c90a390",
+    "development/values/shared-clock-original-37.json": "cb8d166960399d4c53c57a3c53767ccecc39376481a34982f41790214f8d8fcd",
+    "development/values/shared-clock-original-419.json": "472d964f022ad73c1a51470c9d2c74688d902986826eb8a74c24a151958ef82a",
+    "development/values/shared-clock-original-521.json": "8160927e7c98f4c69782a2cd67a8afc5b041fb534e3b5f8aec707939441c5179",
+    "development/values/shared-clock-original-73.json": "997b55bd69792fd8f73bf71ce3bfd1ab7a3ec08b180b8be3cce965bcb55898a0",
+    "development/values/shared-pooled-change-127.json": "450a9418eae85774681d6d59335908d5e30e272e967a5a5ec1420407388bf0ee",
+    "development/values/shared-pooled-change-211.json": "7f4ae9a63b747c76e2a3e0e86e42554cbb5d0c4d3f9ac51ab4c0e4107e8475e9",
+    "development/values/shared-pooled-change-317.json": "c7f2a385a61b6e4c63f52c337a1d93caa72277f1fbbecc158e34022415e01e7d",
+    "development/values/shared-pooled-change-37.json": "5e2c51e003f91c3735984e6eedfc6b9ef4c8de49004d2f342a23a4ef5e9967f8",
+    "development/values/shared-pooled-change-419.json": "6805305c6aa386867779a9a1ef1d74d1cc2bbe234316f376527025ea6deb731e",
+    "development/values/shared-pooled-change-521.json": "bea7fab809e328e4692734eac03247a6856aef11189f35072d71e23ee312c4ee",
+    "development/values/shared-pooled-change-73.json": "af18a84774630db19a0311b6da28c72a4980afff27fbe147919de083f181e12e",
+    "development/values/shared-pooled-local-127.json": "67ed90ab4d452d4c1cfabf7aedfe0d94a10e503152ab4575bf0337ffc9d37839",
+    "development/values/shared-pooled-local-211.json": "9af9f5ecaa49dd4ed5139e525f97396b0d6cc6d7493759895a060cdfa677ef88",
+    "development/values/shared-pooled-local-317.json": "2e896d73f32befb5f6d5e11bd8924b44d28d394e7155d886f207060ab05da658",
+    "development/values/shared-pooled-local-37.json": "b75e7f3165b2eb0153c88d7ea0d25c2e0fb0888d972aa4aef6925d81f513a716",
+    "development/values/shared-pooled-local-419.json": "2690d1a6a6f1abb855f6e12704a331deac0eaab4e0d5c0f21b9b84dc549bfdeb",
+    "development/values/shared-pooled-local-521.json": "0e04543a12e3ca7d2797bdf76fd00220eb558673f1d843fce7d52a627e3a47bb",
+    "development/values/shared-pooled-local-73.json": "d248d1ba4e46908255c3aa03ee9edb2499458a4880c8aecab842378861cf51ef",
+    "development/values/shared-pooled-original-127.json": "19fef630ad082e8d89dd751063b7edd26f91bbd2ee168411f25665cc688b5dde",
+    "development/values/shared-pooled-original-211.json": "8a077c2cb5358790abe00a10a2c29e59db2ad5594fedc53ceebeb73829a16595",
+    "development/values/shared-pooled-original-317.json": "315b6d92a3c3ba938269dde8e4b7026c055869506d24463fdeef722ef1a92821",
+    "development/values/shared-pooled-original-37.json": "3c34ba6ff8da56d76edf32bd7108208a89d9ec5e053c93aa2560dd3506f4f0c1",
+    "development/values/shared-pooled-original-419.json": "c0af494ce1783ff82faea2c172a14e084ae6cb277daccc16c4558110918aaa70",
+    "development/values/shared-pooled-original-521.json": "1f6032995a1186cb4c6a0cb6697f36126c8fe285e80a59e2c973b833e91335cf",
+    "development/values/shared-pooled-original-73.json": "308d5f4683457422aa0cdc8fc25bcbf7f4dd1d4b695c8a2182a1a5e9f1b22ce4",
+    "development/values/single-clock-change-127.json": "76286fd5cf8b183b412f4eaeb808ca03568be95f9768218807433c01c6eb4e66",
+    "development/values/single-clock-change-211.json": "da2b115aa087d758e4f53e96199d3c21272af8feabbbdc42da372ccf3dfb1b87",
+    "development/values/single-clock-change-317.json": "e482057c864c17ca98914b222b5ade9d827025a46a10281e42d58479237f0c5d",
+    "development/values/single-clock-change-37.json": "d7720926bc9290ae601aa8e204cfe2f6f2e12b5bdf0a62c44e80347628d6b886",
+    "development/values/single-clock-change-419.json": "2460709b87347abbd282e599eba1701f3f7be5f529fe70ad38058e302da9d09a",
+    "development/values/single-clock-change-521.json": "ac7247a1bd6be18d979a18d1a1a2cecfe8f5a4291a5bc4af4fe834faa0eb2403",
+    "development/values/single-clock-change-73.json": "4865e554ad22d8b07ba9acc7d03b6340c97496920f5ebcd7db6990f651f76dcd",
+    "development/values/single-clock-local-127.json": "4196673c6d4d60e0164e67b91c2ae2ed7b49b5da8bfd76fe9e781698313ba9e1",
+    "development/values/single-clock-local-211.json": "239da69ece6498b67d341314d87b8e1696872d985ec561b3507ddda172077762",
+    "development/values/single-clock-local-317.json": "ab05f795b229a5d364bb7e724596c8f9fd06933693ab2aa1543b04099fd42591",
+    "development/values/single-clock-local-37.json": "0f598bbc7c21d55aab0bae4ae6036f3bc40de63a5a658a9ab8c8c192650477d5",
+    "development/values/single-clock-local-419.json": "cb91286edad0c8bdccb34e46a0a56a33195a5c9f8855ce65f23b1c9521490180",
+    "development/values/single-clock-local-521.json": "480a5a1c78670a4185c14ed216731134f311a67f7600737c86669c0dea527f4b",
+    "development/values/single-clock-local-73.json": "87e0ef162fb299754c5082e6facfe6e5a9b49c36177aaf2f46896047880f2895",
+    "development/values/single-clock-original-127.json": "4996c35a024ee577732b47fb9ae9d4345dde3137d4c3db9414a71d277811f841",
+    "development/values/single-clock-original-211.json": "ddd97ef3dccb5b7e81be3a20f294be9f4bbf8607cff181de61b15681b6f313e7",
+    "development/values/single-clock-original-317.json": "0be49bee326e876ed33f6605865f4ed8fad6c77ca2b520ddb2580e44212aa386",
+    "development/values/single-clock-original-37.json": "457e496a31bbca587c3f0d178c93835f54f66bfa0dc5a70277cdb4865619bbc7",
+    "development/values/single-clock-original-419.json": "6e51c5d024ad538523927c79257f0adc3d872bad2d31e178f672a55ce766f86b",
+    "development/values/single-clock-original-521.json": "d38b49cc5131779020a9228577fe109f4a4976d88719db94eeb1d8eb1659305c",
+    "development/values/single-clock-original-73.json": "72258a8ce549fcf36e456ab438ff28c45bed2a3e0f83de3022e7543482332e49",
+    "development/values/single-pooled-change-127.json": "e5f0e2d883bb3accf8d03e3b43ff868cc45f5ceef1240e18e8b04b62b42087a1",
+    "development/values/single-pooled-change-211.json": "cbff9d2581ab424bccf22dd194ea4f761a3e6fa19db442d3d3f3bed2dbd8e905",
+    "development/values/single-pooled-change-317.json": "8b25d9a4ac73af7b84567c59978c1c08884685630c99af648224e469fdf162ff",
+    "development/values/single-pooled-change-37.json": "6dbb6003cb41fa46b799b5862ddafcfb51d518149144eb3194df41a041ce802e",
+    "development/values/single-pooled-change-419.json": "834f68f9ac0b31e32039b77b25c55f355ac0082efff6508241ba6f16a0c5101f",
+    "development/values/single-pooled-change-521.json": "45db5a9773ace9462b8a102c3d8d72e6ebda5e5f3d6d458459c568a9306d30d9",
+    "development/values/single-pooled-change-73.json": "3e739eef2eb42b3a20f5893ecf3b08b041dd6707cc03206c8f2de5f090ac3b93",
+    "development/values/single-pooled-local-127.json": "3095e21434079fbf6fa09a2715a2eb4edcc32c0e1f543b0528d9165c329adffe",
+    "development/values/single-pooled-local-211.json": "4e39c450ac82d1e100af7d3cdf3addf5ceb8b05daeb8548532c99baafe26944c",
+    "development/values/single-pooled-local-317.json": "3ddeed9f88e36102af985785851a6a0e231a01f4df37eecf640723d500001342",
+    "development/values/single-pooled-local-37.json": "a0f49d51c253d8c5bd75f2ce9bee0329eaf447f3d742a05a8636b2c8c9b09506",
+    "development/values/single-pooled-local-419.json": "deca4ee99026abfd668b3730372ac441f671c8e9e5da13c1d1231acacb2f618a",
+    "development/values/single-pooled-local-521.json": "2988370dbd6e3523ecac8bc27aa4a0959124fd2b08a3a56d0cd7d490e0f9b8e9",
+    "development/values/single-pooled-local-73.json": "4d0f0dff4fd0bc4d94bf006a94d8a8479a841581223445bf45c473e65e0b9933",
+    "development/values/single-pooled-original-127.json": "beeb32af648a6826fa51b78b6d8ecd80b28fe3a5b613269d03dc4e412ea459cf",
+    "development/values/single-pooled-original-211.json": "a01228504d3e17df119425561ae1ec13f864a14388f25274e39657e7a82dcca2",
+    "development/values/single-pooled-original-317.json": "67889425f628ff838d893609dadcf84af817e41a7a01d4bfb83521e6ad410097",
+    "development/values/single-pooled-original-37.json": "ab1e921e4ca68b56076afbe27e4da24c61205e5ceb97595cdb7b6bcfa85ecf61",
+    "development/values/single-pooled-original-419.json": "939592730ca339a4dd6c0fe334efb8d7b62ca4b23760181071b0cf0008ae5bd8",
+    "development/values/single-pooled-original-521.json": "77032c555b1208befd8c21912ccf78ef65fa511142f342189ddeb76685496baf",
+    "development/values/single-pooled-original-73.json": "0f19ea50ed927d62fdad04b2f8b890067ab13d3d1c76be39a6da62d8c152358c",
+    "development/values/weekday-clock-default-0.json": "8e123d9fabe446aab6bf1fd4b8ff0134321b5c2a4a0bb67195ed08c2e3eb402c",
+    "development/values/weekday-clock-strong-0.json": "e72dfda039a55f39b4c7207f1cafaec1ed3e3ba7fea7966dd615a0680fd655b8",
+    "development/values/weekday-clock-weak-0.json": "73063210c9725b49edc00b69ef922b66edf968854aaacee077e60263fea24ad3",
+    "development/values/weekday-pooled-default-0.json": "301d78e4e675c4f820dadc7eeafded69def538ec2efc5802d68bf81595f0b0d4",
+    "development/values/weekday-pooled-strong-0.json": "df78150c6084ecdc298261527a4fb0483dc1b22b13112366a185cc0256f6a7cd",
+    "development/values/weekday-pooled-weak-0.json": "6418968943a77f21809821b551e3a73cf40e92adee68b2e44eba95878699ec4c",
+    "development/winners.json": "48a2de8c218c3d918ec95948143d26c59c4445a53da21fdc6b94ac67ff41c037",
+    "features/1201-n1/prefix/observed/manifest.json": "498d2c1acea01a6335fa31b4bfc137ff204ac3e570fe15b918899718f7e01524",
+    "registered.json": "1f9e09ed5b494e8841b3c37e1f1bc9e1b49142a678cc9993baa4c28fb0f6d9f9",
+    "rhythm/1201-n1/prefix/observed/manifest.json": "752656e7cb12058378b696efb2a04ee3007df1998364ec4abac90c07f71590be",
+    "runs/independent-clock-change-127/best.pt": "d6854c9c3fc2ce525d8cf2b68741f8e0c426409750fd303be513b240218ef8f9",
+    "runs/independent-clock-change-127/epochs.json": "fdb70816c10bc175df8de831e94f4bfee9c274a8308240342c3b82bf595165b1",
+    "runs/independent-clock-change-127/result.json": "7da6c3e475fce5dc2834cf0a9915b28698fd7c75893c59dd7a4e4b4992761027",
+    "runs/independent-clock-change-211/best.pt": "273fdd29fb5b44952a5c2833e69623d0c08c80911fb7c3e2cfe1e8a996963272",
+    "runs/independent-clock-change-211/epochs.json": "3676d68b6ff3cb0833d843a2db5bf5aaa34084d80adbdc9098508b56fc1934a6",
+    "runs/independent-clock-change-211/result.json": "48d4624f4bc9f6087e8b500e17b0a350663b4f419e1ff3e1d04564126d313201",
+    "runs/independent-clock-change-317/best.pt": "a1eb7ba2f2dcd7ba5dafc487be822ce233f875df38097722eca87e821a73c5e1",
+    "runs/independent-clock-change-317/epochs.json": "691648b7eb41866cbb08f7780dcc06755561de51bcc4a839bc38be29838afcd6",
+    "runs/independent-clock-change-317/result.json": "09d63f3505ebd0eac72f8d1d5cb643e6fa849b7cd18a14c38e129cbc88027b32",
+    "runs/independent-clock-change-37/best.pt": "9e5a9b036a33afd09bbee0eea250ff346bc870bf5e7f6381e740df609c37a7b8",
+    "runs/independent-clock-change-37/epochs.json": "b7069a165b2d35988ec30b627baddc1c185107b1c926ecc37a8035fe85a0c792",
+    "runs/independent-clock-change-37/result.json": "d487473ca98f0cb2361e3ba54a9766312340b3cfd63f42c22ad40f4f3bedb4c6",
+    "runs/independent-clock-change-419/best.pt": "01875f36fadcc1a2aedbac42176a54caa4d1c71ab8ff166bcfdc95d6e7f6490b",
+    "runs/independent-clock-change-419/epochs.json": "423f1fda15bf25c08144f4b125084f8c3e1f31ffc26bf0dfb657c116aed18f1f",
+    "runs/independent-clock-change-419/result.json": "729e19849943af061d898a940c3b7add34f0c3a84fc160d9cd00396cebbe4a6d",
+    "runs/independent-clock-change-521/best.pt": "44055909684871f08c501bd3298d69fcbcb7677c575eecf2b7275d41a3908548",
+    "runs/independent-clock-change-521/epochs.json": "1be4e60798370ce74459e062dd0987bf3151ade0e259160b6bd0459ca80a23c8",
+    "runs/independent-clock-change-521/result.json": "c8aae227a9bee166e5d26825374d98294c829ab35383c1ccb8360c900e36e3e3",
+    "runs/independent-clock-change-73/best.pt": "d0da972145c2a6f23a1ad9c04d8a2e20e733a366cb7d556df2bcf6c7c61f52e2",
+    "runs/independent-clock-change-73/epochs.json": "5e23a109d59df3c1fd675c485d63dd3bc6b675387633b8b35eaf613ee27e2106",
+    "runs/independent-clock-change-73/result.json": "fc025d8f71b758e41dc4b146061df640db2de1a6a3636a5866d047f4df87888b",
+    "runs/independent-clock-local-127/best.pt": "5ee430f805b082e38f6f40729aa3c04004b7ecf8559df673fef79e04b1268f78",
+    "runs/independent-clock-local-127/epochs.json": "b4ddde440a6ec60750679b413e5579ab6c0ee2ac9e03ed39967410c0f48a8947",
+    "runs/independent-clock-local-127/result.json": "6dfd36bdfe198a52445e8c55e5ca3a12ca75e884d47eb5d435f7cfa9060619d8",
+    "runs/independent-clock-local-211/best.pt": "7da07270886f0286770ea1db63fd4c6eb770b139db2c5a7529b86b1cf79f97fa",
+    "runs/independent-clock-local-211/epochs.json": "874a0b8886b91960a7b899a3b4b2b0f7ca33336b947db7e4afbb334fe7ce9e45",
+    "runs/independent-clock-local-211/result.json": "6f8b9e7f0b5002db63e9a3b20b6172732734367c49715b373725e6076b3856ab",
+    "runs/independent-clock-local-317/best.pt": "e78c831a2c08d7b2cbef100c3a4320dae16b566217cce3a42a7245ea92f2ab84",
+    "runs/independent-clock-local-317/epochs.json": "2676082fc6d0034040b65448be7dc649b9489125a1ee9c1362ddada60e771437",
+    "runs/independent-clock-local-317/result.json": "8df196a8359abbed4ef0bd4391c8116610d47f9aebb53ac0157ee948bb61af53",
+    "runs/independent-clock-local-37/best.pt": "6b21c2889ff0c90bc74006bcb3f9297e81b5cc907ca69e2c48760960549b5faf",
+    "runs/independent-clock-local-37/epochs.json": "1d6fe296837b1dd61f7898298f6c074ed28c1c6c6c3ad24c0aa6970d3a7fccc5",
+    "runs/independent-clock-local-37/result.json": "f644b0db745eea2ced006cc78a9f8346e4ee48740754837a55edabd0ff7fea4e",
+    "runs/independent-clock-local-419/best.pt": "e20b4388d779fe9b44f1f9ab288ba9526bfe71520d3263d0b4dfa3d88780dad6",
+    "runs/independent-clock-local-419/epochs.json": "6755b20f68132663c282af3e9d91a9ade7d590e7d7c7e0ee34207898e0ca3e2c",
+    "runs/independent-clock-local-419/result.json": "67684bce82cbea3be5557918a9729ad6c18c180a27f8d4bfd3d7a9a38fe3697a",
+    "runs/independent-clock-local-521/best.pt": "0bb2628afc8b1e1dccc6b76318baf8cd4eb7aae8599efbb36d9b2eaa791247c6",
+    "runs/independent-clock-local-521/epochs.json": "2720fdee58b4caf95c45b10b44b22a14347b9d02eba38cf13da2f5c043856a74",
+    "runs/independent-clock-local-521/result.json": "d88c866a3d7e4c23d92c85bf0628a4fa75877cb28357ab7c0fa16ce5c786c598",
+    "runs/independent-clock-local-73/best.pt": "0d37f0a8ae8dd5aa3920d0fc58e2afe2be117ed6de3c58a2b82a3cadf1627b2b",
+    "runs/independent-clock-local-73/epochs.json": "085d57b1b22b47fc4e7de608ad096deee8b41fddb6206db00218c80bc0978bb3",
+    "runs/independent-clock-local-73/result.json": "e984a3b6e93c25e3d8cdb26b6d4e3d0c0dd43f17186ce8aaaac5a9be11b9e3e7",
+    "runs/independent-clock-original-127/best.pt": "61c03238daf64c8d6e944559bc30587bc1bf82ed740de818e81873cd231e5abe",
+    "runs/independent-clock-original-127/epochs.json": "11559b0eed95f1a9c836abca52b57b0aca1b2a838d7ea5e1ab3f4a2ac7c18229",
+    "runs/independent-clock-original-127/result.json": "69e5d641f43b7b4f4218f4daac0d191456941a4b4eb4bd8d04c6aa56f13b9528",
+    "runs/independent-clock-original-127/support.json": "7c42d0c8ec8f43ab24dd111a282aae019db3fb061be8bc7d0a5996c75496c576",
+    "runs/independent-clock-original-211/best.pt": "0de78737eab0924327f6887fdcb82c735691ef5be004bb115310c6c65372d7b1",
+    "runs/independent-clock-original-211/epochs.json": "96ee24c02f2a73dddb8855084fb352abebf27db99ec88ae19c5c13cf2f67602a",
+    "runs/independent-clock-original-211/result.json": "e8bb2a5172fc2249b3b4bf6a695964b172e5cec88e77a2f5249a229476cd803e",
+    "runs/independent-clock-original-211/support.json": "251a9ddac00613f5c44fd458730c9f9ca7a78ec05f56003f14b489eb8bade0ef",
+    "runs/independent-clock-original-317/best.pt": "724015b5c183e3bd18e69218a8af9970d21fdca4a471da261cfdcb9bbd3155ad",
+    "runs/independent-clock-original-317/epochs.json": "7a6f2d56163f8f080eecaeb027c5b8f169de52a0fdfc86967bcccd355a80a560",
+    "runs/independent-clock-original-317/result.json": "20b275ce1d76368140367a40d34379b9ebbaf9447fd58d9c1de0c766d959b47e",
+    "runs/independent-clock-original-317/support.json": "1dad78f14b724c2f843db631846befdd6366b6a5c10bf529459619411de2ea36",
+    "runs/independent-clock-original-37/best.pt": "d39fdafe87ad9e859ce79dc8d6d97f0b6bf161bc0e6ee1ca3b03c6b4d6c92e8a",
+    "runs/independent-clock-original-37/epochs.json": "86cf854319b5d808bc42d80a0cb66f3206e03d772e2f0675e0785eac0881fb88",
+    "runs/independent-clock-original-37/result.json": "1ceb6fd32108f423fc5e56730c51af9bb737a2ba8dbca059c3b9035715cd7d19",
+    "runs/independent-clock-original-37/support.json": "e0870b50399fba70fe93f1452cef6f67470d16a59b2f0dc84767a8492988e0b3",
+    "runs/independent-clock-original-419/best.pt": "7b95992e7545fac89ca9ea04096efb5f1d24ce6e1e625cbb57e667462870fa33",
+    "runs/independent-clock-original-419/epochs.json": "39b0c317bf4b91153e95455792553e80f18d8cb0b02b2061cbce144a9487c7b0",
+    "runs/independent-clock-original-419/result.json": "56aa08844038a0f3ae73cd0d562d214f6e37e36ddd3cf92079e0829b4582d095",
+    "runs/independent-clock-original-419/support.json": "9ee012136b25e8180df4fdb33e47906deb2516edd704006add6445b233691e0d",
+    "runs/independent-clock-original-521/best.pt": "2060e970815af18ac6321e74a0162c55fd8e5d0baab2b896fb988c5e1a3920ea",
+    "runs/independent-clock-original-521/epochs.json": "0f02306b29b442ca62ca6a30205a975f208eb5be693ae0d8edd5399e16d655f6",
+    "runs/independent-clock-original-521/result.json": "d6d9cafe78374afae12cbfd5a2b39f49f2cf748dc9a3dce0e0f022ef9635d2d9",
+    "runs/independent-clock-original-521/support.json": "a6c94d63e097a20945eb8f695bd7eb9a8adef2bff2f96280c48bf6823019efe6",
+    "runs/independent-clock-original-73/best.pt": "24853f9e6b4aa77b2d45148aa8c134173f2f3bcfa7709efcaa344fb97ecceccc",
+    "runs/independent-clock-original-73/epochs.json": "554ab37c1dcfd8c7adb936e3fda7579f7a0902422a5765bf8c521acb4cd5511f",
+    "runs/independent-clock-original-73/result.json": "01a41c751e7ca87d8db7ee96e1b4b242da979ca7dbc48067aff18dc0297061b2",
+    "runs/independent-clock-original-73/support.json": "7bdff852ba4e95320100dcbef25fc8adcc986655df8850fe7cc7225af4fcde7f",
+    "runs/independent-pooled-change-127/best.pt": "ee575d79b02011a97cf195360452da2467c016ff4bdd0c87981a324cb6ca34b5",
+    "runs/independent-pooled-change-127/epochs.json": "4b8ded18c98073ab207e0260f60410cd957b88ec300256b31b243a0bb262373c",
+    "runs/independent-pooled-change-127/result.json": "aa8918c72d0a46bdb71f98b5451e3c8684e837222040bf500a61fde0bd25bfaa",
+    "runs/independent-pooled-change-211/best.pt": "9463c155d95c6aa0da2e81e302dda8f7b85b17acd314de26f460dbb57276e75c",
+    "runs/independent-pooled-change-211/epochs.json": "8b732dab939db72c25ecb578c15e0550a95ae3c63c64d481d3fe70d967cf249d",
+    "runs/independent-pooled-change-211/result.json": "f8bbeaf731b9d7dc7b5aed8b4d421be3690f03529f9fe4d0182211583c8d4dc5",
+    "runs/independent-pooled-change-317/best.pt": "0331d55d6333b106e050f7ca09b24a495b8b987a954c41fb92a1eb4dd2560920",
+    "runs/independent-pooled-change-317/epochs.json": "fb5e52b675285b85caebcc09107842b628c84920fa60b6e9f1dec34601091db5",
+    "runs/independent-pooled-change-317/result.json": "200a5e113da66a4c3d2a7941d3807cb5c4883e10765742dc9e29e9d8cb363903",
+    "runs/independent-pooled-change-37/best.pt": "0a10e6519d76d01548f725fd7901d876bceede79310285519566efe2bf87e9a1",
+    "runs/independent-pooled-change-37/epochs.json": "b1f49fa15304304469ea2171799b95aed3358d023faaba571f45ca9487a66413",
+    "runs/independent-pooled-change-37/result.json": "dc5faef637366f4a49bb3fa1380eda70eed5b00d7c2eb89f49d43c16567c4369",
+    "runs/independent-pooled-change-419/best.pt": "de13a3b06a2572189cc6d596d894b552c3df79c231345584d8c9c7dd63deac91",
+    "runs/independent-pooled-change-419/epochs.json": "cd0e918bcd74bd011e9537a47d9c00d9830b45652526cae26edb2983ebb4c7ef",
+    "runs/independent-pooled-change-419/result.json": "a7e7cba8cbdbee23cd212cbdcc60671c07b90f620808a94c8f2c7a9282701104",
+    "runs/independent-pooled-change-521/best.pt": "296ae8cbf436e5b82b7b6510b116b9f066e9ebf8bd9c1d57d4693177c84e4fd9",
+    "runs/independent-pooled-change-521/epochs.json": "911a4a60caeb297b670336653fe404f26a14f3cb2403db74544046044a4cb7dd",
+    "runs/independent-pooled-change-521/result.json": "9777ed0226e38e4adbabe14491aef8ac111631d1391ffd932303b0f33bd372fd",
+    "runs/independent-pooled-change-73/best.pt": "fe6979bfa2630d18497f7e3d1cee4bdb97a2a52763cac5166170ded02fbdf56e",
+    "runs/independent-pooled-change-73/epochs.json": "96781ba6889f42f91be9c8033c57136dbc60e4e47f3761ea4d294051006e0737",
+    "runs/independent-pooled-change-73/result.json": "11aceb47a8ccc76a45f6fcd2aa39e08c074a5a701ac54d0c7882c874a6040ec1",
+    "runs/independent-pooled-local-127/best.pt": "f6b77c646cf277793a5717c8fe18128de10bf5f7f0db8a70b2d59055e211e1e6",
+    "runs/independent-pooled-local-127/epochs.json": "b30aaa6d258fd619d078d1aab69f3d1e845338c0142b841fcf26e6b95f777bc9",
+    "runs/independent-pooled-local-127/result.json": "ba24fa40dde793c2551f49da353cf5bd8f98404efab56db8cc0aa59eff713282",
+    "runs/independent-pooled-local-211/best.pt": "c7d6a0df56c0e2860d915d53e590c1ce076f35de43f1132886cbb21aa348f8a1",
+    "runs/independent-pooled-local-211/epochs.json": "6d39202760116de485dafbb07ce48e72ef421d28dc6c2f84212e27b5a70885af",
+    "runs/independent-pooled-local-211/result.json": "3be207edfed07d884f7309cb9b2816104297cce17491dc334b789cc0a167c577",
+    "runs/independent-pooled-local-317/best.pt": "e342f32154ffccee7bbbc25217079e8276a8890837fc624ac0c980955019f9e8",
+    "runs/independent-pooled-local-317/epochs.json": "a359dcf490e5ef162c73d3cf2d0d61103725e069f62788c60c34dcaaa434b0df",
+    "runs/independent-pooled-local-317/result.json": "eef2f3240bcdc475cf35f583573cf2e0b6cec7960432c53058e0acc6f8c6c36a",
+    "runs/independent-pooled-local-37/best.pt": "165ae28978c5e5b9fd97c11afb891475b7af5fedbe0193148bb1c9ca7783566f",
+    "runs/independent-pooled-local-37/epochs.json": "a9cee61ee41535198cb1ab1cb72eea724a3309073493d44445e1a93db02dd7e2",
+    "runs/independent-pooled-local-37/result.json": "b3728cf0d8a7fa9d2bca0b53a9f00c86ac5f68f835bda04711e946b453aeb86f",
+    "runs/independent-pooled-local-419/best.pt": "7cd7f27b628d7da10316ad34dfb290526526464c6c845e9b692e8270ae2a8aaf",
+    "runs/independent-pooled-local-419/epochs.json": "ee8a76722fd576311f08f3927951b1edb744f660da96d51ee4c494ffb0ede979",
+    "runs/independent-pooled-local-419/result.json": "13d2fcefc046d8c978d76c1a872ceeb55e495d69e08db9c12ab16a7b7f40c7ea",
+    "runs/independent-pooled-local-521/best.pt": "a482002dcbf1679879fcde75d6c9fb96503a68b3b3e2b03a669713c70fd939cc",
+    "runs/independent-pooled-local-521/epochs.json": "fc9d1e8dd5c6b6a883d94807943f54c99cc5b262ef2de89e7a987a96e1af6d8b",
+    "runs/independent-pooled-local-521/result.json": "66d30f17b2c43078b9ab01dcf015fd0f81421612d06ce5a36be6d4d8c99e1119",
+    "runs/independent-pooled-local-73/best.pt": "2caa99e93bc29e6103200cc6c6baf2d66be242197f39a230b2af29dbc12d90a4",
+    "runs/independent-pooled-local-73/epochs.json": "5ed8285ca166e394e8ba5fc2f9f7fffb5b71ecba8ca3d49392f152f72da26dbe",
+    "runs/independent-pooled-local-73/result.json": "f5321b7d3af0181b618ad8ec9e6b28aa79c75fa10acf53cebae1721e39a17ed6",
+    "runs/independent-pooled-original-127/best.pt": "00c4ce67da311292b198a11aa1051e846ae4592d8d98d9af0b3846c80393b037",
+    "runs/independent-pooled-original-127/epochs.json": "5aada021c7d255b78a03163d090883b42082241f86db864d512691bb48727495",
+    "runs/independent-pooled-original-127/result.json": "f2b319890518b0282e6d48522b8de618cf43d107787224689e00bad465a41f21",
+    "runs/independent-pooled-original-211/best.pt": "fd1eef7e55dcfd98156631580f8a8699be6571dc4a5d7bf1bfae97aedda6eef2",
+    "runs/independent-pooled-original-211/epochs.json": "47fc5cf7220cb6ac81d8494666f928cc35dd8bac316ddf50424a459c70b002ac",
+    "runs/independent-pooled-original-211/result.json": "e65171723805418748f6ac24c4969a8bfa4a283c476dedfacb848f514f344f0b",
+    "runs/independent-pooled-original-317/best.pt": "cbc87d9f649c88869d6742c4bd60ab7efa40e4f39236cc8c11f1d7ca3062d3d7",
+    "runs/independent-pooled-original-317/epochs.json": "2be047061d203e232c74c64cd98c046481f36af3b4070915decf9ed220310670",
+    "runs/independent-pooled-original-317/result.json": "d68cda0fe9a9e55374701e1b6bb431d75528154e98f505b26cf960c8f5dbd4f7",
+    "runs/independent-pooled-original-37/best.pt": "3db42f77f098570d633c3889ae9589a85cf66c44d26015e20c14c31aa81736f3",
+    "runs/independent-pooled-original-37/epochs.json": "84535457e53310beaa01b9e6284e3d6ae62168aed6abd7f5cf7329faefdea577",
+    "runs/independent-pooled-original-37/result.json": "9be302efbd626c9abf014923558db6f858247ac803d5e12f3d6cd8db8b977187",
+    "runs/independent-pooled-original-419/best.pt": "78fd44bc870ff85544d4decc80965cc0360676f18d22c8a5d8f3342996a1c9e5",
+    "runs/independent-pooled-original-419/epochs.json": "803e20f41b740c9453760e06779042867d90e7aaf4df38f67c961cc715b54747",
+    "runs/independent-pooled-original-419/result.json": "be7fea2bb661b9f720c59474c45afc4329904ef7547df82b3d054e15aa423671",
+    "runs/independent-pooled-original-521/best.pt": "a56307aa00756cb34f4e8d411431bd1fcf2e29c849d2d313166d9a23fa45fb95",
+    "runs/independent-pooled-original-521/epochs.json": "899e13e6d42e263b2ba5f69bb52f025cf3e53513b06aa01f59cac1b040f5ea44",
+    "runs/independent-pooled-original-521/result.json": "ea8918ecb81bf9aa3bbc6cdc55fb5c0d2656292e0bfca2f7584d0c8cc008e6e0",
+    "runs/independent-pooled-original-73/best.pt": "9f01d4fccb69956c1f2bbea84f5fd22b4ef3b80c50c724d97bf5d0f57c9f574d",
+    "runs/independent-pooled-original-73/epochs.json": "e4d7205e13ecb5bd18f8c86f7843b8588fe95f78c0d290ddacebea9ed6b699c9",
+    "runs/independent-pooled-original-73/result.json": "96227d4623a329c68168769e0a735e66ee8fe7257d14531dca3f5a94f60c09fe",
+    "runs/shared-clock-change-127/best.pt": "461c57239768211a19484fea902f47db7ab6b12ce5b9617166e9b5e81db17755",
+    "runs/shared-clock-change-127/epochs.json": "9053c044f16fe432da7cb6e9e0fa8fe3883302a79930d866b5803df302c45fe2",
+    "runs/shared-clock-change-127/result.json": "7b232b9e66fd8f927bb4a3d4622b58a7da9319f8e154588ee5c9d0a43abf7885",
+    "runs/shared-clock-change-211/best.pt": "0ff4358b76c2a8dd01b931134dbef2a8516c5e65c1b705a51c68609b4ab5c742",
+    "runs/shared-clock-change-211/epochs.json": "e8004746f39c86f88fdc962dfdf968e9a60e1005aef618aa40ecf8432ee8eee4",
+    "runs/shared-clock-change-211/result.json": "20cdbff5a47be3b89aa6c0ddfe3f4aa4d7d9f66fd8cbbf16cd9cccb5f0cc5f7d",
+    "runs/shared-clock-change-317/best.pt": "51bae74398698e28bd2169b5f8dc678be848db6b4113e8780d05c2d9c739571d",
+    "runs/shared-clock-change-317/epochs.json": "9bb643166be53955804443d3808b26918f9424e35f029d324d7e50cf713aa61b",
+    "runs/shared-clock-change-317/result.json": "bbd8bdbf55381611bb4ae509c353939775b7db034b75aa8fdeb6a253ff9203aa",
+    "runs/shared-clock-change-37/best.pt": "5b68db8a40c78ea458fe9e14e54691cb0dab2879bf84a43e09b74a2b11ebe128",
+    "runs/shared-clock-change-37/epochs.json": "2404e0cba6f6a59f99e9a599562d07c303874fd054d6d4629ae24e264bd3c125",
+    "runs/shared-clock-change-37/result.json": "0f630d7dad04a26908353c55fbed682b9cc61fa28e9ed4fd3271a931b9aab68a",
+    "runs/shared-clock-change-419/best.pt": "67d9a4863c985e92abc41e8a308ae7b88bffcc7ee96937ad65b76bc2019d1d72",
+    "runs/shared-clock-change-419/epochs.json": "383548da083e57d29f3634d4d1664d4c46fb68b520dcfd55457d98c04c58d7eb",
+    "runs/shared-clock-change-419/result.json": "ffb32ac437dc1cff331f54373b3ef8b1296ba60877bd612b436de320fc00dff5",
+    "runs/shared-clock-change-521/best.pt": "54425c4226e6111b82ca8f7dd60d7b7dd0100fcea2ac17c63830b67b2ba13e7e",
+    "runs/shared-clock-change-521/epochs.json": "651cfc6c1e6719dceb2746136ba303916c04daf8df7ce4c5a21f6fc220526562",
+    "runs/shared-clock-change-521/result.json": "3ce8f4f9b51b051b986d3c7a2f4386321836bf103976056c62d5970f58140b11",
+    "runs/shared-clock-change-73/best.pt": "8defe38d8b3943ffd265b5cd0fc71bf21031fd2144dbea15919d683d5d6b842d",
+    "runs/shared-clock-change-73/epochs.json": "27d47c7bcba65b7ffaaf358cdc58b264804bf20ce0e59cac10e1835ce4f7097c",
+    "runs/shared-clock-change-73/result.json": "196c053a42e0c8b64482609f6397d3229ea675b0356d613f5f0c4b1bb5ec87a0",
+    "runs/shared-clock-local-127/best.pt": "42533722c530d68dd46e8470abfa462edcdae7654d0ca3637c749296e5784244",
+    "runs/shared-clock-local-127/epochs.json": "67e20d5f812cddfcbab4da331db3639555703dd9e7af2af3e5ec6d28716842fb",
+    "runs/shared-clock-local-127/result.json": "12c6dc3b08df4530f37d2e5a7286136d057e4eec11322f05c7c213c2529590c8",
+    "runs/shared-clock-local-211/best.pt": "134eba2d401f6e60d3f54d3863f3c7afd02deffb3242bd07bccc6c15fd44db9a",
+    "runs/shared-clock-local-211/epochs.json": "66a9bdb1c74c742930852cece0552ea5e1960e4965e454a1ce673b114d0ec792",
+    "runs/shared-clock-local-211/result.json": "28c4d86228ea6d19c5ae515d1982fb03d7113f206eb89e4f9c437d4ac23f4787",
+    "runs/shared-clock-local-317/best.pt": "5e222be3e09c690b28a0edded5a00a0239f0f139dcaccc7c57908830365a4f5e",
+    "runs/shared-clock-local-317/epochs.json": "912ced92aa97a3d2a5afec150c06874f2bb6fe0b0d400cfc1cb99eacd38da9b1",
+    "runs/shared-clock-local-317/result.json": "0e0f1f78b8c7e2772f3c048ad13695c657ecdccfbd38b2468cf8311c70f5800a",
+    "runs/shared-clock-local-37/best.pt": "18e24995f288ac75d1048c6d314428cd95304c1c01f3b02f44376e8193f02d24",
+    "runs/shared-clock-local-37/epochs.json": "51b7f69ee0d66bc598c3e096b8370567c948dc3114861469f891b8e62547e4d8",
+    "runs/shared-clock-local-37/result.json": "867023803b08ddc9e71f283f28576fc5542ca944512067b035187a2bdb40df91",
+    "runs/shared-clock-local-419/best.pt": "e5b4566b772db6198d7be38b8af2b13c9e53de9ed4526f2412301d1e6e63fcd1",
+    "runs/shared-clock-local-419/epochs.json": "96e09ff3fb49ccaf56d760841f8d4efc6c85264f0844a4deb3aa0262861bf650",
+    "runs/shared-clock-local-419/result.json": "4ef5dcb5b5887038a0ef4cc436ff83ecc8ac4c095e80574612d493814cbc4902",
+    "runs/shared-clock-local-521/best.pt": "96bec45f0f3750ffbf34f90b86c91929f1cfb8af59e291ce38e7a5882e00596d",
+    "runs/shared-clock-local-521/epochs.json": "fb64faf1f9888a267effcb7a647a5e5cf6ad5f745381171a445d234701a83f52",
+    "runs/shared-clock-local-521/result.json": "889b63f2af8b44aae0fdeb1ba76510d8291ca292dbc79a36f0fbecd53d96c2b8",
+    "runs/shared-clock-local-73/best.pt": "22d51d36c014aa0cd6c270cde01bb3679f891dcd9b711f8e4f766ebc075f43fb",
+    "runs/shared-clock-local-73/epochs.json": "c322798109716c635d4392bf991d35430850c7e7967aa2cdd9d8c9378af0c3ba",
+    "runs/shared-clock-local-73/result.json": "eba9a5c2178351b94a1b396787abefb719bf9cd4bb7124836a7baec6d2a8c62f",
+    "runs/shared-clock-original-127/best.pt": "4aa7f71a02e5883b26c69d4a35dc635b8bb553d55f63e70bf93255d2c98b00b6",
+    "runs/shared-clock-original-127/epochs.json": "6f82125f2e5b542e70295753f4c43419f0293b77fb0cb59fae790dbc0ebf1fbb",
+    "runs/shared-clock-original-127/result.json": "3ae4947ce126ed1a2dedaac75c7a9004283b74caebd4ca347b56bb617a1b3f0b",
+    "runs/shared-clock-original-127/support.json": "aba4d31312bc6793b3fa68bce74096858f4ec6cbedf92d73f4d4cba6badd9cac",
+    "runs/shared-clock-original-211/best.pt": "6fe38857d20913c981a0b1d9f694266d52af100d9f02058be5b5e533a2429b81",
+    "runs/shared-clock-original-211/epochs.json": "85a7e1e165482ba9d1bcd22009fc0afb6380307650e34a5beea4c1af2db69ab6",
+    "runs/shared-clock-original-211/result.json": "bc856ed7c8abef3e8dcf87ac84e7be10666d3ae494c11771d37e0945d778081a",
+    "runs/shared-clock-original-211/support.json": "112cf2809c1c57f502d747c7e0bd9f0cc5936a7332b78829f802c6d15ba106fc",
+    "runs/shared-clock-original-317/best.pt": "cd6e0e093dde9943f3d3da0da1baca2940d028002f4de30379643eda938414c5",
+    "runs/shared-clock-original-317/epochs.json": "9ae72a2482f90a4ee9da544e7933404c71fc5f73fd71836f708d579983aef9dd",
+    "runs/shared-clock-original-317/result.json": "5a5870a2caae0911dd19acd028343c273ace0f2fb541bf29a7e2c5f92a0a639d",
+    "runs/shared-clock-original-317/support.json": "e0b0165d4138f218ccdac8d0766733fcd16841880115c78b4827825e18e39d5f",
+    "runs/shared-clock-original-37/best.pt": "3cb25217ac3584be3372d50d3d5673894c380c55f696d64151f9747018a1d4b7",
+    "runs/shared-clock-original-37/epochs.json": "223dda084f3e6f7b80de7e9b3cc184436528a88ce7b4cf48501a01c0335fbd6d",
+    "runs/shared-clock-original-37/result.json": "bc053268ea6ee4e68b8d6d4876d1701162a51988313ba0f2213d16c57e187444",
+    "runs/shared-clock-original-37/support.json": "4ed69d7afcd14af5eb435b4f37708f3e1a8f71ac8a0511326d68ab4c2a08a45b",
+    "runs/shared-clock-original-419/best.pt": "50b212b02e7b3f880a88ba1aa6931042f16c9839f653f75df2b45e1c439e9b00",
+    "runs/shared-clock-original-419/epochs.json": "86ad0bff5fb1a237f0012f66a9a1f30c2d22a7e7efbe37d047574d42056c8fbf",
+    "runs/shared-clock-original-419/result.json": "ba619a3b53834e11669ae7ba35418435376542c006543b3cc0cc97edb7cf5f7c",
+    "runs/shared-clock-original-419/support.json": "59d4ebfe8bfd74f4cf77987784241d948eb4b63c83de153ae9a9faa6d74ce24e",
+    "runs/shared-clock-original-521/best.pt": "e4b8acdd1c09ec3fb69927480e48321860d867c7896a4aa530c93f6095aafcfb",
+    "runs/shared-clock-original-521/epochs.json": "720ad24dbef373e33d392167a8bb9ef3ec413f76a4b28e14e6b8c5f8f03ef8a6",
+    "runs/shared-clock-original-521/result.json": "80b32943a82d6556b7a30a9768af05fa48e036f446b0b51f9a58da55726a99af",
+    "runs/shared-clock-original-521/support.json": "838003caaf2fc95530d602729f816f589cf1a601a486ef565c2aac20aae10e7d",
+    "runs/shared-clock-original-73/best.pt": "52339c3d71fee21868b10fb3aba2ce75f3c26351c44bac7567423100f9e45c5a",
+    "runs/shared-clock-original-73/epochs.json": "bc5d3b0a140560e664cff589ce04fde2e9bf5e4b2050c9399cf54abee81a629e",
+    "runs/shared-clock-original-73/result.json": "d7cb6ad285075f689bd985fe5959a5833d78d31182aab991193738eeb9720e34",
+    "runs/shared-clock-original-73/support.json": "1f3763e1006db9bae9859f1a2d781a7f926ac38ce9cc836b0b770827a135881d",
+    "runs/shared-pooled-change-127/best.pt": "14f873157c91805c5b2d2956ccf2cd55c7e199fa5f954bcc2dd8070eaa9668fe",
+    "runs/shared-pooled-change-127/epochs.json": "9c4a37f7bb9b051b2f5e8008ca33fcaa8ef234d4744a16d27ac8823c3b538940",
+    "runs/shared-pooled-change-127/result.json": "cde905d160b37fb1b823beafb89bc82ca961a9dd59b00edec778446ba5262e21",
+    "runs/shared-pooled-change-211/best.pt": "28ac99333cfca8a01a692896048ce3f08a16c7ade311f271763659e4d589e0f1",
+    "runs/shared-pooled-change-211/epochs.json": "50c11a5e4bdf05770fcd03acd96c0672019420b5dd2ebfa267640eac2c453fe2",
+    "runs/shared-pooled-change-211/result.json": "a4c67b8a02892013151d5bac07902b7498e128e414fea305a811b68166c26490",
+    "runs/shared-pooled-change-317/best.pt": "0166d982eefc06d9fcdae19353936362ab9e4801632e4c33abf93d7e5546540d",
+    "runs/shared-pooled-change-317/epochs.json": "8b03df30935e925a2c69224dedcea72fea3f4a24c659d139a29bc0ea97f3452b",
+    "runs/shared-pooled-change-317/result.json": "c110c63456b2b6c742d5e024a767a01d287e38766cc258cce804b9e3f97029a5",
+    "runs/shared-pooled-change-37/best.pt": "5e889283aacd29460d43dbea54b578e7b18ec7d573af17337988c44e0754f324",
+    "runs/shared-pooled-change-37/epochs.json": "d00b831ac040de1a53a12cc1912294a3e905d35894019d26c3b1847cd36d9245",
+    "runs/shared-pooled-change-37/result.json": "9c815af927f8b2099fb608529dd48f8ea96d6db1f4770f6a64e1192fe5d53444",
+    "runs/shared-pooled-change-419/best.pt": "5186bf7155979d810aa8969f7f8f28a6f24216fd89ba3300a6731e20ed715c7c",
+    "runs/shared-pooled-change-419/epochs.json": "7b858f1f8f4c39c82fb8666dcb8414b0cf6c3ca8e2ae15b06e4917c51837159b",
+    "runs/shared-pooled-change-419/result.json": "6a0f71c69b579736768e3cd432de35cebb3b6cce411b29bead320f064cc92bce",
+    "runs/shared-pooled-change-521/best.pt": "981867ba7dd0466ddb55c118a2cb68e362225e4b72007a46cfaf9bf8622d3563",
+    "runs/shared-pooled-change-521/epochs.json": "ea5d46fb38962c8fd8bce5c732de79a9f1f91f71216af7abdf575d5c95e8f678",
+    "runs/shared-pooled-change-521/result.json": "f9c3e83478d85130393578bbfa7ab7bdc4bd85c5e3ac838d2b001baa3fc3acd4",
+    "runs/shared-pooled-change-73/best.pt": "0c7dba332b66937ddaf647e7ec218ae9ce9a5490b75f63d0dd25048fd6cce0bc",
+    "runs/shared-pooled-change-73/epochs.json": "610331885d034f03a1a8bcb59dbc86b45e4814693fefce93f446464c024d1f89",
+    "runs/shared-pooled-change-73/result.json": "c3206634d4695fea38c462fb4308d6a3ca09f2cfa3874a3fe0f5ac25343b3976",
+    "runs/shared-pooled-local-127/best.pt": "8d2384b6fa54750051ae8a6819831d26ee5f304e2b06c60a7d594f862883bd87",
+    "runs/shared-pooled-local-127/epochs.json": "e3377e0bf1cefbdf77c5caf85a5e9ba6ecb665e92a6be675ad72a8b645936585",
+    "runs/shared-pooled-local-127/result.json": "f0bdaf51ca24bf26d913157e1e756584feff3acde33591f06cf92f9c2c415788",
+    "runs/shared-pooled-local-211/best.pt": "fe71afa47bf956b9de13f300c65d616ea286f7b45454b0a412df87d336e39de6",
+    "runs/shared-pooled-local-211/epochs.json": "c33536aa67e47310647c5c50f4b2dcb050f1da733acdc86ba34e430c0048cbb5",
+    "runs/shared-pooled-local-211/result.json": "652cf1606f3cf35979ce377d770a4661799fea98ed9e1cf1676eff2361484e94",
+    "runs/shared-pooled-local-317/best.pt": "5338aaa53dce460629ca1ed2e67779f5d496817415116f71db0ff678c89d8c33",
+    "runs/shared-pooled-local-317/epochs.json": "f812d983c7b902a0a2eba2bcc82bd8be1f04025db1d7aef82a62ef8bee6e5463",
+    "runs/shared-pooled-local-317/result.json": "511ca84eff2bb6bab0be093c93a62e40a37de520fea6dc48c0cbe10dd76b6d59",
+    "runs/shared-pooled-local-37/best.pt": "217dd8e82d98be6dad6ceea0f7682ad1978f1228319dbda605a22995dc5147b9",
+    "runs/shared-pooled-local-37/epochs.json": "03b55a93a615997e9d8659c1da6de99856a191d45d7a8c4e191a0b6421f39c3e",
+    "runs/shared-pooled-local-37/result.json": "992f2a5a071decef1a37da11efb79375bd3bb83bfe682ca580dcf74ef39bc21f",
+    "runs/shared-pooled-local-419/best.pt": "486255deefeda1e18d3880ad4e604ef82ec271ee3fded8a0e7c73ac8b8fadf95",
+    "runs/shared-pooled-local-419/epochs.json": "2ed8dd315671cde8c418f0c8a3f06f9cbafcf5ad3093b4e65f92d84b2b56e18e",
+    "runs/shared-pooled-local-419/result.json": "4720cdea2b85a55a2c3c88affe6e86ab1b39354d2c25ad43ea7b251f9c9ff854",
+    "runs/shared-pooled-local-521/best.pt": "fcf7b769ee30d9c394cc7fd01602b085195b1576f31557f3a8272478a22c6775",
+    "runs/shared-pooled-local-521/epochs.json": "a5be5de583617d62e201151811c7fef403b5c7a4bcd48d239f24977d25c97dc5",
+    "runs/shared-pooled-local-521/result.json": "8a3ed2c8af269de1173cf36da5a25e41edd27d80a7be44064bfcaf910b919041",
+    "runs/shared-pooled-local-73/best.pt": "c3631982c83bf3f6b16f14360c3ca5569d9e8335d64d147cfe2c95ed10c2fe82",
+    "runs/shared-pooled-local-73/epochs.json": "7ba89a9b68f71d28fd6db60de14afd6c37992e460e110e7248f7f27b9547ec47",
+    "runs/shared-pooled-local-73/result.json": "9dbb7c3a82fc054164b5e941e93d379e5d7c3e608eefc3ea4963cfdc01d416f7",
+    "runs/shared-pooled-original-127/best.pt": "f22bd18a9ea970826348dc9fc5510c5b3bd15121e07746f4982757455b65ecd9",
+    "runs/shared-pooled-original-127/epochs.json": "bc3e941d07b68cd7e41ea46c6f09266fffea0b22be606a9a6239b5f82af4212e",
+    "runs/shared-pooled-original-127/result.json": "75b235d588d6ec24bf2920a87f41a7fbe6b990d18f75514f77689e8b2686efb7",
+    "runs/shared-pooled-original-211/best.pt": "a3a8b0f7832235034b70c103d2e960cbea036dbad57e15c54dea146257957429",
+    "runs/shared-pooled-original-211/epochs.json": "b18391768859c3395d1754b4ab027e77e1e9cddb2ed472f6bed634e51a89f768",
+    "runs/shared-pooled-original-211/result.json": "0fa909358d7743e3b205ea5d920c692ef35dd5be54a61af5b60010ef6d0ed4d4",
+    "runs/shared-pooled-original-317/best.pt": "0710a3bb1dce2f3ca641b544d8775ea51caffa932a475d44e5c508c4f06700ae",
+    "runs/shared-pooled-original-317/epochs.json": "5c7f6bff8b32743a6ca7386dc5d093a130a1b88880620b9be688a7d5e49c173a",
+    "runs/shared-pooled-original-317/result.json": "3239e41bb6470de1056985c478f303c843cb6456c5b59882db2696aa9d1e6369",
+    "runs/shared-pooled-original-37/best.pt": "5b2e93958bd8f327c72941180e713bd15f785a30297e06b61d59113ccddff22a",
+    "runs/shared-pooled-original-37/epochs.json": "abd40ad6fa01ad04d05f3755521c40535f7f36558fd8b65740d502e38ef81dab",
+    "runs/shared-pooled-original-37/result.json": "539d5a8de03617b6e8a92214cb0c6046e4b0a63f894643764796681930db879d",
+    "runs/shared-pooled-original-419/best.pt": "e64184c2390415ec2d1df7deb078294139d4b89d56297cf7d98dda65c906dcac",
+    "runs/shared-pooled-original-419/epochs.json": "aa930d6de0ff90630ae659cbe40d0ea5c29523240c15ebe51cfa3c66b04d78dc",
+    "runs/shared-pooled-original-419/result.json": "10f1383d1f5acd06aacad4e289dc57ec82e3194856cda558c6906c74947bd971",
+    "runs/shared-pooled-original-521/best.pt": "82ba070d8fe188c4412a8a517318bc93f0ba2369ae0c85880f4cf9fcf4d5d46c",
+    "runs/shared-pooled-original-521/epochs.json": "f3ba4c74a4f02ee73fd430eec4bdbb23c8443841b03991e94f977552e4e2f233",
+    "runs/shared-pooled-original-521/result.json": "5e73ec3b4219c41a0a43db647879ed81e602b539ad05032d01e8268bebea93d8",
+    "runs/shared-pooled-original-73/best.pt": "fd12c45b9e8e73ab25afa0bc7378c44e1ae149c6b59041ebe8a8424ac4e16fca",
+    "runs/shared-pooled-original-73/epochs.json": "60f8f6b114ca0d4dcddbf330d052e7216846d320a674255cfd5ada114c31e03a",
+    "runs/shared-pooled-original-73/result.json": "8a20b57f77903c182897da852282b361af4796ccd26d31f240756b1990cedcb7",
+    "runs/single-clock-change-127/best.pt": "99f07566b5132b4b372d297ef33ffa15e0c6ba64ec3c8a1f5e399a00a1ecbaab",
+    "runs/single-clock-change-127/epochs.json": "8b5f4a4fc1b1617784214f7d8302af348440ed801c7337f13fb699234ddced5b",
+    "runs/single-clock-change-127/result.json": "774f04f80ffbe5cfc35d11a8632b1b56aecbdac6aaadf2c3dba6f97f92496efe",
+    "runs/single-clock-change-127/support.json": "09d0e90a1e1969392866008d1c686a1c26d6e61672243eb6540a34d0f0c9024f",
+    "runs/single-clock-change-211/best.pt": "17ee73fd6f1e6ae679be64102be075d54cad6b4345b197ac61b834e36b95acc6",
+    "runs/single-clock-change-211/epochs.json": "e691d3d1e1f9081c51d444ea6b65d7b4033891ebca082405a4029d5c2d989812",
+    "runs/single-clock-change-211/result.json": "8b851e5db86a0bee5fb1c38c752b7a41c58af6c65654d05bd19d57a1def78bd6",
+    "runs/single-clock-change-211/support.json": "298c217dd1ba260c31f0d9f728e32ea4ad09e4481aed5474abc503e1cd515226",
+    "runs/single-clock-change-317/best.pt": "9812a1ddfdc4f535e6a502792a6e7866b50d3ffd98fd81c2c2bdc5981021ea45",
+    "runs/single-clock-change-317/epochs.json": "572cd7ccd7ac3c0dfa8eeeb94c525ec9f3c19813e491e29e75e402e892d1f10d",
+    "runs/single-clock-change-317/result.json": "8205664dae9bb471dc05eb28b965b293fca9405351530beea029f396a3cd5f01",
+    "runs/single-clock-change-317/support.json": "a7b9e7e1793f4ec2a6c7e78ce72e3f4bfc44271553ecfe8c7be510a0f2c7c7fd",
+    "runs/single-clock-change-37/best.pt": "6695edb3c91eff054ae54c79f4b7033ae5fdc4438291e4cd26b62d746c3e76c3",
+    "runs/single-clock-change-37/epochs.json": "7da72fcc21b3f7494c56132eb05828d0cb34d986a8180d0d53b4f6d5a4d4d4db",
+    "runs/single-clock-change-37/result.json": "559239ee75c1517833faec9124343bbf10dd3d025fe398fcafc30a0d79cc4f99",
+    "runs/single-clock-change-37/support.json": "dc322dc5c2e574fa1d73e8a9884c6912fdd0b3d66490ed65f6e9b5be02ff58ee",
+    "runs/single-clock-change-419/best.pt": "659c37256c1d829dda47482d65bea73ae0f0e08b8a7e913e41329b311366cd65",
+    "runs/single-clock-change-419/epochs.json": "d382c056a15d8abf591bcddfa1515b3d1a16c36f5eac0d670a074e359b27d593",
+    "runs/single-clock-change-419/result.json": "64c141d52f264129a7d3fd77c26ca2af3e8531165c6410050e09d057439df83b",
+    "runs/single-clock-change-419/support.json": "f60ca8fc30be4a2caa8611a438ddb34fbc5d36e5bb8470401eae9644b076d5d1",
+    "runs/single-clock-change-521/best.pt": "6384ed4d66a04d9ce67fcb2baa55ea385915937a2de984a94cc21194e1ca1636",
+    "runs/single-clock-change-521/epochs.json": "4b22b9b7e9f250fe5df1a789fc23f56fe366808738194fc08acf314170a87785",
+    "runs/single-clock-change-521/result.json": "47557d24eb1a89bead132d1bd39f5a7c78d6e2279ca0733af27e53bd743f204b",
+    "runs/single-clock-change-521/support.json": "1565f9a85f1d7dbb029be33bc5c44d7e6d6881aaed12437b1c1f37d872329e39",
+    "runs/single-clock-change-73/best.pt": "38dbfe9e25cb7e59ab72ec8100921aa16ebb32c0738bdb5cc5d008e87cd536c7",
+    "runs/single-clock-change-73/epochs.json": "ec6b110577772e6d12946ae27427c01d331a0f76c7795b5872828cca62e0af66",
+    "runs/single-clock-change-73/result.json": "88765c79b9b6a24a9b15b8dfc675e970c99e59153060e30803e9347d9bb27f34",
+    "runs/single-clock-change-73/support.json": "6d51ffb1f2288558e08123ccb2ed38ee16f3af755563232ff62a643068626739",
+    "runs/single-clock-local-127/best.pt": "cbfc4401bd4b0073587002b1d82fc415479dcb2b4537daee69f93564eb4c2393",
+    "runs/single-clock-local-127/epochs.json": "a4177165619c7452a96fc912239c791742cf7e259ee4ad7eda09a348460e2710",
+    "runs/single-clock-local-127/result.json": "71bf50517cacf3085d22fbc9279beaffb1449726a94406ff9ef8bf4a85631f70",
+    "runs/single-clock-local-211/best.pt": "ed4d4ba78e9630597350a1409dff129e26a2421e014b64ef7c086d3db0d08ab7",
+    "runs/single-clock-local-211/epochs.json": "30dae29ea51c4e685323b84e34ffb87ff94dd930be2efe0b45af0abb7df5ba48",
+    "runs/single-clock-local-211/result.json": "01f4f4cc7783d709a5fc523b0b20d44014ca6cbd66019d5fcd7d181480fedc75",
+    "runs/single-clock-local-317/best.pt": "0d8d3c400065e8ce5bdeef181c94bb3bf1e2a87a57708a7b25872af44b76f445",
+    "runs/single-clock-local-317/epochs.json": "e1c7cf9ea9887abcabff041b03d819d4078ce3c115b1435c9b9ac3718da8d25d",
+    "runs/single-clock-local-317/result.json": "a0a10d57a9aafff9e76f21aa9aa94cfc15537886bd1e037256d17db7488a94be",
+    "runs/single-clock-local-37/best.pt": "4496913b5f98b31a3376d951dfcab594f775bd548e11f9e48a6d2037ccd9b77f",
+    "runs/single-clock-local-37/epochs.json": "87d72f5bddb4020066c90b19df97b58f1a767076b1df58f0f9e5d130aa3c0257",
+    "runs/single-clock-local-37/result.json": "004db50c2fedfdcfc9e893ce6842716ce45402086f7fe692abf7f56e557f1207",
+    "runs/single-clock-local-419/best.pt": "057101e05f451b2966cf17ffbb1b7d64804ba08aac47babfa76c4df09a7f165e",
+    "runs/single-clock-local-419/epochs.json": "2018facb7c4169d59363a257666fbec76e145b7021dac4bdae1efeb2e789c093",
+    "runs/single-clock-local-419/result.json": "f6fb72a2e253468110416b0ff5e3ba3c28c7023d77c50abb5aeefd4723c1720e",
+    "runs/single-clock-local-521/best.pt": "d61c9baac643364b17e90e1cfe2d66ab3047029037c5245dc5be21d64bda3b79",
+    "runs/single-clock-local-521/epochs.json": "7859e2c17c30a73777418573261693bd9457f5589ea332b13dc36a0578f88365",
+    "runs/single-clock-local-521/result.json": "e4c05855b7bf37e20921143102990c419eff77d34a6ade88ab23aa75d94fa7d5",
+    "runs/single-clock-local-73/best.pt": "3119c43e138139a2c3717a49602c16c5726e351c4b912031d1db6aed5a74459f",
+    "runs/single-clock-local-73/epochs.json": "63808a4af4dc255be6eba35ccd42c1a4ac0fbf9a9bf3e629868e82af92c744b5",
+    "runs/single-clock-local-73/result.json": "3049ccaf5ceef00a0356235944d33dfaae65f728f2ec64f32d292570ae0fd31c",
+    "runs/single-clock-original-127/best.pt": "8aabfa5d4a4c0e3183e99b31e886ce5d946e7b8ab665db2e28a97ebe4613f4f0",
+    "runs/single-clock-original-127/epochs.json": "3d1d4889743c11be62b2825d58f09ecb0d72ad508049f15d41b49bae96beadc1",
+    "runs/single-clock-original-127/result.json": "62ab2c061c9dbec20475b782027307e5b25af45ddbe40b0f7367a08cc67cef69",
+    "runs/single-clock-original-211/best.pt": "832c995a7baa8b09d2374f439dd9333c9d657881eabdfbcad7e3ecfa28a1597e",
+    "runs/single-clock-original-211/epochs.json": "ff442b5043550e2c449bdd88a83d3a2098619a256b805741a0fb2026af243fb6",
+    "runs/single-clock-original-211/result.json": "764f4502dc76e865737047f68d8cd8ccd859d432e4c3efaacdedcbcb2b6760b7",
+    "runs/single-clock-original-317/best.pt": "1799352b63ad5d0bf6ba772a780641b03513f7ab023787fecaf36dad85c97306",
+    "runs/single-clock-original-317/epochs.json": "474d55915ab613c246d1fd677224d9a510cf51045a13a3c12c07dbb2326c5d7e",
+    "runs/single-clock-original-317/result.json": "8731f8c1e68f4672ff558aea341e8dd282cefaf4859c910fd74ec50897989fb0",
+    "runs/single-clock-original-37/best.pt": "db428aed837cf68cf9c1dfded4fb13df03e6c49c48b0f1b0a0aeefaccc33004d",
+    "runs/single-clock-original-37/epochs.json": "0122689825193e69b56768e1d8a0a8242fad207dcf242e82ae0f36e63a6e567a",
+    "runs/single-clock-original-37/result.json": "9845d3a0a1faac64a6728e1edc71c03e06ad77422ca1a40335c7c42dc8ade16c",
+    "runs/single-clock-original-419/best.pt": "95c14444674c66242ce723e587e2254c2f9ac87f36e6b7321934dcc113093388",
+    "runs/single-clock-original-419/epochs.json": "dec319ef8d846db2651b4627626af69202826b4d24f02b9ff0839a0f4293f729",
+    "runs/single-clock-original-419/result.json": "abe5eb9dc6215df01e60f193ed28818e222646c29b1ad0b64a002fc72f529f3d",
+    "runs/single-clock-original-521/best.pt": "22d3098900da89c5cea1a5446711a038b22f3f16e4fc206589f6cf6ba4e6c629",
+    "runs/single-clock-original-521/epochs.json": "eca2ba4637bbf7bacebc68ec4ca0539bd7aecc160adb109092dc00d4bfa422f8",
+    "runs/single-clock-original-521/result.json": "c6c2de16004ad71d1a183241694392c116459ee169076800a1d1215d21725833",
+    "runs/single-clock-original-73/best.pt": "60b3a81f6748b978253a57bb6b78a920c4f76015af37eac7b32b37cf0de869a0",
+    "runs/single-clock-original-73/epochs.json": "8936c089a321a49bb19b14a20b40a6d2d8a56a4194ae3431f800dc06f642d100",
+    "runs/single-clock-original-73/result.json": "59c94dacff8efdc3f380effa15a97d6d52cb6dc560b15ed451aa95ebf9223537",
+    "runs/single-pooled-change-127/best.pt": "3cf8fcf6d5c65e6d0c502e4ed070d4318fad1d56a39521f106db82eb17749a83",
+    "runs/single-pooled-change-127/epochs.json": "dbb861316b95c0c56badc7c23fd412ccabd83052c801d7a8231ba418af254a6c",
+    "runs/single-pooled-change-127/result.json": "b130f12ac17830cf4ecddf848c86909f2ade188f2e7046415e95bd1c939581a8",
+    "runs/single-pooled-change-211/best.pt": "e50e0c2272867bd45ce403ce2fec4fd1ab4ec553f67677c2449225a537b8e33f",
+    "runs/single-pooled-change-211/epochs.json": "178391159d3c38fc22e6388de7c4051cfd2ee287852381ae81f08db9d8e63893",
+    "runs/single-pooled-change-211/result.json": "5fbc858bec96f2eb029ce836a6ee893a2ce93ad2aca3ca915ee68e553d98a47a",
+    "runs/single-pooled-change-317/best.pt": "f6c0dc558966d3292f8ab90d1889ef447e25a232e86c434921839200352c0744",
+    "runs/single-pooled-change-317/epochs.json": "52d7cd0c8d7d0a06a0cfdd4402a7f76b9033fa06159cf733558f500946e51196",
+    "runs/single-pooled-change-317/result.json": "2b4b091a4668bf96c77cbdf099501f45d6ebd3edb3155868f42cdb0df1b3f551",
+    "runs/single-pooled-change-37/best.pt": "2a404ef6a9a5b545304f2eda3d2df4c7d45c71921177a1c8f687048257479a07",
+    "runs/single-pooled-change-37/epochs.json": "a7b787f3687302faa86a88fb9b05a50881d16cbe260299aa52fb62b213b6b8ca",
+    "runs/single-pooled-change-37/result.json": "b6ff292ccd9015b9ee2d42dbb96b78ce6a2bab3842b50441b9664e440270ee1e",
+    "runs/single-pooled-change-419/best.pt": "7db1761f3d813d0d546a6ab4aab8fcb60f58db2d81e1a16ecf4e1989ab5d7831",
+    "runs/single-pooled-change-419/epochs.json": "e87447be3992cd25870c8b483c5d44a99d1d99180eed29b7bb34e66e315bc12d",
+    "runs/single-pooled-change-419/result.json": "66cc21afbc4f3ef5818bb5b1dd2c66dbc00837446827b54c82ed703db0cbf221",
+    "runs/single-pooled-change-521/best.pt": "8278fb95f3f2400a70000e1303b94fac3df414855ca702be4d9bc96c9b58ed66",
+    "runs/single-pooled-change-521/epochs.json": "7c5ff0aeb4e254889d6e5e923ce7979000e85feb5cac165810e8f5ad9021c29f",
+    "runs/single-pooled-change-521/result.json": "5f71df7b023eabf82c4d8e405ada62adc53577d29a2557a8a97230a0700c639a",
+    "runs/single-pooled-change-73/best.pt": "d21d456818db6323351cda31530b913ac897387045dbca79dbc16fd2dde0ec76",
+    "runs/single-pooled-change-73/epochs.json": "0506215fa665f1654d9d16dca5bc6250b2eacdb35bd1e4d16e232c780bba4917",
+    "runs/single-pooled-change-73/result.json": "d4d8b5d4781c9f2e9a53428c34503567c7a59d30c8d4ce811581f6207299c5ca",
+    "runs/single-pooled-local-127/best.pt": "6390234d3e2c4496bdf826f6b1c62503d245d4bfa902b993d2e722e75b97413a",
+    "runs/single-pooled-local-127/epochs.json": "03a69955bbdafc6ade9b5b6befecbda4c0f9b88bc8fc15ef010c2cc79a798b57",
+    "runs/single-pooled-local-127/result.json": "a3e20b2c1c187a70fed3c1821b7f0a06e8c0bb992ce1f48c24402388b5555e7c",
+    "runs/single-pooled-local-211/best.pt": "c0550892ae24a11bb6a879083b717e2de9a16fd66814d61dddc013fac7cae3fb",
+    "runs/single-pooled-local-211/epochs.json": "11cb80975f56ea7f92f78d0386285b81de4a6e3821ef816a635ba13b19088e62",
+    "runs/single-pooled-local-211/result.json": "75cb077fc1bc98a05c93fefc49cdb26d2b78a78c77ffe7a6324646346fe38b8a",
+    "runs/single-pooled-local-317/best.pt": "ed56886a0c8692872677e604fca8d218657d369a412251b3bbee7b7c8204e563",
+    "runs/single-pooled-local-317/epochs.json": "17503b60daf6874196af85dab7f7ca67ce103cc6d784a1be884e705b3a239f50",
+    "runs/single-pooled-local-317/result.json": "5644f25b5954cce32938e0d5f8d4c0b7cf03d759dbdaf044740d7c6dde76f112",
+    "runs/single-pooled-local-37/best.pt": "912ef634872032ea7df5370665e960fde2c3be7a409b83e563df7e553f92d9b6",
+    "runs/single-pooled-local-37/epochs.json": "180e74d4396d37bc8cca31c7336f5e4328b6c75218fb694d77c0922340c61683",
+    "runs/single-pooled-local-37/result.json": "941ea875504af5182aaa755046b76c25dcaf1f94a661f9e4c08e677f7aefec64",
+    "runs/single-pooled-local-419/best.pt": "4c14d1215a03620947e82ce2cf2f78c989acae5b586a1b68e54b4fbc7b7dc543",
+    "runs/single-pooled-local-419/epochs.json": "6cc4cbd47aaf1124547eba1b62383e95c77bf1f6f8776d3af550ee2385910779",
+    "runs/single-pooled-local-419/result.json": "9cb63e533b0f3409bf1ac68d8f9cca168ca3339ec018896ce1b22acf3eed221e",
+    "runs/single-pooled-local-521/best.pt": "a3ee8e62b8f8dfc26e4d1d7cf6471ffbdd5157367a4397cded5d36dd821fdfdb",
+    "runs/single-pooled-local-521/epochs.json": "417a7054597fb29849301ab973e8d430e79cecfe3fff84ff0c8b5e33b2f8bc93",
+    "runs/single-pooled-local-521/result.json": "c3cf78327fbf8c1ea6074a0833c379990afcaa6fdc533836b9206fd0caab0c21",
+    "runs/single-pooled-local-73/best.pt": "8bdcf0eeaae67fed6b6daa9d796be6a91afcece1696c7633bc8314a7ac53b3c5",
+    "runs/single-pooled-local-73/epochs.json": "2ec0f936cac5435ecb2a8c3e11d0741137fc09b8ad8333eb384a2479f63ce774",
+    "runs/single-pooled-local-73/result.json": "73ba59092cc4f1d48268153916b7bc8595ce9eb02bcf1be8871d4242ca6d2f84",
+    "runs/single-pooled-original-127/best.pt": "e003a9cd7a6c3e98de50ab8b58fcd0e0270a6c24e8c88fe65d897b3da7f086ae",
+    "runs/single-pooled-original-127/epochs.json": "63420229f129a17bb137959598a6fa30d27f718875ef28455821f7c2180b5173",
+    "runs/single-pooled-original-127/result.json": "e12c9044c2a2b9805de874385e27b2c422b2c4523d4b35e5ef35b3ccbc89552d",
+    "runs/single-pooled-original-211/best.pt": "983c978ca955264942d11634361d3ae9b7b5be21677db8311c542835a4375c35",
+    "runs/single-pooled-original-211/epochs.json": "13cdbbedf75929fd6deb083c18afb14c901258c7b8c8341dfe6a73583d65a5a8",
+    "runs/single-pooled-original-211/result.json": "4ceac9ca5df4e6ec1cd1e97adaeee6733ca20727346fa33c3d3cd62db759aefb",
+    "runs/single-pooled-original-317/best.pt": "eebc08a4113dea028b77dd2b2fbbe504bba666ce338ca52d573d3da1dbb69fca",
+    "runs/single-pooled-original-317/epochs.json": "6d16290a062615ffc90b694232c204c48ac99d0ae19a762904209f201bdc1287",
+    "runs/single-pooled-original-317/result.json": "a02adde0c2eb05f12eea7624c9300742c1b5f7aeb1492c86f635032eea47930a",
+    "runs/single-pooled-original-37/best.pt": "bb9c0aa50e3b7b7364160b37778ad7738cd88d953c638cd621d422d99bac10c7",
+    "runs/single-pooled-original-37/epochs.json": "ada75044c633e6af424b69566aa1c503a13854b54deebd07d390f7260861c131",
+    "runs/single-pooled-original-37/result.json": "4868b0ca2ebc1e152fe172e1acf3f4eb4652fafc411aa6252dc73f0764c8f132",
+    "runs/single-pooled-original-419/best.pt": "ae2cae70ac1894cd7df79c5c75882051639c327c42548e0714300c8132cf08d6",
+    "runs/single-pooled-original-419/epochs.json": "efec04ec5fb49a99cd1bdc6929f11d0c4bc700d6252f81b3ff56bfa476fdffa0",
+    "runs/single-pooled-original-419/result.json": "0e0a4a27b7ff0e74ddf146b6a3fe1f6d2a0b2bf406c4302a782244204e4026a5",
+    "runs/single-pooled-original-521/best.pt": "d835ebdebd8b02e9b12a858a8fbbe6937e609d64038e7eb7e20c2ced5bcc3495",
+    "runs/single-pooled-original-521/epochs.json": "ab017f0e4286bc72c2749425fd9d1d8f5987662052a33bb3f8acd7b25930500d",
+    "runs/single-pooled-original-521/result.json": "a16aa33801c38d24480a6968fdbceafb42fdc441adbadc0503644755c8af6e2f",
+    "runs/single-pooled-original-73/best.pt": "fac4313bfb9090fd6a990891b7d6fea5d601082dcb777061ce8ae70a831abc3d",
+    "runs/single-pooled-original-73/epochs.json": "598e082ef8958ca2b0190cead69165d54d11d637acfd4a57f73e76bd9f59ee97",
+    "runs/single-pooled-original-73/result.json": "fa3ddfa15b4491b5db15b65ceeaa492eae5e7d84178b226800ba71ce07b9530d",
+    "runs/weekday-clock-default-0/epochs.json": "c8421b3e930f87c28fa9ca06634a53dc94e4b39082c1105571d83adf6bb259f2",
+    "runs/weekday-clock-default-0/result.json": "22e89451c410f96941473423bf4d459263197118ec1b06033fdd42f3af2e97f7",
+    "runs/weekday-clock-default-0/statistics.npz": "de185bead3237c9024626ee8aa090552f71dca2a54b48b88deca377165a2b86c",
+    "runs/weekday-clock-strong-0/epochs.json": "77b76b19bcea38cf64cedd40d76e93bf49cd59ddef868e37065801cd52bd7735",
+    "runs/weekday-clock-strong-0/result.json": "cfea3f170eec2916fcc3de215d23018243b0c1234ef73d69dc6f93a2a9b32fe1",
+    "runs/weekday-clock-strong-0/statistics.npz": "36a84a86b97facf17333923f8e17e76d6eaeeed64cdb5f8d32e63c570733f4fd",
+    "runs/weekday-clock-weak-0/epochs.json": "98b85d8501e304ed5b72088ac43b9ea498a220c0bb609a1361a507375cd0a113",
+    "runs/weekday-clock-weak-0/result.json": "2ddf1010f9affda008070e65f9764bab1945f166182c97dd12eb97c5c5d8a99b",
+    "runs/weekday-clock-weak-0/statistics.npz": "0c12e369304885bb19f677e0159a57396ba8e00c9e9d042fab4e6f0cedca8928",
+    "runs/weekday-pooled-default-0/epochs.json": "264533ee1546afbebdaaec01d535547a059fa2d961d482455125b1a306acbcd1",
+    "runs/weekday-pooled-default-0/result.json": "50b6f69d1ed4f693abc8dec43e433d591e7d28743da9619a6f4690af97bfb56c",
+    "runs/weekday-pooled-default-0/statistics.npz": "c0b8c43128bd57d4a70245ef52c1faa20a25a603d64eb961849fdfb8f51754e7",
+    "runs/weekday-pooled-strong-0/epochs.json": "32fcfe9876b430f766a8cf4ac4698604ba3935bb4bd888fafa476abff3ab2ce5",
+    "runs/weekday-pooled-strong-0/result.json": "4360ad67ae05e4387fce790dc4187c3cbd8362508255911f3b3b64226c41ac01",
+    "runs/weekday-pooled-strong-0/statistics.npz": "06e2311c6e49daf7835c667770cb140defc81a5d4cf562a44dd035c7235bff76",
+    "runs/weekday-pooled-strong-0/support.json": "8905ba4f530aa625992e674191ceb7997d86bd51a6f09f3dddeedf2c471e55ef",
+    "runs/weekday-pooled-weak-0/epochs.json": "0496e5a86eb7af4cacde27e32f8708fc99aca0f8bd9fcb7098d00b44abcc9bcd",
+    "runs/weekday-pooled-weak-0/result.json": "a4655ece23593407ff416d3581aa10b88fc559a4fe324c40866852e24499ca4d",
+    "runs/weekday-pooled-weak-0/statistics.npz": "cc6b26b4fb0b2e15f3938642ab1a5a9438f19ffd5096c759f562b9b6da7dcc22",
+    "trained.json": "5e2426283826aff6d3649dbe51006a6a3d2ac63a5fac2b066983c46ceb93277a",
+    "training.json": "81509fa8e4bc84b7f76faf309323a239f85a63a17738ec3c32caf86cbffb59c2",
+    "vectors/1201-n1/prefix.json": "e79ea625c56e6724fa3d97e31c4b70c7b0251894b2cc48abb24867744b4a2e9b",
+    "vectors/1201-n1/prefix.npz": "5d365fb3d44b90e31c9c42dfb72935516c7a95dcdeb8863843cf7f7749e3ddd8"
+  },
+  "generator": {
+    "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+    "assets/calendar.txt": "5718a479e63b62764a55f6169660bd3f523aff31998c18eb75fc5c9f89b74529",
+    "assets/everyday.txt": "4fb9cab89907d4111773a9713495e2c1c354eaa1123e33f717d16faa245bfcf3",
+    "assets/interests.txt": "0228e58aad2aa3bbe23367a00d7e3375ce95fe23be47a06f0af727d0de02ba62",
+    "assets/notes.txt": "6a756eac22762999033dd53f9d7fbc47947c232bac7535ced3713aabeb50d759",
+    "assets/people.csv": "85aba0fb32f82b0b44eb2b754852c465f0efa32aabb5fcce02b7bcb770fb867c",
+    "assets/projects.txt": "b72425496c6ab6361ccd780cf82ec9acfc5780cd3a161c89bfe50f0efbb2ca44",
+    "assets/threads.txt": "a4b961b2621977b7586371b33045780197e7cf81cab66e7bd37652655ffa0e9d",
+    "assets/turns.txt": "ec52a5b647f23fe4b454db5f1a58ce378211ab54414139d24f22047d45d83a5a",
+    "client_policy.py": "aea03ca1de205e88d8ac6f29a817edf57322f587ea4bf45eaa23696760e53562",
+    "cohort/__init__.py": "28ede8177b4c908b86c0f087e6da88606434ca75dcbb23060e2855d1c73076b9",
+    "cohort/dialogues.csv": "6b9e4d01d00d7770d9a7688b8469cadeaf17f1e0a04882a4f3fcb022d15045c7",
+    "cohort/dialogues.py": "d4c23f050c9611864620c02733846c98c66c96e751f757c3f3654838a483d718",
+    "cohort/plan.json": "1b7a2a614171f395e7819a06457ab5dd172c4514c51feabe79e9d24d11a883f5",
+    "common.py": "c05a18a8484d6aaec6e6f18c6a7b32eac2042d3b3b78e412e4bcb90ebb7b8db1",
+    "events.py": "1987e0a947c8fce624434fb0fcb68dfe5c3ccf98547045798a9ef6c32951502e",
+    "generate.py": "a87d9a002815767866890fd239192399140568ee248a71eab72b1510daba65bb",
+    "messages.py": "878a3f05b5c0969e61486260ff885ac500d360225754979fc50f5f3efd3aa95f",
+    "protocol.json": "36c568422be0fd319e9b62a6d230e3d231735d96586e9353045c0e843fbd7053",
+    "scenario.py": "0d4ccc5e915167a2385536370063b27bcc657c8e3f33a2d5fadb0d10bd46fbf6",
+    "sensors.py": "98ec2319e31393daf6e6e7af9eb8d01e76cdd08ed9ebc7430678633e00006bc5"
+  },
+  "models": [
+    {
+      "cut": [
+        0.7200000286102295,
+        0.7200000286102295,
+        0.4300000071525574
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        37
+      ],
+      "selected": false,
+      "weights": "bb9c0aa50e3b7b7364160b37778ad7738cd88d953c638cd621d422d99bac10c7"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.8700000047683716,
+        0.30000001192092896
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        73
+      ],
+      "selected": false,
+      "weights": "fac4313bfb9090fd6a990891b7d6fea5d601082dcb777061ce8ae70a831abc3d"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.7599999904632568,
+        0.46000000834465027
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        127
+      ],
+      "selected": false,
+      "weights": "e003a9cd7a6c3e98de50ab8b58fcd0e0270a6c24e8c88fe65d897b3da7f086ae"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.7699999809265137,
+        0.30000001192092896
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        211
+      ],
+      "selected": false,
+      "weights": "983c978ca955264942d11634361d3ae9b7b5be21677db8311c542835a4375c35"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.800000011920929,
+        0.47999998927116394
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        317
+      ],
+      "selected": false,
+      "weights": "eebc08a4113dea028b77dd2b2fbbe504bba666ce338ca52d573d3da1dbb69fca"
+    },
+    {
+      "cut": [
+        0.8500000238418579,
+        0.7799999713897705,
+        0.41999998688697815
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        419
+      ],
+      "selected": false,
+      "weights": "ae2cae70ac1894cd7df79c5c75882051639c327c42548e0714300c8132cf08d6"
+    },
+    {
+      "cut": [
+        0.7300000190734863,
+        0.8199999928474426,
+        0.4300000071525574
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "original",
+        521
+      ],
+      "selected": false,
+      "weights": "d835ebdebd8b02e9b12a858a8fbbe6937e609d64038e7eb7e20c2ced5bcc3495"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.7599999904632568,
+        0.46000000834465027
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        37
+      ],
+      "selected": false,
+      "weights": "912ef634872032ea7df5370665e960fde2c3be7a409b83e563df7e553f92d9b6"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.8600000143051147,
+        0.38999998569488525
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        73
+      ],
+      "selected": false,
+      "weights": "8bdcf0eeaae67fed6b6daa9d796be6a91afcece1696c7633bc8314a7ac53b3c5"
+    },
+    {
+      "cut": [
+        0.7200000286102295,
+        0.6899999976158142,
+        0.3199999928474426
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        127
+      ],
+      "selected": false,
+      "weights": "6390234d3e2c4496bdf826f6b1c62503d245d4bfa902b993d2e722e75b97413a"
+    },
+    {
+      "cut": [
+        0.8799999952316284,
+        0.8500000238418579,
+        0.4300000071525574
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        211
+      ],
+      "selected": false,
+      "weights": "c0550892ae24a11bb6a879083b717e2de9a16fd66814d61dddc013fac7cae3fb"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.8100000023841858,
+        0.41999998688697815
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        317
+      ],
+      "selected": false,
+      "weights": "ed56886a0c8692872677e604fca8d218657d369a412251b3bbee7b7c8204e563"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.7799999713897705,
+        0.3100000023841858
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        419
+      ],
+      "selected": false,
+      "weights": "4c14d1215a03620947e82ce2cf2f78c989acae5b586a1b68e54b4fbc7b7dc543"
+    },
+    {
+      "cut": [
+        0.8700000047683716,
+        0.699999988079071,
+        0.3499999940395355
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "local",
+        521
+      ],
+      "selected": false,
+      "weights": "a3ee8e62b8f8dfc26e4d1d7cf6471ffbdd5157367a4397cded5d36dd821fdfdb"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.75,
+        0.27000001072883606
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        37
+      ],
+      "selected": false,
+      "weights": "2a404ef6a9a5b545304f2eda3d2df4c7d45c71921177a1c8f687048257479a07"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.8399999737739563,
+        0.36000001430511475
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        73
+      ],
+      "selected": false,
+      "weights": "d21d456818db6323351cda31530b913ac897387045dbca79dbc16fd2dde0ec76"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.7599999904632568,
+        0.23999999463558197
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        127
+      ],
+      "selected": false,
+      "weights": "3cf8fcf6d5c65e6d0c502e4ed070d4318fad1d56a39521f106db82eb17749a83"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.6800000071525574,
+        0.20000000298023224
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        211
+      ],
+      "selected": false,
+      "weights": "e50e0c2272867bd45ce403ce2fec4fd1ab4ec553f67677c2449225a537b8e33f"
+    },
+    {
+      "cut": [
+        0.75,
+        0.7599999904632568,
+        0.25999999046325684
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        317
+      ],
+      "selected": false,
+      "weights": "f6c0dc558966d3292f8ab90d1889ef447e25a232e86c434921839200352c0744"
+    },
+    {
+      "cut": [
+        0.8600000143051147,
+        0.75,
+        0.4399999976158142
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        419
+      ],
+      "selected": false,
+      "weights": "7db1761f3d813d0d546a6ab4aab8fcb60f58db2d81e1a16ecf4e1989ab5d7831"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.8799999952316284,
+        0.5699999928474426
+      ],
+      "key": [
+        "single",
+        "pooled",
+        "change",
+        521
+      ],
+      "selected": false,
+      "weights": "8278fb95f3f2400a70000e1303b94fac3df414855ca702be4d9bc96c9b58ed66"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.800000011920929,
+        0.1899999976158142
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        37
+      ],
+      "selected": false,
+      "weights": "db428aed837cf68cf9c1dfded4fb13df03e6c49c48b0f1b0a0aeefaccc33004d"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.8100000023841858,
+        0.41999998688697815
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        73
+      ],
+      "selected": false,
+      "weights": "60b3a81f6748b978253a57bb6b78a920c4f76015af37eac7b32b37cf0de869a0"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.7300000190734863,
+        0.2199999988079071
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        127
+      ],
+      "selected": false,
+      "weights": "8aabfa5d4a4c0e3183e99b31e886ce5d946e7b8ab665db2e28a97ebe4613f4f0"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.8100000023841858,
+        0.25999999046325684
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        211
+      ],
+      "selected": false,
+      "weights": "832c995a7baa8b09d2374f439dd9333c9d657881eabdfbcad7e3ecfa28a1597e"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.7400000095367432,
+        0.5099999904632568
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        317
+      ],
+      "selected": false,
+      "weights": "1799352b63ad5d0bf6ba772a780641b03513f7ab023787fecaf36dad85c97306"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.7400000095367432,
+        0.6299999952316284
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        419
+      ],
+      "selected": false,
+      "weights": "95c14444674c66242ce723e587e2254c2f9ac87f36e6b7321934dcc113093388"
+    },
+    {
+      "cut": [
+        0.8299999833106995,
+        0.7200000286102295,
+        0.5299999713897705
+      ],
+      "key": [
+        "single",
+        "clock",
+        "original",
+        521
+      ],
+      "selected": false,
+      "weights": "22d3098900da89c5cea1a5446711a038b22f3f16e4fc206589f6cf6ba4e6c629"
+    },
+    {
+      "cut": [
+        0.8299999833106995,
+        0.7699999809265137,
+        0.20999999344348907
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        37
+      ],
+      "selected": false,
+      "weights": "4496913b5f98b31a3376d951dfcab594f775bd548e11f9e48a6d2037ccd9b77f"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.8500000238418579,
+        0.3199999928474426
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        73
+      ],
+      "selected": false,
+      "weights": "3119c43e138139a2c3717a49602c16c5726e351c4b912031d1db6aed5a74459f"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.7699999809265137,
+        0.4399999976158142
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        127
+      ],
+      "selected": false,
+      "weights": "cbfc4401bd4b0073587002b1d82fc415479dcb2b4537daee69f93564eb4c2393"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.7900000214576721,
+        0.25999999046325684
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        211
+      ],
+      "selected": false,
+      "weights": "ed4d4ba78e9630597350a1409dff129e26a2421e014b64ef7c086d3db0d08ab7"
+    },
+    {
+      "cut": [
+        0.8700000047683716,
+        0.800000011920929,
+        0.3199999928474426
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        317
+      ],
+      "selected": false,
+      "weights": "0d8d3c400065e8ce5bdeef181c94bb3bf1e2a87a57708a7b25872af44b76f445"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7699999809265137,
+        0.25
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        419
+      ],
+      "selected": false,
+      "weights": "057101e05f451b2966cf17ffbb1b7d64804ba08aac47babfa76c4df09a7f165e"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.7900000214576721,
+        0.27000001072883606
+      ],
+      "key": [
+        "single",
+        "clock",
+        "local",
+        521
+      ],
+      "selected": false,
+      "weights": "d61c9baac643364b17e90e1cfe2d66ab3047029037c5245dc5be21d64bda3b79"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.7900000214576721,
+        0.25999999046325684
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        37
+      ],
+      "selected": true,
+      "weights": "6695edb3c91eff054ae54c79f4b7033ae5fdc4438291e4cd26b62d746c3e76c3"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.8600000143051147,
+        0.4300000071525574
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        73
+      ],
+      "selected": true,
+      "weights": "38dbfe9e25cb7e59ab72ec8100921aa16ebb32c0738bdb5cc5d008e87cd536c7"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.8100000023841858,
+        0.25999999046325684
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        127
+      ],
+      "selected": true,
+      "weights": "99f07566b5132b4b372d297ef33ffa15e0c6ba64ec3c8a1f5e399a00a1ecbaab"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.8299999833106995,
+        0.33000001311302185
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        211
+      ],
+      "selected": true,
+      "weights": "17ee73fd6f1e6ae679be64102be075d54cad6b4345b197ac61b834e36b95acc6"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.8199999928474426,
+        0.46000000834465027
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        317
+      ],
+      "selected": true,
+      "weights": "9812a1ddfdc4f535e6a502792a6e7866b50d3ffd98fd81c2c2bdc5981021ea45"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.6899999976158142,
+        0.6399999856948853
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        419
+      ],
+      "selected": true,
+      "weights": "659c37256c1d829dda47482d65bea73ae0f0e08b8a7e913e41329b311366cd65"
+    },
+    {
+      "cut": [
+        0.8500000238418579,
+        0.7799999713897705,
+        0.4099999964237213
+      ],
+      "key": [
+        "single",
+        "clock",
+        "change",
+        521
+      ],
+      "selected": true,
+      "weights": "6384ed4d66a04d9ce67fcb2baa55ea385915937a2de984a94cc21194e1ca1636"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.8100000023841858,
+        0.4000000059604645
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        37
+      ],
+      "selected": false,
+      "weights": "5b2e93958bd8f327c72941180e713bd15f785a30297e06b61d59113ccddff22a"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.8399999737739563,
+        0.33000001311302185
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        73
+      ],
+      "selected": false,
+      "weights": "fd12c45b9e8e73ab25afa0bc7378c44e1ae149c6b59041ebe8a8424ac4e16fca"
+    },
+    {
+      "cut": [
+        0.75,
+        0.7300000190734863,
+        0.36000001430511475
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        127
+      ],
+      "selected": false,
+      "weights": "f22bd18a9ea970826348dc9fc5510c5b3bd15121e07746f4982757455b65ecd9"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.75,
+        0.2199999988079071
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        211
+      ],
+      "selected": false,
+      "weights": "a3a8b0f7832235034b70c103d2e960cbea036dbad57e15c54dea146257957429"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.8199999928474426,
+        0.3700000047683716
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        317
+      ],
+      "selected": false,
+      "weights": "0710a3bb1dce2f3ca641b544d8775ea51caffa932a475d44e5c508c4f06700ae"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7799999713897705,
+        0.1599999964237213
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        419
+      ],
+      "selected": false,
+      "weights": "e64184c2390415ec2d1df7deb078294139d4b89d56297cf7d98dda65c906dcac"
+    },
+    {
+      "cut": [
+        0.75,
+        0.7200000286102295,
+        0.3499999940395355
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "original",
+        521
+      ],
+      "selected": false,
+      "weights": "82ba070d8fe188c4412a8a517318bc93f0ba2369ae0c85880f4cf9fcf4d5d46c"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.7799999713897705,
+        0.28999999165534973
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        37
+      ],
+      "selected": false,
+      "weights": "217dd8e82d98be6dad6ceea0f7682ad1978f1228319dbda605a22995dc5147b9"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.8399999737739563,
+        0.3199999928474426
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        73
+      ],
+      "selected": false,
+      "weights": "c3631982c83bf3f6b16f14360c3ca5569d9e8335d64d147cfe2c95ed10c2fe82"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.8299999833106995,
+        0.3100000023841858
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        127
+      ],
+      "selected": false,
+      "weights": "8d2384b6fa54750051ae8a6819831d26ee5f304e2b06c60a7d594f862883bd87"
+    },
+    {
+      "cut": [
+        0.8500000238418579,
+        0.7799999713897705,
+        0.3400000035762787
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        211
+      ],
+      "selected": false,
+      "weights": "fe71afa47bf956b9de13f300c65d616ea286f7b45454b0a412df87d336e39de6"
+    },
+    {
+      "cut": [
+        0.7300000190734863,
+        0.7300000190734863,
+        0.3100000023841858
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        317
+      ],
+      "selected": false,
+      "weights": "5338aaa53dce460629ca1ed2e67779f5d496817415116f71db0ff678c89d8c33"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.8100000023841858,
+        0.3199999928474426
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        419
+      ],
+      "selected": false,
+      "weights": "486255deefeda1e18d3880ad4e604ef82ec271ee3fded8a0e7c73ac8b8fadf95"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.8100000023841858,
+        0.25
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "local",
+        521
+      ],
+      "selected": false,
+      "weights": "fcf7b769ee30d9c394cc7fd01602b085195b1576f31557f3a8272478a22c6775"
+    },
+    {
+      "cut": [
+        0.75,
+        0.75,
+        0.1599999964237213
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        37
+      ],
+      "selected": false,
+      "weights": "5e889283aacd29460d43dbea54b578e7b18ec7d573af17337988c44e0754f324"
+    },
+    {
+      "cut": [
+        0.6600000262260437,
+        0.8299999833106995,
+        0.4099999964237213
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        73
+      ],
+      "selected": false,
+      "weights": "0c7dba332b66937ddaf647e7ec218ae9ce9a5490b75f63d0dd25048fd6cce0bc"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.8500000238418579,
+        0.4699999988079071
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        127
+      ],
+      "selected": false,
+      "weights": "14f873157c91805c5b2d2956ccf2cd55c7e199fa5f954bcc2dd8070eaa9668fe"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.7900000214576721,
+        0.28999999165534973
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        211
+      ],
+      "selected": false,
+      "weights": "28ac99333cfca8a01a692896048ce3f08a16c7ade311f271763659e4d589e0f1"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.800000011920929,
+        0.49000000953674316
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        317
+      ],
+      "selected": false,
+      "weights": "0166d982eefc06d9fcdae19353936362ab9e4801632e4c33abf93d7e5546540d"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.75,
+        0.3400000035762787
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        419
+      ],
+      "selected": false,
+      "weights": "5186bf7155979d810aa8969f7f8f28a6f24216fd89ba3300a6731e20ed715c7c"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.8199999928474426,
+        0.4699999988079071
+      ],
+      "key": [
+        "shared",
+        "pooled",
+        "change",
+        521
+      ],
+      "selected": false,
+      "weights": "981867ba7dd0466ddb55c118a2cb68e362225e4b72007a46cfaf9bf8622d3563"
+    },
+    {
+      "cut": [
+        0.75,
+        0.7599999904632568,
+        0.28999999165534973
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        37
+      ],
+      "selected": true,
+      "weights": "3cb25217ac3584be3372d50d3d5673894c380c55f696d64151f9747018a1d4b7"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.800000011920929,
+        0.3400000035762787
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        73
+      ],
+      "selected": true,
+      "weights": "52339c3d71fee21868b10fb3aba2ce75f3c26351c44bac7567423100f9e45c5a"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.7799999713897705,
+        0.41999998688697815
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        127
+      ],
+      "selected": true,
+      "weights": "4aa7f71a02e5883b26c69d4a35dc635b8bb553d55f63e70bf93255d2c98b00b6"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.8500000238418579,
+        0.30000001192092896
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        211
+      ],
+      "selected": true,
+      "weights": "6fe38857d20913c981a0b1d9f694266d52af100d9f02058be5b5e533a2429b81"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.800000011920929,
+        0.5299999713897705
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        317
+      ],
+      "selected": true,
+      "weights": "cd6e0e093dde9943f3d3da0da1baca2940d028002f4de30379643eda938414c5"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.75,
+        0.5400000214576721
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        419
+      ],
+      "selected": true,
+      "weights": "50b212b02e7b3f880a88ba1aa6931042f16c9839f653f75df2b45e1c439e9b00"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.8399999737739563,
+        0.5400000214576721
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "original",
+        521
+      ],
+      "selected": true,
+      "weights": "e4b8acdd1c09ec3fb69927480e48321860d867c7896a4aa530c93f6095aafcfb"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.800000011920929,
+        0.3499999940395355
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        37
+      ],
+      "selected": false,
+      "weights": "18e24995f288ac75d1048c6d314428cd95304c1c01f3b02f44376e8193f02d24"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.8500000238418579,
+        0.4099999964237213
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        73
+      ],
+      "selected": false,
+      "weights": "22d51d36c014aa0cd6c270cde01bb3679f891dcd9b711f8e4f766ebc075f43fb"
+    },
+    {
+      "cut": [
+        0.6800000071525574,
+        0.8600000143051147,
+        0.2800000011920929
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        127
+      ],
+      "selected": false,
+      "weights": "42533722c530d68dd46e8470abfa462edcdae7654d0ca3637c749296e5784244"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.8500000238418579,
+        0.5799999833106995
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        211
+      ],
+      "selected": false,
+      "weights": "134eba2d401f6e60d3f54d3863f3c7afd02deffb3242bd07bccc6c15fd44db9a"
+    },
+    {
+      "cut": [
+        0.7200000286102295,
+        0.7900000214576721,
+        0.41999998688697815
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        317
+      ],
+      "selected": false,
+      "weights": "5e222be3e09c690b28a0edded5a00a0239f0f139dcaccc7c57908830365a4f5e"
+    },
+    {
+      "cut": [
+        0.8299999833106995,
+        0.7599999904632568,
+        0.3400000035762787
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        419
+      ],
+      "selected": false,
+      "weights": "e5b4566b772db6198d7be38b8af2b13c9e53de9ed4526f2412301d1e6e63fcd1"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.7900000214576721,
+        0.5400000214576721
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "local",
+        521
+      ],
+      "selected": false,
+      "weights": "96bec45f0f3750ffbf34f90b86c91929f1cfb8af59e291ce38e7a5882e00596d"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.8299999833106995,
+        0.47999998927116394
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        37
+      ],
+      "selected": false,
+      "weights": "5b68db8a40c78ea458fe9e14e54691cb0dab2879bf84a43e09b74a2b11ebe128"
+    },
+    {
+      "cut": [
+        0.7300000190734863,
+        0.7799999713897705,
+        0.23999999463558197
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        73
+      ],
+      "selected": false,
+      "weights": "8defe38d8b3943ffd265b5cd0fc71bf21031fd2144dbea15919d683d5d6b842d"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.800000011920929,
+        0.33000001311302185
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        127
+      ],
+      "selected": false,
+      "weights": "461c57239768211a19484fea902f47db7ab6b12ce5b9617166e9b5e81db17755"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.800000011920929,
+        0.4000000059604645
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        211
+      ],
+      "selected": false,
+      "weights": "0ff4358b76c2a8dd01b931134dbef2a8516c5e65c1b705a51c68609b4ab5c742"
+    },
+    {
+      "cut": [
+        0.8299999833106995,
+        0.7799999713897705,
+        0.5199999809265137
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        317
+      ],
+      "selected": false,
+      "weights": "51bae74398698e28bd2169b5f8dc678be848db6b4113e8780d05c2d9c739571d"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.7400000095367432,
+        0.46000000834465027
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        419
+      ],
+      "selected": false,
+      "weights": "67d9a4863c985e92abc41e8a308ae7b88bffcc7ee96937ad65b76bc2019d1d72"
+    },
+    {
+      "cut": [
+        0.8899999856948853,
+        0.7400000095367432,
+        0.36000001430511475
+      ],
+      "key": [
+        "shared",
+        "clock",
+        "change",
+        521
+      ],
+      "selected": false,
+      "weights": "54425c4226e6111b82ca8f7dd60d7b7dd0100fcea2ac17c63830b67b2ba13e7e"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.7699999809265137,
+        0.5
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        37
+      ],
+      "selected": false,
+      "weights": "3db42f77f098570d633c3889ae9589a85cf66c44d26015e20c14c31aa81736f3"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.8100000023841858,
+        0.6700000166893005
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        73
+      ],
+      "selected": false,
+      "weights": "9f01d4fccb69956c1f2bbea84f5fd22b4ef3b80c50c724d97bf5d0f57c9f574d"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.7900000214576721,
+        0.6100000143051147
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        127
+      ],
+      "selected": false,
+      "weights": "00c4ce67da311292b198a11aa1051e846ae4592d8d98d9af0b3846c80393b037"
+    },
+    {
+      "cut": [
+        0.8500000238418579,
+        0.7400000095367432,
+        0.4699999988079071
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        211
+      ],
+      "selected": false,
+      "weights": "fd1eef7e55dcfd98156631580f8a8699be6571dc4a5d7bf1bfae97aedda6eef2"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.800000011920929,
+        0.6299999952316284
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        317
+      ],
+      "selected": false,
+      "weights": "cbc87d9f649c88869d6742c4bd60ab7efa40e4f39236cc8c11f1d7ca3062d3d7"
+    },
+    {
+      "cut": [
+        0.75,
+        0.8100000023841858,
+        0.5099999904632568
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        419
+      ],
+      "selected": false,
+      "weights": "78fd44bc870ff85544d4decc80965cc0360676f18d22c8a5d8f3342996a1c9e5"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7699999809265137,
+        0.6000000238418579
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "original",
+        521
+      ],
+      "selected": false,
+      "weights": "a56307aa00756cb34f4e8d411431bd1fcf2e29c849d2d313166d9a23fa45fb95"
+    },
+    {
+      "cut": [
+        0.75,
+        0.8199999928474426,
+        0.5899999737739563
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        37
+      ],
+      "selected": false,
+      "weights": "165ae28978c5e5b9fd97c11afb891475b7af5fedbe0193148bb1c9ca7783566f"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.7900000214576721,
+        0.5400000214576721
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        73
+      ],
+      "selected": false,
+      "weights": "2caa99e93bc29e6103200cc6c6baf2d66be242197f39a230b2af29dbc12d90a4"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.7900000214576721,
+        0.5600000023841858
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        127
+      ],
+      "selected": false,
+      "weights": "f6b77c646cf277793a5717c8fe18128de10bf5f7f0db8a70b2d59055e211e1e6"
+    },
+    {
+      "cut": [
+        0.8299999833106995,
+        0.7699999809265137,
+        0.36000001430511475
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        211
+      ],
+      "selected": false,
+      "weights": "c7d6a0df56c0e2860d915d53e590c1ce076f35de43f1132886cbb21aa348f8a1"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.7599999904632568,
+        0.5299999713897705
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        317
+      ],
+      "selected": false,
+      "weights": "e342f32154ffccee7bbbc25217079e8276a8890837fc624ac0c980955019f9e8"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.8399999737739563,
+        0.4699999988079071
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        419
+      ],
+      "selected": false,
+      "weights": "7cd7f27b628d7da10316ad34dfb290526526464c6c845e9b692e8270ae2a8aaf"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.7900000214576721,
+        0.6499999761581421
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "local",
+        521
+      ],
+      "selected": false,
+      "weights": "a482002dcbf1679879fcde75d6c9fb96503a68b3b3e2b03a669713c70fd939cc"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7400000095367432,
+        0.36000001430511475
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        37
+      ],
+      "selected": false,
+      "weights": "0a10e6519d76d01548f725fd7901d876bceede79310285519566efe2bf87e9a1"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.8399999737739563,
+        0.5799999833106995
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        73
+      ],
+      "selected": false,
+      "weights": "fe6979bfa2630d18497f7e3d1cee4bdb97a2a52763cac5166170ded02fbdf56e"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.8100000023841858,
+        0.5299999713897705
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        127
+      ],
+      "selected": false,
+      "weights": "ee575d79b02011a97cf195360452da2467c016ff4bdd0c87981a324cb6ca34b5"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.7599999904632568,
+        0.4699999988079071
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        211
+      ],
+      "selected": false,
+      "weights": "9463c155d95c6aa0da2e81e302dda8f7b85b17acd314de26f460dbb57276e75c"
+    },
+    {
+      "cut": [
+        0.8299999833106995,
+        0.7599999904632568,
+        0.5099999904632568
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        317
+      ],
+      "selected": false,
+      "weights": "0331d55d6333b106e050f7ca09b24a495b8b987a954c41fb92a1eb4dd2560920"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7799999713897705,
+        0.49000000953674316
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        419
+      ],
+      "selected": false,
+      "weights": "de13a3b06a2572189cc6d596d894b552c3df79c231345584d8c9c7dd63deac91"
+    },
+    {
+      "cut": [
+        0.7699999809265137,
+        0.8299999833106995,
+        0.5600000023841858
+      ],
+      "key": [
+        "independent",
+        "pooled",
+        "change",
+        521
+      ],
+      "selected": false,
+      "weights": "296ae8cbf436e5b82b7b6510b116b9f066e9ebf8bd9c1d57d4693177c84e4fd9"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.800000011920929,
+        0.3799999952316284
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        37
+      ],
+      "selected": true,
+      "weights": "d39fdafe87ad9e859ce79dc8d6d97f0b6bf161bc0e6ee1ca3b03c6b4d6c92e8a"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.800000011920929,
+        0.4399999976158142
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        73
+      ],
+      "selected": true,
+      "weights": "24853f9e6b4aa77b2d45148aa8c134173f2f3bcfa7709efcaa344fb97ecceccc"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.8100000023841858,
+        0.4699999988079071
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        127
+      ],
+      "selected": true,
+      "weights": "61c03238daf64c8d6e944559bc30587bc1bf82ed740de818e81873cd231e5abe"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.8299999833106995,
+        0.49000000953674316
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        211
+      ],
+      "selected": true,
+      "weights": "0de78737eab0924327f6887fdcb82c735691ef5be004bb115310c6c65372d7b1"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.8299999833106995,
+        0.3700000047683716
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        317
+      ],
+      "selected": true,
+      "weights": "724015b5c183e3bd18e69218a8af9970d21fdca4a471da261cfdcb9bbd3155ad"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.8399999737739563,
+        0.23999999463558197
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        419
+      ],
+      "selected": true,
+      "weights": "7b95992e7545fac89ca9ea04096efb5f1d24ce6e1e625cbb57e667462870fa33"
+    },
+    {
+      "cut": [
+        0.6899999976158142,
+        0.8299999833106995,
+        0.33000001311302185
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "original",
+        521
+      ],
+      "selected": true,
+      "weights": "2060e970815af18ac6321e74a0162c55fd8e5d0baab2b896fb988c5e1a3920ea"
+    },
+    {
+      "cut": [
+        0.7799999713897705,
+        0.8199999928474426,
+        0.38999998569488525
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        37
+      ],
+      "selected": false,
+      "weights": "6b21c2889ff0c90bc74006bcb3f9297e81b5cc907ca69e2c48760960549b5faf"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.8500000238418579,
+        0.4699999988079071
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        73
+      ],
+      "selected": false,
+      "weights": "0d37f0a8ae8dd5aa3920d0fc58e2afe2be117ed6de3c58a2b82a3cadf1627b2b"
+    },
+    {
+      "cut": [
+        0.7300000190734863,
+        0.7900000214576721,
+        0.44999998807907104
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        127
+      ],
+      "selected": false,
+      "weights": "5ee430f805b082e38f6f40729aa3c04004b7ecf8559df673fef79e04b1268f78"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.8500000238418579,
+        0.46000000834465027
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        211
+      ],
+      "selected": false,
+      "weights": "7da07270886f0286770ea1db63fd4c6eb770b139db2c5a7529b86b1cf79f97fa"
+    },
+    {
+      "cut": [
+        0.75,
+        0.8299999833106995,
+        0.38999998569488525
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        317
+      ],
+      "selected": false,
+      "weights": "e78c831a2c08d7b2cbef100c3a4320dae16b566217cce3a42a7245ea92f2ab84"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7900000214576721,
+        0.27000001072883606
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        419
+      ],
+      "selected": false,
+      "weights": "e20b4388d779fe9b44f1f9ab288ba9526bfe71520d3263d0b4dfa3d88780dad6"
+    },
+    {
+      "cut": [
+        0.8100000023841858,
+        0.7099999785423279,
+        0.5699999928474426
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "local",
+        521
+      ],
+      "selected": false,
+      "weights": "0bb2628afc8b1e1dccc6b76318baf8cd4eb7aae8599efbb36d9b2eaa791247c6"
+    },
+    {
+      "cut": [
+        0.6700000166893005,
+        0.8500000238418579,
+        0.47999998927116394
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        37
+      ],
+      "selected": false,
+      "weights": "9e5a9b036a33afd09bbee0eea250ff346bc870bf5e7f6381e740df609c37a7b8"
+    },
+    {
+      "cut": [
+        0.7900000214576721,
+        0.7699999809265137,
+        0.6000000238418579
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        73
+      ],
+      "selected": false,
+      "weights": "d0da972145c2a6f23a1ad9c04d8a2e20e733a366cb7d556df2bcf6c7c61f52e2"
+    },
+    {
+      "cut": [
+        0.8500000238418579,
+        0.7799999713897705,
+        0.3799999952316284
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        127
+      ],
+      "selected": false,
+      "weights": "d6854c9c3fc2ce525d8cf2b68741f8e0c426409750fd303be513b240218ef8f9"
+    },
+    {
+      "cut": [
+        0.7599999904632568,
+        0.7699999809265137,
+        0.5199999809265137
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        211
+      ],
+      "selected": false,
+      "weights": "273fdd29fb5b44952a5c2833e69623d0c08c80911fb7c3e2cfe1e8a996963272"
+    },
+    {
+      "cut": [
+        0.8199999928474426,
+        0.8500000238418579,
+        0.6200000047683716
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        317
+      ],
+      "selected": false,
+      "weights": "a1eb7ba2f2dcd7ba5dafc487be822ce233f875df38097722eca87e821a73c5e1"
+    },
+    {
+      "cut": [
+        0.800000011920929,
+        0.7799999713897705,
+        0.27000001072883606
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        419
+      ],
+      "selected": false,
+      "weights": "01875f36fadcc1a2aedbac42176a54caa4d1c71ab8ff166bcfdc95d6e7f6490b"
+    },
+    {
+      "cut": [
+        0.8399999737739563,
+        0.800000011920929,
+        0.33000001311302185
+      ],
+      "key": [
+        "independent",
+        "clock",
+        "change",
+        521
+      ],
+      "selected": false,
+      "weights": "44055909684871f08c501bd3298d69fcbcb7677c575eecf2b7275d41a3908548"
+    },
+    {
+      "cut": [
+        0.6899999976158142,
+        0.7099999785423279,
+        0.5099999904632568
+      ],
+      "key": [
+        "weekday",
+        "pooled",
+        "default",
+        0
+      ],
+      "selected": false,
+      "weights": "c0b8c43128bd57d4a70245ef52c1faa20a25a603d64eb961849fdfb8f51754e7"
+    },
+    {
+      "cut": [
+        0.75,
+        0.7200000286102295,
+        0.550000011920929
+      ],
+      "key": [
+        "weekday",
+        "pooled",
+        "weak",
+        0
+      ],
+      "selected": false,
+      "weights": "cc6b26b4fb0b2e15f3938642ab1a5a9438f19ffd5096c759f562b9b6da7dcc22"
+    },
+    {
+      "cut": [
+        0.6100000143051147,
+        0.6600000262260437,
+        0.49000000953674316
+      ],
+      "key": [
+        "weekday",
+        "pooled",
+        "strong",
+        0
+      ],
+      "selected": true,
+      "weights": "06e2311c6e49daf7835c667770cb140defc81a5d4cf562a44dd035c7235bff76"
+    },
+    {
+      "cut": [
+        0.6700000166893005,
+        0.6899999976158142,
+        0.5400000214576721
+      ],
+      "key": [
+        "weekday",
+        "clock",
+        "default",
+        0
+      ],
+      "selected": false,
+      "weights": "de185bead3237c9024626ee8aa090552f71dca2a54b48b88deca377165a2b86c"
+    },
+    {
+      "cut": [
+        0.7400000095367432,
+        0.7200000286102295,
+        0.5899999737739563
+      ],
+      "key": [
+        "weekday",
+        "clock",
+        "weak",
+        0
+      ],
+      "selected": false,
+      "weights": "0c12e369304885bb19f677e0159a57396ba8e00c9e9d042fab4e6f0cedca8928"
+    },
+    {
+      "cut": [
+        0.6299999952316284,
+        0.6100000143051147,
+        0.5
+      ],
+      "key": [
+        "weekday",
+        "clock",
+        "strong",
+        0
+      ],
+      "selected": false,
+      "weights": "36a84a86b97facf17333923f8e17e76d6eaeeed64cdb5f8d32e63c570733f4fd"
+    }
+  ],
+  "plan": {
+    "arcs_per_person_period": 2,
+    "bootstrap": 5000,
+    "bootstrap_seed": 2236216942,
+    "conditions": {
+      "replication": [
+        "observed"
+      ],
+      "test": [
+        "observed",
+        "drop_context",
+        "block"
+      ]
+    },
+    "distances": [
+      1,
+      4,
+      24
+    ],
+    "epochs": 12,
+    "generator_commit": "ff2c3cb",
+    "goal_gap": 0.05,
+    "inputs": [
+      "pooled",
+      "clock"
+    ],
+    "local_weight": 0.3,
+    "methods": [
+      "single",
+      "shared",
+      "independent",
+      "weekday"
+    ],
+    "min_days_between_turns": 1,
+    "neural": [
+      "original",
+      "local",
+      "change"
+    ],
+    "parent": "1101-v1",
+    "parent_commit": "906e1c5b97911dd9fce202fecc11e878c680fafe",
+    "participants": [
+      "1201",
+      "1202",
+      "1203",
+      "1204",
+      "1205",
+      "1206",
+      "1207",
+      "1208",
+      "1209",
+      "1210",
+      "1211",
+      "1212"
+    ],
+    "primary": "test",
+    "recipe": "r39",
+    "seed_origin": 2026123001,
+    "seeds": [
+      37,
+      73,
+      127,
+      211,
+      317,
+      419,
+      521
+    ],
+    "simulation_seeds": {
+      "2031": 1822385585,
+      "2032": 4027113441,
+      "2033": 3403506106,
+      "replication": 3710753907,
+      "test": 1056536932
+    },
+    "stress_seed": 3061379185,
+    "target_weights": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "turns": 4,
+    "version": "1201-n1",
+    "weekday_alpha": [
+      0.012,
+      0.003,
+      0.048
+    ]
+  },
+  "research": {
+    "context_data.py": "178486af86b4bcc6d6087f64d5746c51f1d635166321e0bb07f58991a65ce311",
+    "data.py": "95ef884db9f30b5318ff26fb05cbe888c511f9244b454556ee4c470a6bc600bf",
+    "discovery_map.py": "7d08ede12e96ef7e09e73ff409cbd0c1f8f66c121d0dcb05bda3ec0318a48b8c",
+    "questions.py": "9f42f3c95ccd3f590f0003590f3168b701203066e7f5f483bcf4571368c619ed",
+    "task_categories.py": "2c87ff96d66839f8a351b477206e1a85f9dd5467500276b288bd56afe0b6c3dc",
+    "text.py": "a10c07527aa67fef0b671701da5d31b77228b11234f34a46c12c15e3b1d6e541",
+    "text_config.py": "b9dd35b34835f978d1cdd5ad68d9e315f658117eca36c9649b104888164a1406",
+    "weather_mood.py": "f26f98e077ea11290dce851e031d8453620216d4e7fe7b8b3a621857f4890270"
+  },
+  "version": "1201-n1",
+  "winners": {
+    "independent": [
+      "clock",
+      "original"
+    ],
+    "shared": [
+      "clock",
+      "original"
+    ],
+    "single": [
+      "clock",
+      "change"
+    ],
+    "weekday": [
+      "pooled",
+      "strong"
+    ]
+  }
+}

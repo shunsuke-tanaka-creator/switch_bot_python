@@ -1,0 +1,11 @@
+{
+  "archive_members": 144,
+  "identical_files": {
+    "confirmation": 28,
+    "h1": 49
+  },
+  "source": {
+    "confirmation/summary.py": "67f0ed5cdfe451e6a202cb17f8f8e540e94a9521779cb2fca209ed7872a0e62b",
+    "development_extras.py": "edbab30d79fcfe3d9b435598889ead1339a4f230c44e52d18a08fabf6ce9e06e"
+  }
+}

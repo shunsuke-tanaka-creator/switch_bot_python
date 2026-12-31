@@ -1,0 +1,79 @@
+{
+  "archives": {
+    "anormal-1101-v1-data.zip": {
+      "bytes": 89685217,
+      "content_files": 372,
+      "members": 373,
+      "sha256": "0f604e47b92a8d13888bd3cae2954c405086a80bde8ba54daf6e96b4387d3e15"
+    },
+    "anormal-1101-v1-models.zip": {
+      "bytes": 142723751,
+      "content_files": 1186,
+      "members": 1187,
+      "sha256": "e75e780a0231959dcc8c36fa6700cdf0ff614b702f9eb80fbc55a83dc8d4d922"
+    }
+  },
+  "dataset": "1101-v1",
+  "replay_evidence": {
+    "checks": {
+      "evaluation_files": 43,
+      "examples": true,
+      "forecast_files": 441,
+      "selection": "0612c4d81ae03401c407fb00f7e18111f7fde0467be70ee507032d9deb12132e",
+      "status": "passed"
+    },
+    "commands": [
+      "python -m experiments.anormal_1101.reproduce \"$REPLAY\" replay --jobs 3",
+      "python -m experiments.anormal_1101.replay_audit \"$REPLAY\" --compare \"$REPLAY/replay-reference.json\"",
+      "python -m experiments.anormal_1101.condition_bands \"$REPLAY\" \"$REPLAY/condition-bands\""
+    ],
+    "condition_bands_sha256": {
+      "membership.csv": "f75dc69a00d54add185a3265f00dfd439ec4ec11a36b7a770c92e354375ebbe6",
+      "patterns.csv": "15dde9230105c96ad89606e984973fefcfe037e8a82dc6a50d20a15ff22e82f5",
+      "scenarios.csv": "06fda9ca817c798784dc9d6beaa32331b19555f780474ec572e9a7b7815c37de",
+      "settings.csv": "a36450e8325c008aaa02e32f2081f6d0affc905da7fec1cec72b90d555cdca5d"
+    },
+    "derived_arrays": {
+      "bytes": 5285715744,
+      "cmp": true,
+      "count": 63
+    },
+    "forecasts": {
+      "bytes": 2831044944,
+      "cmp": true,
+      "count": 441
+    },
+    "log_sha256": "d80852a85b155e97dbb98e805dbf0b02604173a34733e6d204a735b9595a8b51",
+    "passing_supplements": [
+      "decision",
+      "history",
+      "score_history",
+      "reference_filter",
+      "personal_reference",
+      "reference_components",
+      "client",
+      "matched",
+      "keyboard"
+    ],
+    "reference_sha256": "3e8850af8858e840a4c587af68ba88d4bd9d97c626c08584d0d00dbff1cf5495",
+    "scope": "New extraction with no forecast or feature cache. Reused the supplied frozen embeddings and weights. Rebuilt the input arrays, ran all 441 forecasts and repeated scoring. Byte-identical large files were hard-linked after independent SHA-256 and cmp checks to conserve disk space.",
+    "started": "2026-12-28T21:54:16+00:00",
+    "time_columns_excluded": {
+      "all_runs.csv": [
+        "infer_s",
+        "with_maps_s",
+        "us_per_hour"
+      ],
+      "primary_runs.csv": [
+        "infer_s",
+        "with_maps_s",
+        "us_per_hour"
+      ],
+      "primary_runs_mean.csv": [
+        "infer_s",
+        "with_maps_s",
+        "us_per_hour"
+      ]
+    }
+  }
+}

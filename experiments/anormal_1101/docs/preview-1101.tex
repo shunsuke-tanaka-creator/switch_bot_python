@@ -1,0 +1,41 @@
+% 論文本文に挿入するときは thesis-1101.tex だけを \input する。
+% このファイルは節を単独で組版するためのもの。
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec}
+\usepackage[match,scale=1]{luatexja-fontspec}
+\IfFontExistsTF{Noto Serif CJK JP}{
+  \setmainjfont{Noto Serif CJK JP}
+  \setsansjfont{Noto Sans CJK JP}
+  \setmonojfont{Noto Sans CJK JP}
+}{
+  \setmainjfont{Hiragino Mincho ProN}
+  \setsansjfont{Hiragino Kaku Gothic ProN}
+  \setmonojfont{Hiragino Kaku Gothic ProN}
+}
+\usepackage{amsmath,amssymb,mathrsfs,graphicx}
+\usepackage[backend=biber,style=authoryear,sorting=nyt,maxcitenames=3,maxbibnames=6]{biblatex}
+\addbibresource{related.bib}
+\AtBeginBibliography{\raggedright}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[figure]{hypcap}
+\hypersetup{pdftitle={個人基準からの逸脱の検出（合成生活ログ1101-v1）}}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{図}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+\newcommand{\anormalmodelchapter}{4}
+\IfFileExists{figures/anormal-1101/participants.pdf}{}{
+  \newcommand{\anormalfigroot}{../reports/figures}
+}
+\begin{document}
+\setcounter{chapter}{5}
+\setcounter{section}{1}
+\setcounter{subsection}{4}
+\setcounter{table}{2}
+\input{thesis-1101}
+\clearpage
+\printbibliography[heading=subbibliography,title={本節の参考文献}]
+\end{document}

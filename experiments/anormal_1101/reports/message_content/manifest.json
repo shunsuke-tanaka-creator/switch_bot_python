@@ -1,0 +1,42 @@
+{
+  "audit": {
+    "calibration_distinct": 12933,
+    "development_distinct": 13540,
+    "distinct": 54863,
+    "events": 96125,
+    "matched_channels": 36,
+    "training_distinct": 40686
+  },
+  "files": {
+    "clock_day.npy": "701cc09d0fceb9e2859c177dd38767b36df92dbe816f460bd7a7416669842e4a",
+    "clock_hour.npy": "62ce90bdcf29f79eea92f2638f84d33f16ca848217b79a734d8dd9fb4ffce3d1",
+    "clock_micro.npy": "aa83a37e22a76edac4d34049d3b7e7c41673aba2571abfd8f0443110694c7efb",
+    "dev_groups.npy": "ee9de543d1b67fc988395c1a6cd890e56bde36ab58fe9a750bc9cbd0382d82a0",
+    "identity_day.npy": "67b4838c6c8aa34d555d2152fc9ce27f1ad71c40d153828ae1f1b4d50760f02e",
+    "identity_hour.npy": "fb491606ce308a067a28b9938c076a2211064e3eb88c0bddc801c83244e78e22",
+    "identity_micro.npy": "f8eb3eec823ae31a4297a9d054569eb9e30ac3fb5c9e24cff171de25a588c8a6",
+    "index.npy": "c5eff6168003361257df9309ed2d91c38b5b677c41766ee2f0ee64c94186a2b0",
+    "person_day.npy": "3ae9cfd04987f649940909eee65f205c391617820c4ce470d4a2fcdf3cba5d21",
+    "person_hour.npy": "4bd75bd2c2a52b4819f2f90ab15b39d774e656e8b8610321a22286bda14ce5cc",
+    "person_micro.npy": "0395f6bb355ff69a95e58f0d1f53106492b015a0cd551e0ecac0f6d3250098fb",
+    "recurrence.csv": "42edf1e88c3f00cbe442fe546b1b7c877689149555c34ef8a7ab27f39216e027"
+  },
+  "spec": {
+    "prefix": {
+      "corpus/1101-v1/prefix.json": "08e8b4d6026d42629bb396cd56b4a2869d9943ad045897540957916c8dd17c66",
+      "features/1101-v1/prefix/observed/manifest.json": "bf5d9f8e2b50e4dbda424a326900ca6444a49ee0374fe5ec00b73f96762fbf96",
+      "rhythm/1101-v1/prefix/observed/manifest.json": "f1bfe5550e24cd9f2956ebe69eb62b9b5e378ba5da3d3d264bb4cbaca6161060"
+    },
+    "source": {
+      "aggregate.py": "62a58931bc4e29a6630fe7dda324fc231f7f89cb718bd03e94242b86838cb282",
+      "answers.py": "94f47466f0e9486d7397017274340dd1ce4748dd7e36af600074a633ab2c7855",
+      "encode.py": "7c14363d80e97f425a5cc95e885dba8b88f0fb450bcf64b1f7832b398790ca3a",
+      "features.py": "ab0fbf438e8871962da0752ec1f43ded62113b3536001ed33d943ea94b25ccdc",
+      "message_content/PLAN.md": "48e38ac5e7e32b8918c04d87f00d87788a2c7a1e4bd9156d527c612147d0c7fc",
+      "message_content/__init__.py": "3e7f18c79b43a5b350a743bbe250ac9d18f66e3c5f7fb3b294b16ecb31fb2a59",
+      "message_content/inputs.py": "eb2fe437ab95bd4eef14aa12e01097c8b27a741537ae5def2b734e38e1a4e963",
+      "message_content/text.py": "cc61fbd91d8937bf70bf08fae3ab95f2637d00267fe2e29c66911348d2945308",
+      "prepare.py": "7715c20c0cea3ebe736c51c507764c8286b898cf69413ca8473734b2d581ae51"
+    }
+  }
+}
